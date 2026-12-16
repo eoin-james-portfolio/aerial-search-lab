@@ -16,3 +16,5 @@ outputs/
 .archify-*
 .coverage
 coverage.xml
+.claude/settings.local.json
+CLAUDE.local.md
