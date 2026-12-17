@@ -13,10 +13,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The org's shared CI (graylayer-labs/.github, ci-python.yml). Reports as
+  # The org's shared CI (the account .github repo, ci-python.yml). Reports as
   # "checks / checks", the required check on main.
   shared:
     name: checks
     permissions:
       contents: read
-    uses: graylayer-labs/.github/.github/workflows/ci-python.yml@8c9fa19473d67349548fa516aa01fe4753e07003 # v1.0.0
+    uses: eoin-james-portfolio/.github/.github/workflows/ci-python.yml@8c9fa19473d67349548fa516aa01fe4753e07003 # v1.0.0
