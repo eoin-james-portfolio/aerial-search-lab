@@ -1,6 +1,6 @@
 # Label completeness review
 
-Issue [#37](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/37).
+Issue [#37](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/37).
 How often does a visible person have no WiSARD box? No label was changed; this
 is an estimate of label quality.
 
@@ -92,7 +92,7 @@ figures with the unsure bracket until the owner has checked the 21 frames.
 
 ## Thermal clip FHL_0403 (issue #49)
 
-Issue [#49](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/49).
+Issue [#49](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/49).
 The first pass found all ten thermal misses in `210924_FHL_Enterprise_0403`.
 This section measures that clip alone. No label was changed.
 
@@ -167,7 +167,7 @@ Whichever is chosen is a change to the folds, which #49 lists as out of scope,
 so it needs its own issue.
 
 Decision (lead, 2026-10-01), applied in issue
-[#53](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/53):
+[#53](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/53):
 option B. The clip's 1,201 empty-label thermal frames are in no thermal
 manifest and stay in the unlabelled pool; see "Label overrides" in
 `docs/site-folds-review.md`.

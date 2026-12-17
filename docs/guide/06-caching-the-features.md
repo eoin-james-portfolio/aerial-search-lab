@@ -83,12 +83,12 @@ cache, because it takes about 50 minutes and the cache already exists.
 - Check that a cache covers every frame the manifests name when it is built,
   not when the first consumer refuses it ([#78 handoff][i78-handoff]).
 
-[#14]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/14
-[#64]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/64
-[#65]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/65
-[#78]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/78
-[i64-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/64#issuecomment-5949550909
-[i65-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/65#issuecomment-5952765939
-[i78-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/78#issuecomment-5952765459
+[#14]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/14
+[#64]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/64
+[#65]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/65
+[#78]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/78
+[i64-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/64#issuecomment-5949550909
+[i65-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/65#issuecomment-5952765939
+[i78-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/78#issuecomment-5952765459
 [cost]: ../forward-pass-cost.md
 [decisions]: ../decisions.md

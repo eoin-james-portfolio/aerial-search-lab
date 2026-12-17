@@ -79,6 +79,6 @@ The step-by-step account, with the commands and the mistakes, is in the
 
 [milestone]: ../milestones/off-the-shelf-bar.md
 [base-results]: ../supervised-baseline-results.md
-[i67-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/67#issuecomment-5976496144
-[i68-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/68#issuecomment-5972858571
-[i91-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/91#issuecomment-5976931108
+[i67-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/67#issuecomment-5976496144
+[i68-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/68#issuecomment-5972858571
+[i91-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/91#issuecomment-5976931108

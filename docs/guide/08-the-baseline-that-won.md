@@ -98,8 +98,8 @@ uv run aerial-search compare-table head=outputs/detection-head/siglip2-base-nafl
 - Give the baseline the same validation frames as the head. It selects its step
   on 100 evenly spaced frames, the head on all of them ([results note][base-results]).
 
-[#67]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/67
-[i67-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/67#issuecomment-5976496144
+[#67]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/67
+[i67-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/67#issuecomment-5976496144
 [base-results]: ../supervised-baseline-results.md
 [decisions]: ../decisions.md
 [milestone]: ../milestones/off-the-shelf-bar.md

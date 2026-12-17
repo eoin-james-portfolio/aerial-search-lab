@@ -22,7 +22,7 @@ conversations.
 3. Read the board. If a `gh project` command fails with `unknown owner type`,
    run it again.
    ```bash
-   gh project item-list 1 --owner graylayer-labs --format json --limit 100
+   gh project item-list 1 --owner eoin-james-portfolio --format json --limit 100
    gh pr list --state open
    ```
 4. Read the current epic: the issue labelled `epic` that is In Progress. Its

@@ -59,7 +59,7 @@ Review caught two bugs that would have biased the stem arm before any run
    ([decisions][decisions]).
 2. The stem drew random numbers before the head was built, so its head started
    from different weights at the same seed as its control
-   ([PR #87](https://github.com/graylayer-labs/ssl-aerial-person-detection/pull/87), "Review").
+   ([PR #87](https://github.com/eoin-james-portfolio/aerial-search-lab/pull/87), "Review").
 
 All tests passed in both cases ([milestone note][milestone]).
 
@@ -110,8 +110,8 @@ The control's command is in the [results note][abl].
   the backbone. None was tested ([results note][abl]).
 - Time the stem runs on an idle laptop ([#68 handoff][i68-handoff]).
 
-[#68]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/68
-[i68-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/68#issuecomment-5972858571
+[#68]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/68
+[i68-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/68#issuecomment-5972858571
 [abl]: ../thermal-input-ablation.md
 [decisions]: ../decisions.md
 [milestone]: ../milestones/off-the-shelf-bar.md

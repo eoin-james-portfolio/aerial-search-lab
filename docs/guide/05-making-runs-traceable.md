@@ -136,21 +136,21 @@ uv run pytest shared/aerial_search/tests/test_run.py
   and the command line imports `torch` before it refuses. Raw images were not
   hashed then; since [#47] they are checked against the pinned list.
 
-[#20]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/20
-[#22]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/22
-[#23]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/23
-[#28]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/28
-[#29]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/29
-[#30]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/30
-[#47]: https://github.com/graylayer-labs/ssl-aerial-person-detection/pull/47
-[#38]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/38
-[epic]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/13
-[i3-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/3#issuecomment-5936845727
-[i7-actions]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/7#issuecomment-5893642919
-[i10-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/10#issuecomment-5891129310
-[i20-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/20#issuecomment-5891603601
-[i22-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/22#issuecomment-5891604000
-[i23-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/23#issuecomment-5892333572
-[i28-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/28#issuecomment-5891760114
-[i30-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/30#issuecomment-5892823052
+[#20]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/20
+[#22]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/22
+[#23]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/23
+[#28]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/28
+[#29]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/29
+[#30]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/30
+[#47]: https://github.com/eoin-james-portfolio/aerial-search-lab/pull/47
+[#38]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/38
+[epic]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/13
+[i3-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/3#issuecomment-5936845727
+[i7-actions]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/7#issuecomment-5893642919
+[i10-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/10#issuecomment-5891129310
+[i20-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/20#issuecomment-5891603601
+[i22-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/22#issuecomment-5891604000
+[i23-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/23#issuecomment-5892333572
+[i28-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/28#issuecomment-5891760114
+[i30-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/30#issuecomment-5892823052
 [folds-review]: ../site-folds-review.md

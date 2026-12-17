@@ -136,8 +136,8 @@ checks 21 frames.
 
 [Chapter 4](04-splitting-by-site-day.md): what the scorer is run on.
 
-[#4]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/4
-[#37]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/37
-[i4-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/4#issuecomment-5892972875
+[#4]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/4
+[#37]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/37
+[i4-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/4#issuecomment-5892972875
 [metric-review]: ../evaluation-metric-review.md
 [label-review]: ../label-completeness-review.md

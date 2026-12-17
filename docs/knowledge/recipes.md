@@ -26,11 +26,11 @@ tools/install_archify.sh       # one-time: install the Archify diagram skill
 
 ```bash
 # attach issue <child> to epic <parent> (needs the child's id, not its number)
-CHILD_ID=$(gh api repos/graylayer-labs/aerial-search-lab/issues/<child> --jq .id)
-gh api -X POST repos/graylayer-labs/aerial-search-lab/issues/<parent>/sub_issues \
+CHILD_ID=$(gh api repos/eoin-james-portfolio/aerial-search-lab/issues/<child> --jq .id)
+gh api -X POST repos/eoin-james-portfolio/aerial-search-lab/issues/<parent>/sub_issues \
   -F sub_issue_id=${CHILD_ID}
 
-gh project item-list 1 --owner graylayer-labs --format json --limit 100   # status
+gh project item-list 1 --owner eoin-james-portfolio --format json --limit 100   # status
 # to read one field, add --jq to this command (see gotchas.md)
 
 # read a task in full
