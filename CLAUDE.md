@@ -36,9 +36,9 @@ CI runs these four checks. More in `recipes.md`.
 
 ## Board
 
-- Board: https://github.com/orgs/graylayer-labs/projects/1 (project number 1,
-  owner `graylayer-labs`, public). Issues:
-  https://github.com/graylayer-labs/aerial-search-lab/issues
+- Board: https://github.com/orgs/eoin-james-portfolio/projects/1 (project number 1,
+  owner `eoin-james-portfolio`, public). Issues:
+  https://github.com/eoin-james-portfolio/aerial-search-lab/issues
 - Project id `PVT_kwDOEDMalc4BlE5m`; Status field id
   `PVTSSF_lADOEDMalc4BlE5mzhjzG-Q`; options Todo `f75ad846`, In Progress
   `47fc9ee4`, Done `98236657`. Status lives on the board only.
