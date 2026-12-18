@@ -1,4 +1,4 @@
-# Calls the org PR gate (eoin-james-portfolio/.github, org-gate.yml).
+# Calls the org PR gate (the account .github repo, org-gate.yml).
 # pull_request_target runs the gate as it is on the base branch, so a PR
 # cannot change the gate that checks it. The gate reads PR metadata through
 # the API and never checks out PR code. Required on main as "gate / gate".

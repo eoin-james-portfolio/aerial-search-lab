@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The org's shared CI (eoin-james-portfolio/.github, ci-python.yml). Reports as
+  # The org's shared CI (the account .github repo, ci-python.yml). Reports as
   # "checks / checks", the required check on main.
   shared:
     name: checks
