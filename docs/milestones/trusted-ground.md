@@ -20,13 +20,13 @@ work of making those four things true, and of writing down what was found.
 
 | Foundation | Before | After |
 |---|---|---|
-| Frame pairing | Two manifest sets, both wrong. One paired by position and included 1,620 mismatched pairs; the other lost most of seven clips to a parser that read only 5 or 6 digit frame numbers | 14,834 pairs from 17 verified clip pairs; 5,739 labelled in both cameras. Verified by camera motion and by eye. [#2](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/2) |
-| Test split | Empty, or one flight, chosen at random by clip | Four folds, each leaving one site-day out as the test set. An independent check reads the manifests back and found no leak. [#3](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/3) |
-| Scoring | None for the model in use | Average precision at an overlap of 0.25, suited to people 8 to 12 pixels across, with the standard 0.5 figure beside it, and recall at fixed false alarms per image. Reviewed twice. [#4](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/4) |
-| Reproducibility | Nothing recorded which code or data a run used | A run refuses to start unless the code is a clean commit on `main` and the data it reads matches a committed checksum list. [#23](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/23), [#38](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/38) |
-| Labels | Assumed complete | About 1.0% of people in RGB and 5.7% in thermal have no box, on a sample of 198 frames. One thermal clip is largely unlabelled: about 86% of its "empty" frames show people. [#37](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/37), [#49](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/49) |
-| Storage | The dataset three times over on a laptop with 20 GB free | Once locally, once in S3 with versioning; 81 GB freed. [#7](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/7) |
-| Starting model | Undecided | SigLIP 2 (Google, Apache-2.0, no sign-up), with EVA-02 second and DINOv2 as a comparison. The owner chose a non-Meta model. [#5](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/5) |
+| Frame pairing | Two manifest sets, both wrong. One paired by position and included 1,620 mismatched pairs; the other lost most of seven clips to a parser that read only 5 or 6 digit frame numbers | 14,834 pairs from 17 verified clip pairs; 5,739 labelled in both cameras. Verified by camera motion and by eye. [#2](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/2) |
+| Test split | Empty, or one flight, chosen at random by clip | Four folds, each leaving one site-day out as the test set. An independent check reads the manifests back and found no leak. [#3](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/3) |
+| Scoring | None for the model in use | Average precision at an overlap of 0.25, suited to people 8 to 12 pixels across, with the standard 0.5 figure beside it, and recall at fixed false alarms per image. Reviewed twice. [#4](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/4) |
+| Reproducibility | Nothing recorded which code or data a run used | A run refuses to start unless the code is a clean commit on `main` and the data it reads matches a committed checksum list. [#23](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/23), [#38](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/38) |
+| Labels | Assumed complete | About 1.0% of people in RGB and 5.7% in thermal have no box, on a sample of 198 frames. One thermal clip is largely unlabelled: about 86% of its "empty" frames show people. [#37](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/37), [#49](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/49) |
+| Storage | The dataset three times over on a laptop with 20 GB free | Once locally, once in S3 with versioning; 81 GB freed. [#7](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/7) |
+| Starting model | Undecided | SigLIP 2 (Google, Apache-2.0, no sign-up), with EVA-02 second and DINOv2 as a comparison. The owner chose a non-Meta model. [#5](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/5) |
 
 Every number above has its source in the linked issue's closing comment or in
 the review note it names. No model was trained, by design.
@@ -76,10 +76,10 @@ for the small model alone would take about 94 GB.
 ## Open at the close of the milestone
 
 - The owner's check of 37 frames the agents could not decide on
-  ([#37](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/37)).
+  ([#37](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/37)).
 - Treating the mostly unlabelled thermal clip's empty frames as unlabelled
   data in the folds
-  ([#53](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/53)).
+  ([#53](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/53)).
 
 ## Where to read more
 

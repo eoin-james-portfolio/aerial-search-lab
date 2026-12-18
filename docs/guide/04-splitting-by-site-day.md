@@ -154,10 +154,10 @@ it is for choosing settings and never for quoting.
 
 Next: [chapter 5](05-making-runs-traceable.md).
 
-[#3]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/3
-[#39]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/39
-[#45]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/45
-[i2-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/2#issuecomment-5893694772
-[i39-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/39#issuecomment-5937158938
-[i3-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/3#issuecomment-5936845727
+[#3]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/3
+[#39]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/39
+[#45]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/45
+[i2-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/2#issuecomment-5893694772
+[i39-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/39#issuecomment-5937158938
+[i3-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/3#issuecomment-5936845727
 [folds-review]: ../site-folds-review.md

@@ -1,6 +1,6 @@
 # Site-day folds: how WiSARD is split, and what it can support
 
-Issue [#3](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/3).
+Issue [#3](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/3).
 Code: `shared/aerial_search/src/aerial_search/data/folds.py`. Evidence for the gap:
 `tools/frame_similarity_lags.py`.
 
@@ -51,9 +51,9 @@ rule, reason) entries and `folds.json` records each with its frame count. The
 rule `empty_label` names the frames whose label file exists and holds no box.
 The first entry is the thermal view of `210924_FHL_Enterprise_0403` (thermal
 directory `210924_FHL_Enterprise_IR_0404`), issue
-[#53](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/53).
+[#53](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/53).
 
-- **Why.** [#49](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/49)
+- **Why.** [#49](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/49)
   found labelling stops about 215 frames in. In a 60-frame sample, 30 of the
   35 empty-label frames judged with certainty held an unboxed person (85.7%,
   95% interval 70.6 to 93.7); scaled to the clip, roughly 1,030 of its 1,201

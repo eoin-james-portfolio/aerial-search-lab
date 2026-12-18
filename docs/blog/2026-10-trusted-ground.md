@@ -61,11 +61,11 @@ The step-by-step account, with the commands and the mistakes, is in the
 [3, scoring](../guide/03-scoring-tiny-people.md) and
 [4, splitting](../guide/04-splitting-by-site-day.md).
 
-[i2]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/2
-[i3]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/3
-[i2-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/2#issuecomment-5893694772
-[i3-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/3#issuecomment-5936845727
-[i4-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/4#issuecomment-5892972875
-[i49-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/49#issuecomment-5939538286
+[i2]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/2
+[i3]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/3
+[i2-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/2#issuecomment-5893694772
+[i3-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/3#issuecomment-5936845727
+[i4-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/4#issuecomment-5892972875
+[i49-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/49#issuecomment-5939538286
 [pairing-review]: ../wisard-pairing-review.md
 [metric-review]: ../evaluation-metric-review.md

@@ -97,11 +97,11 @@ The 32 runs came from `main` at `f93dc3c`, all `completed` and not scratch
 - Run more than one seed. Seeds are an open item on the epic
   ([#66 handoff][i66-handoff]).
 
-[#66]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/66
-[#91]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/91
-[i66-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/66#issuecomment-5954632613
-[i91-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/91#issuecomment-5976931108
-[i91]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/91
+[#66]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/66
+[#91]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/91
+[i66-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/66#issuecomment-5954632613
+[i91-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/91#issuecomment-5976931108
+[i91]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/91
 [head-results]: ../detection-head-results.md
 [design]: ../detection-head-design.md
 [decisions]: ../decisions.md

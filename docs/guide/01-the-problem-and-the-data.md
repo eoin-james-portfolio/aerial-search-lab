@@ -76,7 +76,7 @@ from 31 GB to 114 GB ([#7 actions][i7-actions]).
 You need Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/graylayer-labs/ssl-aerial-person-detection
+git clone https://github.com/eoin-james-portfolio/aerial-search-lab
 cd ssl-aerial-person-detection
 uv sync --dev
 uv run pytest
@@ -112,18 +112,18 @@ On the project's own copy both counts were checked on 2026-10-01 with
 [Chapter 2](02-pairing-the-two-cameras.md): how a frame from the RGB camera is
 matched to a frame from the thermal camera, and how we found that it was not.
 
-[#1]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/1
-[#2]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/2
-[#6]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/6
-[#7]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/7
-[#10]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/10
-[epic]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/13
-[i1-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/1#issuecomment-5891090582
-[i6-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/6#issuecomment-5891182210
-[i10-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/10#issuecomment-5891129310
-[i7-finding]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/7#issuecomment-5892814551
-[i7-investigation]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/7#issuecomment-5893218520
-[i7-approval]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/7#issuecomment-5893299462
-[i7-actions]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/7#issuecomment-5893642919
+[#1]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/1
+[#2]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/2
+[#6]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/6
+[#7]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/7
+[#10]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/10
+[epic]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/13
+[i1-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/1#issuecomment-5891090582
+[i6-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/6#issuecomment-5891182210
+[i10-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/10#issuecomment-5891129310
+[i7-finding]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/7#issuecomment-5892814551
+[i7-investigation]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/7#issuecomment-5893218520
+[i7-approval]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/7#issuecomment-5893299462
+[i7-actions]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/7#issuecomment-5893642919
 [pairing-review]: ../wisard-pairing-review.md
 [folds-review]: ../site-folds-review.md

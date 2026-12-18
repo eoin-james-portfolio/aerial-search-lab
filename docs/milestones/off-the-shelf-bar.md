@@ -40,11 +40,11 @@ Both methods see the same frames at the same input size (672×384 RGB,
 
 | Question | Answer | Evidence |
 |---|---|---|
-| How far does a frozen foundation model get? | Mean `ap_iou25` 0.04 to 0.07 at 1% of labels, 0.25 to 0.30 at 100%. Boxes are loose: `ap_iou50` stays under 0.09. People under 16 pixels are not found in RGB. | [#66](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/66) |
-| Does it beat an ordinary fine-tuned detector? | No. A COCO-pretrained Faster R-CNN (MobileNetV3) is ahead at 1%, 5% and 10% on both cameras, in 22 of 24 fold cells, and level at 100%. Its boxes are tighter everywhere. | [#67](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/67) |
-| Does thermal need its own input handling? | No. Copying the grey channel is as good as a learned input stem (−0.009 and +0.007 against a matched control). Histogram equalisation hurts (−0.050 at 10%, −0.137 at 100%). | [#68](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/68) |
-| Is the frozen head under-trained at few labels? | No. It peaks within 25 to 150 steps and overfits; a finer choice of step moves its mean by at most 0.01. | [#91](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/91) |
-| What limits both methods most? | Resolution. The same detector on the full 4K frame scored 0.779 on one site-day, against 0.213 at the shared input size. One run. | [#67](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/67) |
+| How far does a frozen foundation model get? | Mean `ap_iou25` 0.04 to 0.07 at 1% of labels, 0.25 to 0.30 at 100%. Boxes are loose: `ap_iou50` stays under 0.09. People under 16 pixels are not found in RGB. | [#66](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/66) |
+| Does it beat an ordinary fine-tuned detector? | No. A COCO-pretrained Faster R-CNN (MobileNetV3) is ahead at 1%, 5% and 10% on both cameras, in 22 of 24 fold cells, and level at 100%. Its boxes are tighter everywhere. | [#67](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/67) |
+| Does thermal need its own input handling? | No. Copying the grey channel is as good as a learned input stem (−0.009 and +0.007 against a matched control). Histogram equalisation hurts (−0.050 at 10%, −0.137 at 100%). | [#68](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/68) |
+| Is the frozen head under-trained at few labels? | No. It peaks within 25 to 150 steps and overfits; a finer choice of step moves its mean by at most 0.01. | [#91](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/91) |
+| What limits both methods most? | Resolution. The same detector on the full 4K frame scored 0.779 on one site-day, against 0.213 at the shared input size. One run. | [#67](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/67) |
 
 ## The bar for what comes next
 
@@ -133,9 +133,9 @@ This milestone changes how it should start:
 ## Open at the close of the milestone
 
 - The owner's check of the frames the agents could not decide on
-  ([#37](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/37)).
+  ([#37](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/37)).
 - How the lead keeps working without the owner at the terminal
-  ([#85](https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/85)).
+  ([#85](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/85)).
 - A ResNet-50 check row for the detector, planned and not run.
 
 ## Where to read more

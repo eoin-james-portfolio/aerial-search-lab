@@ -148,15 +148,15 @@ the same totals, 14,834 and 5,739 ([#39 handoff][i39-handoff]).
 
 [Chapter 3](03-scoring-tiny-people.md): how a detector is scored.
 
-[#1]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/1
-[#2]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/2
-[#7]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/7
-[#38]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/38
-[#37]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/37
-[#39]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/39
-[i2-finding]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/2#issuecomment-5891003419
-[i2-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/2#issuecomment-5893694772
-[i7-finding]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/7#issuecomment-5892814551
-[i39-handoff]: https://github.com/graylayer-labs/ssl-aerial-person-detection/issues/39#issuecomment-5937158938
+[#1]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/1
+[#2]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/2
+[#7]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/7
+[#38]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/38
+[#37]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/37
+[#39]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/39
+[i2-finding]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/2#issuecomment-5891003419
+[i2-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/2#issuecomment-5893694772
+[i7-finding]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/7#issuecomment-5892814551
+[i39-handoff]: https://github.com/eoin-james-portfolio/aerial-search-lab/issues/39#issuecomment-5937158938
 [pairing-review]: ../wisard-pairing-review.md
 [label-review]: ../label-completeness-review.md
