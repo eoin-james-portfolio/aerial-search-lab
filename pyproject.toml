@@ -11,6 +11,10 @@ finetuned-detector = { workspace = true }
 frozen-head = { workspace = true }
 
 [dependency-groups]
+build = [
+    "editables==0.6",
+    "hatchling==1.33.0",
+]
 # Every workspace member is listed here, so `uv sync --dev` installs them all
 # without --all-packages (the org CI runs plain `uv sync --dev --locked`).
 dev = [
