@@ -7,6 +7,10 @@ approvals:
   merge: amber
 keeps_working:
   - git status --short
+  - uv run --frozen --no-sync pytest
+  - uv run --frozen --no-sync ruff check .
+  - uv run --frozen --no-sync ruff format --check .
+  - uv run --frozen --no-sync ty check
 prepare: uv sync --frozen --dev --group build
 settings:
   send_backs: 2
