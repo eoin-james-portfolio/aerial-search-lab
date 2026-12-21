@@ -60,7 +60,7 @@ milestone has a file; the rest are a line here until they come up.
 |---|---|---|---|---|
 | 01 | Trusted ground: pairing, site-day folds, scoring | 2026-09-29 to 10-01 | done | [write-up](docs/milestones/trusted-ground.md) |
 | 02 | Off-the-shelf bar: fine-tuned detector beats frozen SigLIP 2 at 1–10% of labels | 2026-10-02 to 10-04 | done | [write-up](docs/milestones/off-the-shelf-bar.md) |
-| 03 | Show what we have: explain thermal Carnation, draw boxes, Showcase 0 | 1 week from approval | proposed | [file](milestones/03-show-what-we-have.md) |
+| 03 | Show what we have: explain thermal Carnation, draw boxes, Showcase 0 | 2026-12-21 to 2027-01-08 | live | [file](milestones/03-show-what-we-have.md) |
 | 04 | A bar worth beating: does full resolution lift the baseline? | 2 weeks | planned | |
 | 05 | Does unlabelled footage help at all? Self-training at 1% and 10% | 2 weeks, laptop | planned | |
 | 06 | Does a foundation model help once it can adapt? SigLIP 2 with LoRA | 3 weeks, GPU, EUR 30 | planned | |

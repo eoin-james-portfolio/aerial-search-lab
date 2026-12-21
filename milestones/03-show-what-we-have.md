@@ -1,7 +1,7 @@
 # 03 Show what we have
 
-Status: **proposed**, waiting on the owner to approve this framing and make it
-live (Needs you, #328). Milestone issue: #322.
+Status: **live** since 2026-12-21, approved by the owner. Milestone issue:
+#322.
 
 Why first: every thermal mean carries one fold that scores about 0, nothing in
 the repo can draw a box on a frame, and the only result so far (milestone 02)
@@ -50,7 +50,7 @@ Result, show thermal means with and without Carnation, and end the milestone.
 
 ## End date
 
-One week after the owner makes it live. Proposed: 2027-01-08.
+2027-01-08 (live from 2026-12-21; the holidays fall inside it).
 
 ## Deliverable
 
@@ -65,6 +65,9 @@ One week after the owner makes it live. Proposed: 2027-01-08.
 Newest first. Each session adds a dated line: done, next, blocked. Only the
 owner writes the expectation lines.
 
+- 2026-12-21 · The owner approved the framing and made it live. Next: #323
+  (draw boxes), then #324. The factory pilot here (#310, PR #311) is parked,
+  as the domain rules require while a milestone is live.
 - 2026-12-21 · Framing drafted in the reset (#321). Tasks #323, #324, #325.
   Next: owner approval (#328 item 1). Blocked: nothing for the work itself.
 
