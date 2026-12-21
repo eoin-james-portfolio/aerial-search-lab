@@ -33,7 +33,8 @@ outputs/             run artefacts (git-ignored)
 | `projects/frozen-head/` | A detection head on frozen features, feature cache | its `README.md`, `docs/detection-head-design.md` |
 | `projects/_template/` | Starting point for an approach | `projects/README.md` |
 | `tools/` | Kept one-off scripts (`install_archify.sh`, `pairing_contact_sheets.py`, `sagemaker_entry.py`, ...) | the script |
-| `docs/milestones/` | What each milestone found | the newest file |
+| `project.md`, `milestones/` | The charter and milestone table; one file per milestone from 03, the live one is the status | `project.md` |
+| `docs/milestones/` | Write-ups of milestones 01 and 02 | |
 | `docs/guide/` | Step-by-step build guide; `notes/<issue>.md` is raw material until in a chapter | `docs/guide/README.md` |
 | `docs/blog/`, `docs/figures/` | Blog drafts; Archify figures and source JSON | |
 | `docs/progress.md`, `CHANGELOG.md` | What changed lately | |

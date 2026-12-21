@@ -43,7 +43,7 @@ milestone close the post is then mostly written.
 
 | Level | Design question | Goes in |
 |---|---|---|
-| Project | What 3–4 headlines will this project let me post? | `INTENT.md`, "Posts this project will produce" |
+| Project | What 3–4 headlines will this project let me post? | `project.md`, the milestone table |
 | Milestone | What is the one claim and one picture at the end? | The milestone issue: `Claim:` and `Picture:` lines |
 | Task | What does it leave behind for a post? | Done-when: a figure saved, or a line in `progress.md` |
 
@@ -79,7 +79,7 @@ Block what can be blocked, automate the rest, and leave an approve step.
 | Block | Milestone issue form | `Claim:` and `Picture:` are required fields | Milestones with nothing to show |
 | Block | Action on milestone close | No `Published: <link>` in the closing comment: bot reopens and says why | Closing without posting |
 | Block | CI check | A PR closing a milestone must add a `docs/blog/` file and update README "Last published" | Results never written up |
-| Block | Claude Code hook | No headlines in `INTENT.md`: fix first. No post draft: a milestone task cannot close | Claude skipping it |
+| Block | Claude Code hook | No milestone claim in `project.md`: fix first. No post draft: a milestone task cannot close | Claude skipping it |
 | Automate | Weekly scheduled agent | Finds unposted milestones, days since last post and the share of unseen work; drafts the post from `progress.md` and `docs/figures/` as a graylayer.io PR, plus LinkedIn text | Drift, and the effort of writing |
 | Automate | Same agent: notification | "26 days quiet, 1 draft waiting" | Forgetting |
 | Visible | graylayer.io projects page | Each card shows "last update" from the README | A project going quiet |

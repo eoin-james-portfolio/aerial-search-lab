@@ -24,27 +24,22 @@ tools/install_archify.sh       # one-time: install the Archify diagram skill
 
 ## Work the board from the command line
 
-```bash
-# attach issue <child> to epic <parent> (needs the child's id, not its number)
-CHILD_ID=$(gh api repos/eoin-james-portfolio/aerial-search-lab/issues/<child> --jq .id)
-gh api -X POST repos/eoin-james-portfolio/aerial-search-lab/issues/<parent>/sub_issues \
-  -F sub_issue_id=${CHILD_ID}
+The board is the org board "Portfolio", project 15; the rules are in the
+domain's `portfolio.md`, "Board and labels".
 
-gh project item-list 1 --owner eoin-james-portfolio --format json --limit 100   # status
-# to read one field, add --jq to this command (see gotchas.md)
+```bash
+# a new issue: give it a type, put it on the board, attach it to its milestone
+gh issue create --type Task --parent <milestone-issue> --title "..." --body-file <file>
+gh project item-add 15 --owner eoin-james-portfolio --url <issue-url>
 
 # read a task in full
 gh issue view <n> --json title,body,labels,comments --jq \
   '.title, ([.labels[].name] | join(", ")), .body,
    (.comments[] | "--- comment " + .createdAt, .body)'
-
-# move an item (get <item-id> from item-list; option ids are in CLAUDE.md)
-gh project item-edit --project-id PVT_kwDOEDMalc4BlE5m --id <item-id> \
-  --field-id PVTSSF_lADOEDMalc4BlE5mzhjzG-Q --single-select-option-id <option>
 ```
 
-- Labels in use: `agent:fable|opus|sonnet|haiku`, `type:bug|enhancement|documentation|experiment`, `epic`, `needs-owner`, `tooling-candidate`. The org template's `data:`, `model:`, `source:`, `status:` labels are unused.
-- Two standing issues never close: "Reusable tooling candidates" (#9) and "Audit log" (#24). A step done by hand that others would repeat: comment on #9.
+- Standing issues: "Needs you" (#328) for asks to the owner, "Meta" (#329) for tooling and process work.
+- Issues closed in the December 2026 reset carry `pre-reset-2026-12`; the old board (project 1) is closed and kept as history.
 
 ## Add an approach
 

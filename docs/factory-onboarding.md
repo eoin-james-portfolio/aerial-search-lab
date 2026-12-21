@@ -2,7 +2,7 @@
 
 Facts an outside agent system (the "agent factory") needs to work in this
 repo. aerial-search-lab is the factory's first pilot. Written 2026-12-18 from
-the repo itself; the repo's `CLAUDE.md` and `INTENT.md` win where they differ.
+the repo itself; the repo's `CLAUDE.md` and `project.md` win where they differ.
 
 Names in full: GitHub account `eoin-james-portfolio` (an organisation), AWS
 account `Portfolio` (region eu-west-1).
