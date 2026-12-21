@@ -21,7 +21,7 @@ loses people in darkness and under foliage. The plan is to start from a
 pretrained vision model, adapt it with self-supervised learning (learning from
 unlabelled footage), train a person detector on a small share of the labels,
 and measure everything on flights the model has never seen.
-[INTENT.md](INTENT.md) has the purpose and the standard.
+[project.md](project.md) has the purpose, the direction and the milestone plan.
 
 ![Pipeline diagram. RGB and thermal drone footage, mostly unlabelled, is paired frame by frame. A pretrained vision foundation model is adapted to the paired footage with self-supervised learning. A person detector is trained on top using a small labelled fraction, then evaluated on flights the model has never seen.](docs/figures/pipeline.svg)
 
@@ -37,6 +37,8 @@ per-fold scores are in each project's README.
 | [frozen-head](projects/frozen-head/) | A small head on frozen SigLIP 2 features | Results in; below the bar | 0.113 ± 0.075 / 0.006 ± 0.005 | 0.129 ± 0.096 / 0.007 ± 0.005 | [results](docs/supervised-baseline-results.md) |
 
 ## Where it's at (2026-10-24)
+
+> Out of date: the project was re-planned on 2026-12-21 (#321). The plan is in [project.md](project.md) and the current milestone in [`milestones/`](milestones/). This section is rewritten in #325.
 
 - **Done:** the data is paired, split by site and day, and scored; the
   baseline to beat is an ordinary fine-tuned detector, which leads a frozen
@@ -110,7 +112,7 @@ Start with `docs/progress.md`, then the two milestones.
 - `docs/model-and-dataset-review.md`: why SigLIP 2.
 - `docs/third-party-skills-review.md`: outside agent skills considered.
 
-**Rules:** [INTENT.md](INTENT.md) is why; [CLAUDE.md](CLAUDE.md) is how.
+**Rules:** [project.md](project.md) is why and what next; [CLAUDE.md](CLAUDE.md) is how.
 
 ## Setup
 

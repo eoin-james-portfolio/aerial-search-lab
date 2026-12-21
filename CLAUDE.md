@@ -1,8 +1,12 @@
 # aerial-search-lab
 
-A lab of approaches that detect people in drone RGB and thermal footage with few labels, all scored by one shared evaluation. `INTENT.md` overrides anything here that conflicts with it.
+A lab of approaches that detect people in drone RGB and thermal footage with few labels, all scored by one shared evaluation. `project.md` (the charter and milestone table) overrides anything here that conflicts with it.
 
-@INTENT.md
+@project.md
+
+## Start and end of a session
+- Start: `project.md`, then the live milestone's file in `milestones/` and its Log. That is the whole state.
+- End: add a dated line to that Log: done, next, blocked. Asks to the owner go on the open `needs-owner` issue ("Needs you"); tooling ideas on the "Meta" issue.
 
 ## Run
 - Set up: `uv sync --dev` (a fresh worktree has no environment)
@@ -13,6 +17,7 @@ A lab of approaches that detect people in drone RGB and thermal footage with few
 - `shared/aerial_search/`: shared package (evaluation, `run.py`, data checks); `projects/*/src/`: one package per approach
 - `tools/`: one-off scripts; `tools/install_archify.sh` installs the git-ignored Archify diagram skill
 - `docs/knowledge/`: `map.md` (start here), `recipes.md` (how to run things), `decisions.md`, `gotchas.md`
+- `milestones/`: one file per milestone from 03 on (01 and 02 are in `docs/milestones/`)
 - `docs/working-rules.md`: board, review and changelog details; `docs/guide/`: build-up guide
 
 ## Rules
@@ -20,6 +25,7 @@ A lab of approaches that detect people in drone RGB and thermal footage with few
 - Data you cannot reach: stop and say so. Never invent figures. Pinned by `shared/aerial_search/src/aerial_search/data/checksums/wisard-full.tsv.gz`; normal runs verify against it, `--scratch` skips it.
 - A quoted result comes from a clean commit on `main` with `run.json` `"status": "completed"`. Branch or dirty-tree runs use `--scratch` and are never quoted. Every number in a doc traces to a committed config, or is removed.
 - Splits are by site-day, never by clip or frame. Report per fold plus mean and spread. Show `ap_iou50` beside every `ap_iou25`.
+- GPU: Kaggle first, Modal as fallback (#327); the SageMaker quota is 0, so the launcher below is parked.
 - Cloud: `aerial-search sagemaker-train` (`ml.g4dn.xlarge`, spot only) EUR 15 per run and EUR 60 per month; `sagemaker-train-head` (`ml.m5.xlarge` spot, 2 h) EUR 5 per month. Ask before any run, and check month-to-date spend first. AWS resource names keep the old repo name on purpose (#160).
 - Laptop runs: size under 30 minutes; over one hour goes to the cloud within those limits.
 - Test what would silently corrupt results (pairing, splits, labels, metrics); skip tests that restate the code.
