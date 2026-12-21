@@ -88,7 +88,7 @@ Start with `docs/progress.md`, then the two milestones.
 
 **Story**
 - `docs/progress.md`: what is now true, newest first.
-- `docs/milestones/`: one write-up per finished epic (a group of related tasks).
+- `docs/milestones/`: write-ups of milestones 01 and 02; later ones are in `milestones/`.
 - `docs/guide/`: a step-by-step account of how it was built, mistakes included.
 - `docs/blog/`: short result-led posts.
 - `CHANGELOG.md`: key changes in two minutes.
