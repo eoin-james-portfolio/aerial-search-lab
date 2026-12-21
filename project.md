@@ -53,28 +53,30 @@ as results come in.
 
 ## Milestones
 
-Numbering continues from the two finished in October. Only the live or next
-milestone has a file; the rest are a line here until they come up.
+One at a time. Each answers one question and ends with something to look at.
+"Labels" are the boxes people draw by hand to teach the tool; they are slow to
+make, so needing fewer is the point of the project.
 
-| # | Milestone | Dates | Status | Link |
+| # | The question | What you will see at the end | When | Status |
 |---|---|---|---|---|
-| 01 | Trusted ground: pairing, site-day folds, scoring | 2026-09-29 to 10-01 | done | [write-up](docs/milestones/trusted-ground.md) |
-| 02 | Off-the-shelf bar: fine-tuned detector beats frozen SigLIP 2 at 1–10% of labels | 2026-10-02 to 10-04 | done | [write-up](docs/milestones/off-the-shelf-bar.md) |
-| 03 | Show what we have: explain thermal Carnation, draw boxes, Showcase 0 | 2026-12-21 to 2027-01-08 | live | [file](milestones/03-show-what-we-have.md) |
-| 04 | A bar worth beating: does full resolution lift the baseline? | 2 weeks | planned | |
-| 05 | Does unlabelled footage help at all? Self-training at 1% and 10% | 2 weeks, laptop | planned | |
-| 06 | Does a foundation model help once it can adapt? SigLIP 2 with LoRA | 3 weeks, GPU, EUR 30 | planned | |
-| 07 | Learning from footage nobody labelled: self-supervised pretraining | 4 weeks, GPU | planned | |
+| 01 | Can we trust our data and our scoring? | [Write-up](docs/milestones/trusted-ground.md): yes, after fixes | 2026-09-29 to 10-01 | done |
+| 02 | Which simple approach finds people best with few labels? | [Write-up](docs/milestones/off-the-shelf-bar.md): an ordinary detector beat a large pretrained model used as it comes | 2026-10-02 to 10-04 | done |
+| 03 | Why does the tool fail at one site? [Show what we have](milestones/03-show-what-we-have.md) | Pictures of hits and misses, the reason, a first post | 2026-12-21 to 2027-01-08 | **live** |
+| 04 | Does letting the tool see more detail find more people? | Before-and-after pictures, and a stronger score to beat | about 2 weeks | next |
+| 05 | Can the tool teach itself from footage nobody labelled? | A yes or no, with the gain in score. **The first test of the project's main idea** | about 2 weeks | planned |
+| 06 | Does a large pretrained model win once we adapt it to drone footage? | A side-by-side against milestone 04's score | about 3 weeks, up to EUR 30 | planned |
+| 07 | Can unlabelled footage halve the labels we need? | A chart of score against number of labels, with and without it | about 4 weeks | planned |
 
-Parked, each returns only as a milestone with a claim and a kill line: fusing
-the two cameras, a whole flight end to end for a rescue team, temporal models,
-onboard (edge) deployment.
-
-Why this order: 03 and 04 fix the yardstick, so later milestones beat a
-detector that can see the people. 05 is the cheapest test of the thesis and
-needs no GPU, so the thesis is tested by about week 5, not last. 06 and 07
-follow the direction above and need the GPU. The reasoning and the full review
-behind it are on #321.
+- **Decision for the owner after each one:** go on, change course, or stop. A
+  clear "no" is a result and gets written up.
+- **Order:** 03 and 04 make the score fair, 05 is the cheapest test of the main
+  idea, and 06 and 07 need rented or free graphics processors (GPUs).
+- **Technical names:** 04 tiling, and enlarging thermal frames; 05
+  self-training; 06 SigLIP 2 with LoRA; 07 self-supervised pretraining, judged
+  as matching the 10% score with 5% of labels.
+- **Parked:** using both cameras together, a whole flight end to end, video
+  models, running on the drone. Each returns only as a question with a stop
+  line. The review behind this plan is on #321.
 
 ## How the work runs
 

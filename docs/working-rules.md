@@ -3,8 +3,9 @@
 Carries what the 148-line CLAUDE.md held that is not needed every session.
 
 ## Board and issues
-- Each repo has its own board (find it with `gh project list --owner <account>`); do not hard-code project/field ids here, query them. Status lives on the board only.
-- Epics: parent issues labelled `epic`, one per milestone; sub-issues are the tasks. GitHub's milestone field is unused. Only the current epic has sub-issues; follow its "Order of work". An epic stays In Progress while any task is open. Work crossing milestones is a standalone issue.
+- One org board, "Portfolio" (project 15), holds every open issue; the rules are in the domain's `portfolio.md`, "Board and labels".
+- One `Milestone` issue per file in `milestones/`, with its tasks as sub-issues. The live milestone's Log is the status.
+- Milestone files open with "In plain words": a project manager who writes no code can read that part alone.
 - Labels, standing issues and board commands: `docs/knowledge/recipes.md`, "Work the board".
 
 ## Merge and review

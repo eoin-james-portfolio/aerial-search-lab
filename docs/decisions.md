@@ -3,6 +3,7 @@
 One line each, newest first. Format: `YYYY-MM-DD · chose X over Y · reason`.
 A reversed decision keeps its line, prefixed `Superseded by the <date> line:`.
 
+- 2026-12-21 · chose two causes (tiny people, low contrast) over one unnamed cause as milestone 03's claim, over 3 seeds · October's saved scores by size show Carnation's larger people fail too. See `milestones/03-show-what-we-have.md` (#334).
 - 2026-12-21 · chose to adopt the domain's project rules (`project.md` and `milestones/`) and restart the board over triaging the old one · the old board (185 items, 15 unordered "now", empty Priority) could not say what was next, and no experiment had run since 2026-10-04. Old open issues are closed with `pre-reset-2026-12` and a link to where each went; tasks live on the org board (project 15, #331). Approved by the owner; review on #321.
 - 2026-12-21 · chose milestones 03 to 07 (show what we have, a bar worth beating, self-training, SigLIP 2 with LoRA, self-supervised pretraining) over the M1 to M6 epics · M1 repeated October's measurement and could not start without M2's answer, and the thesis came fifth of six; now it is tested by about week 5, and the first three need no GPU. The plan is a draft until the owner approves 03 (#328). #321.
 - 2026-12-21 · chose numbering that continues from the two October milestones (01, 02) over a new series · three numbering schemes were live at once. #321.

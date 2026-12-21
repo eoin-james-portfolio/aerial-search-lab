@@ -1,75 +1,101 @@
 # 03 Show what we have
 
-Status: **live** since 2026-12-21, approved by the owner. Milestone issue:
-#322.
+**Live**, 2026-12-21 to 2027-01-08. Tasks: [#322](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/322).
 
-Why first: every thermal mean carries one fold that scores about 0, nothing in
-the repo can draw a box on a frame, and the only result so far (milestone 02)
-was never shown. Laptop only, so it does not wait on a GPU.
+## In plain words
+
+| | |
+|---|---|
+| **The question** | With the heat camera, our person finder finds some people at three test sites and almost nobody at the fourth, called Carnation. Why? |
+| **Why it matters** | A rescue team needs to know when the tool will miss people. The failure also drags down every heat-camera average we report. |
+| **Our best guess** | Two things together: the people are tiny (far away), and they are faint, because sunlit ground is as warm as they are. |
+| **What you will see** | Pictures of what the tool found and missed, a one-paragraph answer, and a short post showing our first result. |
+| **Success** | We can say why it fails and back it with pictures and numbers. "Our guess was wrong" also counts, if we can show it. |
+| **We stop if** | Three working days on the question give no clear answer. We then report "unexplained" and move on. |
+| **Needed from you** | Before the runs: one line on what you expect. At the end: read the draft post, decide whether to publish, and write three lines on what you learned. |
+
+| Step | What you get | Status |
+|---|---|---|
+| 1. Picture tool (#323) | Drone frames with boxes around real people and around the tool's guesses | next |
+| 2. Find the reason (#324) | The answer, with evidence | after step 1 |
+| 3. Showcase (#325) | A draft post and an up-to-date README | after step 2 |
+
+---
+
+The rest is the technical detail.
 
 ## Claim
 
-Thermal with Carnation held out scores `ap_iou25` 0.000 to 0.009 for every
-method and share of labels, while the other three thermal folds score 0.028 to
-0.692. The claim: **one named, checkable cause explains it**, shown on 20
-sampled Carnation thermal test frames with true and predicted boxes drawn, and
-by scoring again by person size.
+With Carnation held out, thermal `ap_iou25` is 0.000 to 0.009 for every method
+and share of labels; the other three folds reach 0.028 to 0.692. Two causes
+together explain it:
 
-Candidate causes, from the October notes: a label or pairing fault, or the
-people being too small (1,615 of the fold's 1,714 thermal test people are under
-16 px; `docs/detection-head-results.md`).
+1. **Size.** 94% of the fold's people (1,615 of 1,714) are under 16 px, and
+   people that small score badly at every site.
+2. **Low contrast.** The larger people fail too, because they barely stand out
+   from warm ground. Test: at FHL, among people of 16 px or more, the faintest
+   quarter is found less than half as often as the brightest quarter (recall
+   at 1 false alarm per image).
+
+What October already shows (fine-tuned detector, 100% of labels, seed 7,
+`ap_iou25` / `ap_iou50` over all sizes, then `ap_iou25` by size):
+
+| Fold | All | 8–16 px | 16–32 px |
+|---|---|---|---|
+| Carnation | 0.007 / 0.000 | 0.060 | 0.004 (98 people) |
+| FHL | 0.220 / 0.114 | 0.048 | 0.352 |
+| MtErie | 0.368 / 0.180 | 0.122 | 0.336 |
+| Baker | 0.580 / 0.410 | 0.026 | 0.630 |
+
+So size is not the whole story. RGB-thermal pairing is not a suspect: this
+view uses thermal frames with thermal labels only.
 
 ## Baseline
 
-Milestone 02's runs: the fine-tuned detector and the frozen head, four
-site-day folds, one seed (`docs/supervised-baseline-results.md`,
-`docs/detection-head-results.md`). Those runs kept only their scores, no
-predictions or weights. So the first step re-runs the October baseline for
-thermal Carnation and FHL at 10% of labels on a clean `main`, which now saves
-predictions, and checks that it reproduces the October scores (0.002 / 0.000
-and 0.186 / 0.078). That is also the domain's "reproduce a known baseline
-first" checkpoint.
+The October fine-tuned detector (`docs/supervised-baseline-results.md`),
+unchanged. It kept scores but no predictions, so it is run again. Seed 7 must
+reproduce the October scores above before anything else is read from it.
 
 ## Measured how
 
-- 20 Carnation thermal test frames sampled with a fixed seed, plus 20 from a
-  normal fold (FHL) as a control, drawn with `aerial-search viz` (#323).
-- Score again by person size with `rescore`, on the re-run's predictions. If
-  a size bucket that exists in both folds scores far apart, size alone does
-  not explain it.
-- A data fault (boxes off the people, wrong pairing, wrong frames) is shown by
-  pictures and counts, then fixed in its own issue with an Opus review, since
-  it touches labels or pairing.
-- Seeds: the re-runs only reproduce October's seed 7; this milestone tests no
-  new method, so the domain's three-seed rule applies from milestone 04.
+- Thermal, Carnation then FHL held out, 100% of labels, seeds 7, 8 and 9: six
+  runs of about 11 minutes each on the laptop, from a clean `main`.
+- Contrast of a person: mean brightness inside the box minus the median of the
+  ground around it, fixed in code before the predictions are read.
+- 20 frames per site, drawn with a fixed seed: are the boxes on people, and
+  what does the detector mistake for a person?
+- Results as mean and range over the three seeds.
 
 ## Kill
 
-No cause found after 3 working days on the diagnosis: write "unexplained" in
-Result, show thermal means with and without Carnation, and end the milestone.
+- The contrast claim is wrong if the faintest quarter is found at least half
+  as often as the brightest, on average over the three seeds.
+- No cause after 3 working days: write "unexplained", show thermal means with
+  and without Carnation, and end the milestone.
+- If the drawn frames show bad labels, stop and fix those first, in their own
+  issue.
 
 ## End date
 
-2027-01-08 (live from 2026-12-21; the holidays fall inside it).
+2027-01-08.
 
 ## Deliverable
 
-- `aerial-search viz`, drawing true and predicted boxes (#323).
-- The Carnation verdict with its evidence (#324).
-- Showcase 0: milestone 02's result with its first pictures (detections on an
-  RGB and a thermal frame, score against share of labels with ranges), a draft
-  write-up for the owner to rewrite, and an up-to-date README (#325).
+The picture tool (#323), the answer with its evidence (#324), and Showcase 0:
+the October result with pictures, a draft post and a current README (#325).
 
 ## Log
 
 Newest first. Each session adds a dated line: done, next, blocked. Only the
 owner writes the expectation lines.
 
-- 2026-12-21 · The owner approved the framing and made it live. Next: #323
-  (draw boxes), then #324. The factory pilot here (#310, PR #311) is parked,
-  as the domain rules require while a milestone is live.
-- 2026-12-21 · Framing drafted in the reset (#321). Tasks #323, #324, #325.
-  Next: owner approval (#328 item 1). Blocked: nothing for the work itself.
+- 2026-12-21 · Reframed from one cause to two, after reading the October
+  scores by size and looking at six Carnation frames (boxes sat on people).
+  An unofficial brightness check also pointed to faint people; #324 redoes it
+  properly. Pages rewritten in plain words (#334). Next: #323. Blocked: no.
+- 2026-12-21 · The owner approved the framing and made it live. The factory
+  pilot here (#310, PR #311) is parked while a milestone is live.
+- 2026-12-21 · Framing drafted in the reset (#321).
 
 ## Result
 
