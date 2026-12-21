@@ -6,7 +6,7 @@ A lab of approaches that detect people in drone RGB and thermal footage with few
 
 ## Start and end of a session
 - Start: `project.md`, then the live milestone's file in `milestones/` and its Log. That is the whole state.
-- End: add a dated line to that Log: done, next, blocked. Asks to the owner go on the open `needs-owner` issue ("Needs you"); tooling ideas on the "Meta" issue.
+- End: add a dated line to that Log: done, next, blocked. Asks to the owner go on "Needs you" (#328); tooling ideas on "Meta" (#329). Every new issue goes on the org board: `gh project item-add 15 --owner eoin-james-portfolio --url <issue-url>`.
 
 ## Run
 - Set up: `uv sync --dev` (a fresh worktree has no environment)

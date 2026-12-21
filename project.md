@@ -82,11 +82,12 @@ behind it are on #321.
   its Log. That is the whole state; nothing lives only in a conversation.
 - **End of a session:** add a dated line to the milestone's Log: what was
   done, what is next, what is blocked.
-- **The board** ("aerial-search-lab", one per repo) holds tasks only: Now (at
-  most 3, in order), Next, Later, Blocked, Done. One experiment and one
+- **The board** is the org board "Portfolio" (project 15), as the domain
+  rules set it out: issue types, org labels, one Milestone issue per
+  milestone file with its work as sub-issues. Here: one experiment and one
   support task in progress at a time.
-- **Asks to the owner** go on the one open issue labelled `needs-owner`
-  ("Needs you"), each with a default and a date.
+- **Asks to the owner** go on the "Needs you" issue (#328), each with a
+  default and a date.
 - **Tooling and process work** goes on the one "Meta" issue. While a milestone
   is live it never takes the experiment's place, and no tooling pilot runs
   here.

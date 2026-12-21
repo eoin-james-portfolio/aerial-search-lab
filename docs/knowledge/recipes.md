@@ -24,30 +24,22 @@ tools/install_archify.sh       # one-time: install the Archify diagram skill
 
 ## Work the board from the command line
 
-```bash
-# attach issue <child> to epic <parent> (needs the child's id, not its number)
-CHILD_ID=$(gh api repos/eoin-james-portfolio/aerial-search-lab/issues/<child> --jq .id)
-gh api -X POST repos/eoin-james-portfolio/aerial-search-lab/issues/<parent>/sub_issues \
-  -F sub_issue_id=${CHILD_ID}
+The board is the org board "Portfolio", project 15; the rules are in the
+domain's `portfolio.md`, "Board and labels".
 
-gh project item-list 14 --owner eoin-james-portfolio --format json --limit 100   # status
-# to read one field, add --jq to this command (see gotchas.md)
+```bash
+# a new issue: give it a type, put it on the board, attach it to its milestone
+gh issue create --type Task --parent <milestone-issue> --title "..." --body-file <file>
+gh project item-add 15 --owner eoin-james-portfolio --url <issue-url>
 
 # read a task in full
 gh issue view <n> --json title,body,labels,comments --jq \
   '.title, ([.labels[].name] | join(", ")), .body,
    (.comments[] | "--- comment " + .createdAt, .body)'
-
-# move an item (get <item-id> from item-list). Board 14, "aerial-search-lab".
-# Status: Now a1d928f9, Next cde04530, Later f546f117, Blocked 29156b48, Done 6bbcc47d
-# Track (field PVTSSF_lADOEDMalc4BwlUmzhug_HI): M03 64f5ec9d, M04 c7b26367, M05 87cd547f,
-#   M06 ca09f89a, M07 5e522b1b, Support b6bca39e, Meta 94c67947, Owner 886bcca7
-gh project item-edit --project-id PVT_kwDOEDMalc4BwlUm --id <item-id> \
-  --field-id PVTSSF_lADOEDMalc4BwlUmzhug_DY --single-select-option-id <option>
 ```
 
-- Labels in use: `type:bug|enhancement|documentation|experiment`, `epic` (a milestone issue), `live` (the milestone the owner made live), `needs-owner`. Issues closed in the December 2026 reset carry `pre-reset-2026-12`; board 1 is closed and kept as history.
 - Standing issues: "Needs you" (#328) for asks to the owner, "Meta" (#329) for tooling and process work.
+- Issues closed in the December 2026 reset carry `pre-reset-2026-12`; the old board (project 1) is closed and kept as history.
 
 ## Add an approach
 
