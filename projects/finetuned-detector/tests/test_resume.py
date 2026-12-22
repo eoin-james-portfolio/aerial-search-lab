@@ -8,6 +8,7 @@ re-score that differs from the run's own, and a resume under another config.
 
 import hashlib
 import json
+import os
 import random
 from pathlib import Path
 
@@ -541,3 +542,92 @@ def test_a_baseline_run_writes_exactly_the_pinned_outputs(
             "summary": {k: v for k, v in summary.items() if k != "run"},
         },
     )
+
+
+def test_the_cuda_rng_state_is_saved_and_restored_for_a_cuda_device(
+    monkeypatch,
+) -> None:
+    # No GPU needed: a fake CUDA generator stands in for the real one (#341).
+    cuda = {"state": torch.tensor([1, 2, 3], dtype=torch.uint8)}
+    seen = []
+    device = torch.device("cuda", 0)
+
+    def get_state(d):
+        seen.append(d)
+        return cuda["state"].clone()
+
+    monkeypatch.setattr(torch.cuda, "get_rng_state", get_state)
+    monkeypatch.setattr(
+        torch.cuda, "set_rng_state", lambda s, d: cuda.update(state=s.clone())
+    )
+    saved = ck._rng_state(device)
+    assert torch.equal(saved["cuda"], torch.tensor([1, 2, 3], dtype=torch.uint8))
+    assert seen == [device]
+    cuda["state"] = torch.zeros(3, dtype=torch.uint8)
+    ck._set_rng_state(saved, device)
+    assert torch.equal(cuda["state"], saved["cuda"])
+    # A checkpoint without the key (older, or from the CPU) still loads.
+    del saved["cuda"]
+    ck._set_rng_state(saved, device)
+
+
+def test_a_cpu_run_saves_no_cuda_state_and_never_touches_cuda(monkeypatch) -> None:
+    def fail(*args):
+        raise AssertionError("CUDA touched")
+
+    monkeypatch.setattr(torch.cuda, "get_rng_state", fail)
+    monkeypatch.setattr(torch.cuda, "is_available", fail)
+    assert "cuda" not in ck._rng_state(torch.device("cpu"))
+    assert "cuda" not in ck._rng_state()
+
+
+def test_deterministic_mode_is_set_for_cuda_only(monkeypatch) -> None:
+    monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", "x")  # restored afterwards
+    monkeypatch.delenv("CUBLAS_WORKSPACE_CONFIG")
+    calls = []
+    monkeypatch.setattr(
+        torch, "use_deterministic_algorithms", lambda *a, **k: calls.append((a, k))
+    )
+    monkeypatch.setattr(torch.backends.cudnn, "deterministic", False)
+    monkeypatch.setattr(torch.backends.cudnn, "benchmark", True)
+    be.use_deterministic_gpu(torch.device("cpu"))
+    assert calls == []
+    assert not torch.backends.cudnn.deterministic
+    be.use_deterministic_gpu(torch.device("cuda"))
+    assert calls == [((True,), {"warn_only": True})]
+    assert torch.backends.cudnn.deterministic
+    assert not torch.backends.cudnn.benchmark
+    assert os.environ["CUBLAS_WORKSPACE_CONFIG"] == ":4096:8"
+
+
+def test_the_determinism_flags_are_set_before_the_run_is_opened(
+    tmp_path, monkeypatch
+) -> None:
+    # run.json records the flags when the run opens, so they must be set first.
+    order = []
+    monkeypatch.setattr(be, "build_model", model_factory())
+    monkeypatch.setattr(
+        be, "use_deterministic_gpu", lambda device: order.append("flags")
+    )
+    opened = be.runner.experiment_run
+
+    def experiment_run(*args, **kwargs):
+        order.append("open")
+        return opened(*args, **kwargs)
+
+    monkeypatch.setattr(be.runner, "experiment_run", experiment_run)
+    manifests, raw = fake_fold(tmp_path)
+    run(tmp_path, manifests, raw, "flags", "native", checkpoint_dir=None)
+    assert order[:2] == ["flags", "open"]
+
+
+def test_inference_turns_deterministic_algorithms_off_and_restores_them() -> None:
+    before = torch.are_deterministic_algorithms_enabled()
+    torch.use_deterministic_algorithms(True, warn_only=True)
+    try:
+        with be.nondeterministic_inference():
+            assert not torch.are_deterministic_algorithms_enabled()
+        assert torch.are_deterministic_algorithms_enabled()
+        assert torch.is_deterministic_algorithms_warn_only_enabled()
+    finally:
+        torch.use_deterministic_algorithms(before)

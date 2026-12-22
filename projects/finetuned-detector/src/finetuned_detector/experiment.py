@@ -11,9 +11,11 @@ the same `evaluate_detections`, so the two sit in one table
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import hashlib
 import math
+import os
 import shutil
 import warnings
 from collections.abc import Callable, Iterator, Sequence
@@ -231,6 +233,33 @@ def _lr_factor(step: int, recipe: BaselineRecipe) -> float:
     return 0.5 * (1 + math.cos(math.pi * min(progress, 1.0)))
 
 
+def use_deterministic_gpu(device: torch.device) -> None:
+    """Make CUDA training repeatable (#341; PyTorch's reproducibility notes).
+    No effect on the CPU. `warn_only`: an operation without a deterministic
+    version warns instead of failing, so the run still ends."""
+    if device.type != "cuda":
+        return
+    # cuBLAS reads this when its first handle is created.
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(True, warn_only=True)
+
+
+@contextlib.contextmanager
+def nondeterministic_inference():
+    """Deterministic algorithms off while the model only predicts. With them
+    on, torchvision's `roi_align` takes a slow Python path on CUDA; its forward
+    pass is deterministic, only its backward pass is not (#341)."""
+    enabled = torch.are_deterministic_algorithms_enabled()
+    warn_only = torch.is_deterministic_algorithms_warn_only_enabled()
+    torch.use_deterministic_algorithms(False)
+    try:
+        yield
+    finally:
+        torch.use_deterministic_algorithms(enabled, warn_only=warn_only)
+
+
 def train_baseline(
     model,
     frames: Frames | TiledTrainSet,
@@ -254,6 +283,9 @@ def train_baseline(
     uninterrupted run's. A state saved after training only restores weights.
     """
     state = checkpoints.state if checkpoints else None
+    use_deterministic_gpu(device)
+    if checkpoints:
+        checkpoints.device = device
     model.to(device)
     if state is not None and state["phase"] == "trained":
         model.load_state_dict(state["model"])
@@ -289,7 +321,7 @@ def train_baseline(
         selection = runner.Selection(
             state["history"], state["best"], state["best_state"]
         )
-        _set_rng_state(state["rng"])
+        _set_rng_state(state["rng"], device)
 
     def step(number: int, batch) -> float:
         images, targets, _ = batch
@@ -364,7 +396,7 @@ def iter_predictions_tiled(
     )
     for n, ((tiles,), (grid,)) in zip(indices, loader, strict=True):
         boxes, scores = [], []
-        with torch.no_grad():
+        with torch.no_grad(), nondeterministic_inference():
             for i in range(0, len(tiles), batch_size):
                 outputs = model([t.to(device) for t in tiles[i : i + batch_size]])
                 for o, tile in zip(outputs, grid[i : i + batch_size], strict=True):
@@ -417,7 +449,7 @@ def iter_predictions(
         frames, batch_sampler=batches, num_workers=workers, collate_fn=_collate
     )
     for batch, (images, _, scales) in zip(batches, loader, strict=True):
-        with torch.no_grad():
+        with torch.no_grad(), nondeterministic_inference():
             outputs = model([im.to(device) for im in images])
         for n, o, scale in zip(batch, outputs, scales, strict=True):
             if skip is not None and skip(n):
@@ -576,6 +608,8 @@ def run_baseline(
             for role, path in paths.items()
         },
     )
+    # Before the run is opened: run.json records the flags at that point.
+    use_deterministic_gpu(device)
     checkpoints: Checkpoints | None = None
     state = None
     if checkpoint_dir is not None:
