@@ -42,6 +42,12 @@
      "steps": []}
   ],
   "decisions": [
+    {"title": "Start milestone 05 once 03 and 04 close?", "why": "It is the first test of the main idea: can the tool teach itself from footage nobody labelled? The plan is drafted, with a cheap first check that can stop it early. It uses free GPU time only.",
+     "options": ["Yes: starts as soon as 03 and 04 are closed", "Yes, with changes", "Something else first"],
+     "pick": "Yes", "unlocks": "Up to 23 free GPU hours this week, which expire on 26 December", "default": "It waits", "by": "2027-01-08"},
+    {"title": "Three versions, and a finish line for version 2", "why": "Version 1 proves the idea, version 2 makes it good, version 3 makes it run on or beside a drone. The draft finish line is 80% of people found, 60% at the worst site. False alarms matter as much: with fewer allowed, the colour camera finds 24%, not 50%.",
+     "options": ["Approve the outline, and leave the numbers as a draft", "Approve both", "Change them"],
+     "pick": "Approve the outline, and leave the numbers as a draft until a rescue team has been asked", "unlocks": "A clear end for each version", "default": "Both stay a draft", "by": "2027-01-08"},
     {"title": "Rewrite the milestone 03 post", "why": "Agreed on 22 December: the post goes public with its three heat-camera pictures, once the owner has rewritten it in their own words.",
      "options": [], "pick": "Start from the draft and keep what already sounds right", "unlocks": "The first public result", "default": "It stays private", "by": "2027-01-08"},
     {"title": "Three lines each for milestones 03 and 04", "why": "What happened, why, and what next, in the owner's own words. Each milestone's explainer has what is needed.",
@@ -52,6 +58,8 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "finding", "text": "False alarms are the bigger gap. Allowing one wrong guess per ten pictures, not one per picture, the colour camera finds 24% of people and the heat camera 13%."},
+    {"date": "2026-12-22", "kind": "finding", "text": "Milestone 05 is drafted, and an outline of versions 1, 2 and 3 is ready to read. Neither has started."},
     {"date": "2026-12-22", "kind": "finding", "text": "Two readers with no background tested the explainers and this page. The confusing parts are rewritten, and every explainer now gets this read before the owner sees it."},
     {"date": "2026-12-22", "kind": "decision", "text": "The way this project is run now has a name, Stepping Stones, and is written down. Every milestone gets an explainer and a short review at the end."},
     {"date": "2026-12-22", "kind": "decision", "text": "The milestone 03 post will be published with its pictures, once the owner has rewritten it."},
