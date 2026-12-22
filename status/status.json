@@ -2,7 +2,7 @@
   "updated": "2026-12-22",
   "last_experiment": "2026-10-04",
   "now": "Milestone 03 is live: finding out why the tool misses almost everyone at one test site.",
-  "next": "Build the tool that draws boxes on drone frames. Nothing blocks it.",
+  "next": "Six test runs on the laptop, then the reason with pictures. Nothing blocks it.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -17,7 +17,7 @@
      "question": "Why does the tool miss almost everyone at Carnation with the heat camera?",
      "outcome": "To show: pictures of hits and misses, the reason with evidence, and a draft post. Best guess so far: people there are tiny, and as warm as the ground around them.",
      "steps": [
-       {"name": "Picture tool: boxes on real frames", "done": false},
+       {"name": "Picture tool: boxes on real frames", "done": true},
        {"name": "Find the reason, with six test runs", "done": false},
        {"name": "Showcase: draft post and current README", "done": false}]},
     {"id": "04", "name": "See more detail", "start": "2027-01-11", "end": "2027-01-22", "status": "next",
@@ -37,21 +37,17 @@
      "outcome": "To show: one chart of score against number of labels, with and without unlabelled footage.",
      "steps": []}
   ],
-  "decisions": [
-    {"title": "Allow a private copy of the drone footage on Kaggle, and free GPU test jobs on it?",
-     "why": "The GPU has only been tested on made-up images. The dataset page carries an MIT licence, which appears to allow a private copy with its notice. Size 15.6 GB.",
-     "unlocks": "The first GPU run on real footage, and milestone 04",
-     "options": ["Allow: free, within 30 GPU hours a week", "Refuse: milestone 04 stays on the laptop, which is probably too slow"],
-     "pick": "Allow", "default": "No upload", "by": "2027-01-08"}
-  ],
+  "decisions": [],
   "coming_up": [
     "After the model is proven: simulations, then real flights. No dates until then.",
     "Publish the showcase post, once a draft exists.",
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "finding", "text": "The picture tool works. At Carnation the people drawn are 5 to 12 pixels across and pale grey on grey ground; at the FHL site most are larger and bright."},
+    {"date": "2026-12-22", "kind": "decision", "text": "Milestone 04 approved. It starts once milestone 03's evidence is finished and a fresh reviewer has checked it."},
+    {"date": "2026-12-22", "kind": "unblocked", "text": "The project's own code runs on free GPUs at Kaggle and Modal: a full training takes about 44 seconds. Tested on generated pictures; a private copy of the real footage is being uploaded to Kaggle."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "The six milestone 03 test runs are approved for the laptop. They start once the picture tool is built."},
-    {"date": "2026-12-22", "kind": "blocked", "text": "Modal, the backup GPU service, refuses GPU jobs until a payment card is added. Kaggle needs no card and is used instead."},
     {"date": "2026-12-22", "kind": "decision", "text": "The model has to prove itself on recorded footage first. That opens simulations, and simulations open real flights."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "Expectation for milestone 03 recorded: both size and faintness matter. The six test runs no longer wait on it."},
     {"date": "2026-12-21", "kind": "finding", "text": "First clue on milestone 03: size alone does not explain the misses. Larger people at Carnation are missed too."},

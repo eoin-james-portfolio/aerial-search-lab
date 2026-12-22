@@ -16,8 +16,8 @@
 
 | Step | Output | Status |
 |---|---|---|
-| 1. Picture tool (#323) | Drone frames with boxes around real people and around the tool's guesses | next |
-| 2. Find the reason (#324) | The answer, with evidence | after step 1 |
+| 1. Picture tool (#323) | Drone frames with boxes around real people and around the tool's guesses | done |
+| 2. Find the reason (#324) | The answer, with evidence | in progress |
 | 3. Showcase (#325) | A draft post and an up-to-date README | after step 2 |
 
 ---
@@ -89,6 +89,10 @@ the October result with pictures, a draft post and a current README (#325).
 Newest first. Each session adds a dated line: done, next, blocked. Only the
 owner writes the expectation lines.
 
+- 2026-12-22 · Approved by the owner: the six laptop runs; a private Kaggle copy
+  of WiSARD; free Kaggle GPU jobs; milestone 04, once 03's evidence is finished
+  **and** a fresh reviewer who did not produce it has checked it. Spending,
+  deleting and publishing still wait for the owner.
 - 2026-12-22 · **Expectation for #324** (wording drafted by Claude, agreed by
   the owner before any run): both causes matter. 94% of the people at Carnation
   are tiny, but the larger ones are missed too.
