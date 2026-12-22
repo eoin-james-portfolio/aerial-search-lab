@@ -31,7 +31,6 @@ BASELINE_FLAG_NAMES = [
     "top_k",
     "workers",
     "tile_overlap",
-    "tile_zoom",
     "frame_top_k",
     "min_visible",
     "empty_ratio",
@@ -59,6 +58,8 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
     base.add_argument("--percent", type=int, choices=shared.PERCENTS, required=True)
     base.add_argument("--seed", type=int, default=shared.SEED)
     if not cloud:
+        # Not offered to the cloud job: its cost estimate assumes zoom 1.
+        base.add_argument("--tile-zoom", type=int, default=1)
         base.add_argument(
             "--data-root", type=Path, default=Path("data/raw/wisard-full")
         )
@@ -82,7 +83,7 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
         "cache's input size, boxes stitched back to source pixels (#96)",
     )
     int_flags = ("steps", "batch_size", "eval_every", "val_frames", "top_k", "workers")
-    for name in (*int_flags, "tile_overlap", "tile_zoom", "frame_top_k"):
+    for name in (*int_flags, "tile_overlap", "frame_top_k"):
         flag = "--" + name.replace("_", "-")
         base.add_argument(flag, type=int, default=getattr(base_defaults, name))
     for name in ("min_visible", "empty_ratio"):

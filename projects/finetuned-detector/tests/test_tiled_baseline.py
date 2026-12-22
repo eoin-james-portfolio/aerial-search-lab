@@ -271,3 +271,14 @@ def test_zoom_shrinks_the_tile_and_keeps_the_overlap_in_source_pixels():
     assert (spec.size, spec.overlap, spec.zoom) == ((280, 224), 96, 2)
     with pytest.raises(ValueError, match="must divide"):
         be.tile_spec("thermal", be.BaselineRecipe(input="tiled", tile_zoom=3))
+    with pytest.raises(ValueError, match="too large"):
+        be.tile_spec("rgb", be.BaselineRecipe(input="tiled", tile_zoom=2))
+    chosen = be.BaselineRecipe(input="tiled", tile_zoom=2, tile_overlap=64)
+    assert be.tile_spec("rgb", chosen) is not None
+    plain, zoomed = (
+        be.default_run_name(
+            be.BaselineRecipe(input="tiled", tile_zoom=z), "thermal", FOLD, 10, 7
+        )
+        for z in (1, 2)
+    )
+    assert plain != zoomed

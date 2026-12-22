@@ -35,7 +35,11 @@ def changed(action: argparse.Action) -> Any:
 
 def test_every_train_baseline_flag_the_job_does_not_set_is_forwarded() -> None:
     flags = {a.dest for a in parser(cloud=False)._actions} - {"help"}
-    assert flags - JOB_SETS == {*cli.BASELINE_FLAG_NAMES, "camera", "scratch"}
+    # The job refuses --tile-zoom: its cost estimate assumes zoom 1 (#357).
+    assert "tile_zoom" not in {a.dest for a in parser(cloud=True)._actions}
+    local_only = {"tile_zoom"}
+    forwarded = {*cli.BASELINE_FLAG_NAMES, "camera", "scratch"}
+    assert flags - JOB_SETS - local_only == forwarded
 
 
 def test_train_baseline_accepts_every_forwarded_flag_at_any_value() -> None:

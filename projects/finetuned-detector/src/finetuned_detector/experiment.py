@@ -148,9 +148,16 @@ def tile_spec(camera: str, recipe: BaselineRecipe) -> TileSpec | None:
     zoom = recipe.tile_zoom
     if zoom < 1 or width % zoom or height % zoom:
         raise ValueError(f"tile_zoom {zoom} must divide {width}x{height}")
+    size = (width // zoom, height // zoom)
+    overlap = recipe.tile_overlap or TILE_OVERLAP[camera]  # source px: fits a person
+    if overlap >= min(size) or (not recipe.tile_overlap and 2 * overlap > min(size)):
+        raise ValueError(
+            f"overlap {overlap} is too large for {size[0]}x{size[1]} tiles; "
+            "set a smaller --tile-overlap"
+        )
     return TileSpec(
-        (width // zoom, height // zoom),
-        recipe.tile_overlap or TILE_OVERLAP[camera],  # source pixels: fits a person
+        size,
+        overlap,
         recipe.min_visible,
         recipe.empty_ratio,
         zoom=zoom,
@@ -540,7 +547,8 @@ def evaluate(
 def default_run_name(
     recipe: BaselineRecipe, camera: str, fold: str, percent: int, seed: int
 ):
-    prefix = f"detection-baseline/{recipe.arch}-{recipe.input}"
+    zoom = f"-x{recipe.tile_zoom}" if recipe.tile_zoom != 1 else ""
+    prefix = f"detection-baseline/{recipe.arch}-{recipe.input}{zoom}"
     return runner.run_name(prefix, camera, fold, percent, seed)
 
 
