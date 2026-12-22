@@ -89,6 +89,11 @@ the October result with pictures, a draft post and a current README (#325).
 Newest first. Each session adds a dated line: done, next, blocked. Only the
 owner writes the expectation lines.
 
+- 2026-12-22 · Contrast measure fixed in code before any prediction was read
+  (`evaluation/contrast.py`). The kill line is read as mean recall of the
+  faintest quarter over mean recall of the brightest, across the three seeds.
+  Known limit: most of FHL's brightest people come from one flight and are
+  slightly larger, so a gap is also checked within flights and sizes.
 - 2026-12-22 · Approved by the owner: the six laptop runs; a private Kaggle copy
   of WiSARD; free Kaggle GPU jobs; milestone 04, once 03's evidence is finished
   **and** a fresh reviewer who did not produce it has checked it. Spending,

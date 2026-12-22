@@ -235,6 +235,31 @@ def evaluate_detections(
     )
 
 
+def people_found(
+    truths: Sequence[GroundTruth], predictions: Sequence[Prediction], fppi: float
+) -> dict[str, np.ndarray]:
+    """Who is found at the overall ``recall_at_fppi[fppi]``: one flag per person
+    for each image, in the order of its ``boxes``. The input must be one that
+    `evaluate_detections` accepts; it is not checked again here.
+    """
+    scorer = _Scorer(list(truths), {p.image_id: p for p in predictions})
+    ev = scorer.match(list(scorer.truths), {_ALL: (0.0, math.inf)})
+    primary = IOU_THRESHOLDS.index(PRIMARY_IOU)
+    scores, hits, n_people = _matches(ev, 0, primary)
+    recall = _recall_at_fppi(scores[hits], scores[~hits], n_people, len(truths))
+    # Recall counts the best-scoring hits, equal scores together, so the number
+    # found gives back the cutoff the scorer used.
+    n_found = round(recall[fppi] * n_people)
+    cutoff = np.sort(scores[hits])[-n_found] if n_found else math.inf
+    found = [np.zeros(len(np.asarray(gt.boxes)), dtype=bool) for gt in truths]
+    for e in filter(None, ev.evalImgs):  # None: no person and no detection
+        for person, match in zip(e["gtIds"], e["gtMatches"][primary], strict=True):
+            if match > 0 and scorer.coco_dt.anns[int(match)]["score"] >= cutoff:
+                position = scorer.coco_gt.anns[person]["position"]
+                found[e["image_id"] - 1][position] = True
+    return {gt.image_id: flags for gt, flags in zip(truths, found, strict=True)}
+
+
 class _Scorer:
     """Holds the pycocotools view of the data and scores subsets of images."""
 
@@ -263,8 +288,10 @@ class _Scorer:
             groups.setdefault(key(gt), []).append(image_id)
         return {name: self.score(ids)[_ALL] for name, ids in sorted(groups.items())}
 
-    def score(self, image_ids: list[str]) -> dict[str, DetectionMetrics]:
-        buckets = {_ALL: (0.0, math.inf), **SIZE_BUCKETS}
+    def match(
+        self, image_ids: list[str], buckets: dict[str, tuple[float, float]]
+    ) -> COCOeval:
+        """pycocotools' per-image matching, for each size bucket and IoU."""
         ev = COCOeval(self.coco_gt, self.coco_dt, iouType="bbox")
         p = ev.params
         p.imgIds = [self.coco_ids[i] for i in image_ids]
@@ -282,6 +309,11 @@ class _Scorer:
         # breaks score ties by input order, so AP is computed here instead.
         with redirect_stdout(io.StringIO()):
             ev.evaluate()
+        return ev
+
+    def score(self, image_ids: list[str]) -> dict[str, DetectionMetrics]:
+        buckets = {_ALL: (0.0, math.inf), **SIZE_BUCKETS}
+        ev = self.match(image_ids, buckets)
 
         primary = IOU_THRESHOLDS.index(PRIMARY_IOU)
         # Recall at FPPI counts every false alarm, whatever its size, so false
@@ -354,6 +386,7 @@ def _annotations(
             "bbox": [x1, y1, w, h],
             "area": w * h,
             "iscrowd": 0,
+            "position": k,  # in the boxes as given; pycocotools ignores it
         }
         if scores is not None:
             ann["score"] = float(np.asarray(scores)[k])
