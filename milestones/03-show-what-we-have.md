@@ -6,15 +6,15 @@
 
 | | |
 |---|---|
-| **The question** | With the heat camera, our person finder finds some people at three test sites and almost nobody at the fourth, called Carnation. Why? |
-| **Why it matters** | A rescue team needs to know when the tool will miss people. The failure also drags down every heat-camera average we report. |
-| **Our best guess** | Two things together: the people are tiny (far away), and they are faint, because sunlit ground is as warm as they are. |
-| **What you will see** | Pictures of what the tool found and missed, a one-paragraph answer, and a short post showing our first result. |
-| **Success** | We can say why it fails and back it with pictures and numbers. "Our guess was wrong" also counts, if we can show it. |
-| **We stop if** | Three working days on the question give no clear answer. We then report "unexplained" and move on. |
-| **Needed from you** | Before the runs: one line on what you expect. At the end: read the draft post, decide whether to publish, and write three lines on what you learned. |
+| **The question** | With the heat camera, the tool finds some people at three test sites and almost nobody at the fourth, called Carnation. Why? |
+| **Why it matters** | A rescue team needs to know when the tool will miss people. The failure also drags down every reported heat-camera average. |
+| **Best guess** | Two things together: the people are tiny (far away), and they are faint, because sunlit ground is as warm as they are. |
+| **What it will show** | Pictures of what the tool found and missed, a one-paragraph answer, and a short post showing the first result. |
+| **Success** | The reason is known and backed by pictures and numbers. Showing that the guess was wrong also counts. |
+| **Stops if** | Three working days on the question give no clear answer. The result is then "unexplained", and the next milestone starts. |
+| **Needed from the owner** | Before the runs: one line on the expected result. At the end: read the draft post, decide whether to publish, and write three lines on what was learned. |
 
-| Step | What you get | Status |
+| Step | Output | Status |
 |---|---|---|
 | 1. Picture tool (#323) | Drone frames with boxes around real people and around the tool's guesses | next |
 | 2. Find the reason (#324) | The answer, with evidence | after step 1 |
@@ -89,6 +89,8 @@ the October result with pictures, a draft post and a current README (#325).
 Newest first. Each session adds a dated line: done, next, blocked. Only the
 owner writes the expectation lines.
 
+- 2026-12-22 · Status page added (`status/`): timeline, open decisions and
+  changes. No progress on the question itself. Next: #323. Blocked: no.
 - 2026-12-21 · Reframed from one cause to two, after reading the October
   scores by size and looking at six Carnation frames (boxes sat on people).
   An unofficial brightness check also pointed to faint people; #324 redoes it

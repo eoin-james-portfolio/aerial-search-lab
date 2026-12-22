@@ -1,0 +1,68 @@
+{
+  "updated": "2026-12-22",
+  "last_experiment": "2026-10-04",
+  "now": "Milestone 03 is live: finding out why the tool misses almost everyone at one test site.",
+  "next": "Build the tool that draws boxes on drone frames. Nothing blocks it.",
+  "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
+  "milestones": [
+    {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
+     "question": "Can the data and the scoring be trusted?",
+     "outcome": "Yes, after fixes. RGB and heat-camera frames are paired correctly, and every test uses a site and day the tool never saw.",
+     "steps": []},
+    {"id": "02", "name": "Find a starting point", "start": "2026-10-02", "end": "2026-10-04", "status": "done",
+     "question": "Which simple approach finds people best with few labels?",
+     "outcome": "An ordinary detector beat a large pretrained model used as it comes. Its score is the one to beat.",
+     "steps": []},
+    {"id": "03", "name": "Know why it misses", "start": "2026-12-21", "end": "2027-01-08", "status": "live",
+     "question": "Why does the tool miss almost everyone at Carnation with the heat camera?",
+     "outcome": "To show: pictures of hits and misses, the reason with evidence, and a draft post. Best guess so far: people there are tiny, and as warm as the ground around them.",
+     "steps": [
+       {"name": "Picture tool: boxes on real frames", "done": false},
+       {"name": "Find the reason, with six test runs", "done": false},
+       {"name": "Showcase: draft post and current README", "done": false}]},
+    {"id": "04", "name": "See more detail", "start": "2027-01-11", "end": "2027-01-22", "status": "next",
+     "question": "Does letting the tool see more detail find more people?",
+     "outcome": "To show: before-and-after pictures and a stronger score to beat. Needs a free GPU (graphics processor) on Kaggle.",
+     "steps": []},
+    {"id": "05", "name": "Learn without labels", "start": "2027-01-25", "end": "2027-02-05", "status": "planned",
+     "question": "Can the tool teach itself from footage nobody labelled?",
+     "outcome": "To show: yes or no, with the gain in score. First test of the project's main idea.",
+     "steps": []},
+    {"id": "06", "name": "Adapt a bigger model", "start": "2027-02-08", "end": "2027-02-26", "status": "planned",
+     "question": "Does a large pretrained model win once it is adapted to drone footage?",
+     "outcome": "To show: a side-by-side against milestone 04. Up to EUR 30.",
+     "steps": []},
+    {"id": "07", "name": "Need half the labels", "start": "2027-03-01", "end": "2027-03-26", "status": "planned",
+     "question": "Can unlabelled footage halve the labels needed?",
+     "outcome": "To show: one chart of score against number of labels, with and without unlabelled footage.",
+     "steps": []},
+    {"id": "08", "name": "Run a whole flight", "start": "2027-03-29", "end": "2027-04-09", "status": "proposed",
+     "question": "Does it work on a full flight, start to finish?",
+     "outcome": "To show: a video with people marked, the speed, and the number of false alarms. A demo, and not a rescue product.",
+     "steps": []}
+  ],
+  "decisions": [
+    {"title": "Record an expectation before the milestone 03 test runs",
+     "why": "Writing a prediction first makes a surprise visible. One line is enough, such as: mostly too small, faintness matters less.",
+     "unlocks": "The six test runs that answer milestone 03",
+     "options": [], "pick": "", "default": "The runs wait", "by": "Before step 2 starts"},
+    {"title": "Add milestone 08, a whole flight from start to finish?",
+     "why": "The plan ends in March with a tested method and nothing that runs on a full flight.",
+     "unlocks": "A clear finish line, and a video to show",
+     "options": ["Add it: ends in a demo, about 2 more weeks (estimate)", "Leave it out: shorter plan, ends in charts"],
+     "pick": "Add it", "default": "Stays outside the plan", "by": "2027-01-08"}
+  ],
+  "coming_up": [
+    "Approve or refuse a private copy of the drone footage on Kaggle, once its licence has been checked. Needed for milestone 04.",
+    "Publish the showcase post, once a draft exists.",
+    "Delete 21 old GitHub branches. Tidying only; kept until approved."
+  ],
+  "updates": [
+    {"date": "2026-12-21", "kind": "finding", "text": "First clue on milestone 03: size alone does not explain the misses. Larger people at Carnation are missed too."},
+    {"date": "2026-12-21", "kind": "unblocked", "text": "A free GPU works: a small test job ran on Kaggle, which offers 30 hours a week. Real footage is not loaded there yet."},
+    {"date": "2026-12-21", "kind": "decision", "text": "Plan restarted: 50 old issues closed, one live milestone, stop rules for each step."},
+    {"date": "2026-10-14", "kind": "blocked", "text": "Cloud GPU access was refused and no other route was planned, so experiments stopped."},
+    {"date": "2026-10-04", "kind": "finding", "text": "Milestone 02 done: an ordinary detector is the approach to beat."},
+    {"date": "2026-10-01", "kind": "finding", "text": "Milestone 01 done: data, test splits and scoring checked and fixed."}
+  ]
+}
