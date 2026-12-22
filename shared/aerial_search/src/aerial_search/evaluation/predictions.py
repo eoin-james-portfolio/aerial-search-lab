@@ -45,6 +45,7 @@ __all__ = [
     "read_predictions",
     "rescore",
     "score_file",
+    "test_records",
     "truths",
 ]
 
@@ -198,7 +199,7 @@ def score_file(path: Path, records: Sequence[dict]) -> DetectionReport:
     return evaluate_detections(truths(records), [found[i] for i in expected])
 
 
-def _test_records(run_dir: Path, record: dict) -> list[dict]:
+def test_records(run_dir: Path, record: dict) -> list[dict]:
     """The run's test frames, from the manifest it recorded, checked by hash."""
     import hashlib
 
@@ -216,4 +217,4 @@ def _test_records(run_dir: Path, record: dict) -> list[dict]:
 def rescore(run_dir: Path) -> DetectionReport:
     """Score a run's predictions file with the current scorer, without the model."""
     record = json.loads((run_dir / "run.json").read_text())
-    return score_file(run_dir / PREDICTIONS_FILENAME, _test_records(run_dir, record))
+    return score_file(run_dir / PREDICTIONS_FILENAME, test_records(run_dir, record))

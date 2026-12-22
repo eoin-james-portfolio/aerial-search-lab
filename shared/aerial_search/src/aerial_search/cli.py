@@ -14,6 +14,7 @@ from aerial_search.data import checksums
 from aerial_search.data.fetch import WISARD_FULL, WISARD_SAMPLE, fetch_dataset
 from aerial_search.data.folds import (
     PERCENTS,
+    TEST,
     VALIDATION,
     ImageSize,
     check_folds,
@@ -186,6 +187,37 @@ def _finish(directory: Path, error: BaseException | None = None) -> None:
     finish_run(directory, error)
 
 
+def _viz(args: argparse.Namespace) -> Path:
+    from aerial_search.data.records import load_split
+    from aerial_search.evaluation import overlay, predictions
+
+    if (args.run is None) != bool(args.fold and args.camera):
+        raise ValueError("give either --run, or both --fold and --camera")
+    found = None
+    if args.run is not None:
+        record = json.loads((args.run / "run.json").read_text())
+        records = predictions.test_records(args.run, record)
+        path = args.run / predictions.PREDICTIONS_FILENAME
+        found = {p.image_id: p for p in predictions.read_predictions(path)}
+        if not found:
+            raise ValueError(f"{path} is missing or empty")
+    else:
+        view = view_dir(args.manifests / "folds", args.fold, args.camera)
+        records = load_split(view / TEST, fold=args.fold, role="test")
+    sheet = overlay.person_sheet if args.people else overlay.frame_sheet
+    image = sheet(
+        records,
+        args.data_root,
+        found,
+        count=args.count,
+        seed=args.seed,
+        min_score=args.min_score,
+    )
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    image.save(args.output)
+    return args.output
+
+
 def _aws_session():
     import boto3
 
@@ -236,6 +268,26 @@ def build_parser() -> argparse.ArgumentParser:
     fetch_directory.add_argument(
         "--data-root", type=Path, default=Path("data/raw/wisard-full")
     )
+
+    viz = subcommands.add_parser(
+        "viz",
+        help="draw true boxes (cyan corners) and a run's predicted boxes (orange) "
+        "on sampled test frames",
+    )
+    viz.add_argument("--run", type=Path, help="a finished run directory")
+    viz.add_argument("--fold", metavar="SITE_DAY", help="without --run")
+    viz.add_argument("--camera", choices=["rgb", "thermal"], help="without --run")
+    viz.add_argument("--output", type=Path, required=True, help="e.g. sheet.png")
+    viz.add_argument(
+        "--people", action="store_true", help="enlarge single people, not whole frames"
+    )
+    viz.add_argument("--count", type=int, default=20)
+    viz.add_argument("--seed", type=int, default=SEED, help="picks the sample")
+    viz.add_argument("--min-score", type=float, default=0.3)
+    viz.add_argument(
+        "--manifests", type=Path, default=Path("data/manifests/wisard-full")
+    )
+    viz.add_argument("--data-root", type=Path, default=Path("data/raw/wisard-full"))
 
     prepare = subcommands.add_parser("prepare", help="prepare WiSARD manifests")
     prepare.add_argument("source", type=Path)
@@ -415,6 +467,13 @@ def main(argv: list[str] | None = None) -> None:
             ValueError,
         ) as error:
             raise SystemExit(f"FAIL {error}") from error
+        return
+
+    if args.command == "viz":
+        try:
+            print(_viz(args))
+        except (OSError, ValueError, KeyError) as error:
+            raise SystemExit(f"cannot draw: {error}") from error
         return
 
     if args.command == "prepare":
