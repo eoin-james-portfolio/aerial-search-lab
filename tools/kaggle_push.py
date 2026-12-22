@@ -14,6 +14,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "wisard-labelled-subset"
+LONGEST_RUN = 2400  # seconds: a run begun at the cap must finish and be archived
 EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0}'
 
 
@@ -40,7 +41,7 @@ def main() -> None:
     }
     title = f"aerial-search-lab-{args.name}"
     out = REPO_ROOT / "outputs/kaggle" / args.name
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
     (out / "job.py").write_text(source.replace(EMPTY_JOB, f"JOB = {job!r}"))
     metadata = {
         "id": f"{args.user}/{title}",
@@ -57,10 +58,16 @@ def main() -> None:
     }
     (out / "kernel-metadata.json").write_text(json.dumps(metadata, indent=1))
     push = ["kaggle", "kernels", "push", "-p", str(out)]
-    push += ["--accelerator", "NvidiaTeslaT4", "-t", str(args.cap + 800)]
+    push += ["--accelerator", "NvidiaTeslaT4", "-t", str(args.cap + LONGEST_RUN)]
     print(" ".join(push))
-    if not args.dry_run:
-        subprocess.run(push, check=True)
+    if args.dry_run:
+        return
+    done = subprocess.run(push, text=True, capture_output=True)
+    said = done.stdout + done.stderr
+    print(said)
+    # The kaggle command exits 0 even when it refuses a job.
+    if "successfully pushed" not in said or "not valid" in said:
+        raise SystemExit("Kaggle did not start the job as asked; see above")
 
 
 if __name__ == "__main__":
