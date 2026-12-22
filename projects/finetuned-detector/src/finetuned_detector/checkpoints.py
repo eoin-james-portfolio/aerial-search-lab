@@ -54,7 +54,7 @@ def checkpoint_identity(
     return json.loads(json.dumps(identity, sort_keys=True, default=str))
 
 
-def _rng_state() -> dict[str, Any]:
+def _rng_state(device: torch.device | None = None) -> dict[str, Any]:
     numpy = mtrand.get_bit_generator().state
     # No has_gauss/gauss here (the legacy normal-draw cache): resume is exact
     # because no code draws normals from the global numpy generator.
@@ -66,14 +66,15 @@ def _rng_state() -> dict[str, Any]:
         "numpy": {**numpy, "state": {**numpy["state"], "key": key}},
         "torch": torch.get_rng_state(),
     }
-    # The CUDA generator is separate from the CPU one (#341). Without CUDA the
-    # layout is unchanged, so CPU checkpoints stay as they were.
-    if torch.cuda.is_available():
-        state["cuda"] = torch.cuda.get_rng_state()
+    # The CUDA generator is separate from the CPU one (#341). It is saved only
+    # for a CUDA training device, so the CPU layout is unchanged and a CPU run
+    # never initialises CUDA.
+    if device is not None and device.type == "cuda":
+        state["cuda"] = torch.cuda.get_rng_state(device)
     return state
 
 
-def _set_rng_state(state: dict[str, Any]) -> None:
+def _set_rng_state(state: dict[str, Any], device: torch.device | None = None) -> None:
     random.setstate(state["python"])
     numpy = state["numpy"]
     key = np.asarray(numpy["state"]["key"], dtype=np.uint32)
@@ -83,8 +84,8 @@ def _set_rng_state(state: dict[str, Any]) -> None:
     }
     torch.set_rng_state(state["torch"])
     # Older checkpoints and CPU checkpoints have no CUDA state.
-    if "cuda" in state and torch.cuda.is_available():
-        torch.cuda.set_rng_state(state["cuda"])
+    if "cuda" in state and device is not None and device.type == "cuda":
+        torch.cuda.set_rng_state(state["cuda"], device)
 
 
 def weights_id(weights: dict[str, torch.Tensor]) -> str:
@@ -114,6 +115,7 @@ class Checkpoints:
         self.state: dict[str, Any] | None = None
         self.model_id: str | None = None  # set once a trained state exists
         self._lock: int | None = None
+        self.device: torch.device | None = None  # set by train_baseline
 
     def lock(self) -> None:
         """Hold the directory for this process. A second live run on it would
@@ -230,7 +232,7 @@ class Checkpoints:
         if state.get("phase") == "trained":
             self.model_id = weights_id(state.get("model") or {})
             state["model_id"] = self.model_id
-        state = {**state, "identity": self.identity, "rng": _rng_state()}
+        state = {**state, "identity": self.identity, "rng": _rng_state(self.device)}
         self.directory.mkdir(parents=True, exist_ok=True)
         partial = self.path.with_suffix(".partial")
         torch.save(state, partial)
