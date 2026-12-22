@@ -38,11 +38,6 @@
      "steps": []}
   ],
   "decisions": [
-    {"title": "Allow the six milestone 03 test runs on the laptop?",
-     "why": "Long training runs on the laptop need explicit approval. Total about 75 minutes, plugged in with the lid open.",
-     "unlocks": "The answer to milestone 03",
-     "options": ["Allow: free, and the same machine as October, so scores compare", "Refuse: milestone 03 cannot be answered as planned"],
-     "pick": "Allow", "default": "The runs wait", "by": "2026-12-23"},
     {"title": "Allow a private copy of the drone footage on Kaggle, and free GPU test jobs on it?",
      "why": "The GPU has only been tested on made-up images. The dataset page carries an MIT licence, which appears to allow a private copy with its notice. Size 15.6 GB.",
      "unlocks": "The first GPU run on real footage, and milestone 04",
@@ -55,6 +50,8 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "unblocked", "text": "The six milestone 03 test runs are approved for the laptop. They start once the picture tool is built."},
+    {"date": "2026-12-22", "kind": "blocked", "text": "Modal, the backup GPU service, refuses GPU jobs until a payment card is added. Kaggle needs no card and is used instead."},
     {"date": "2026-12-22", "kind": "decision", "text": "The model has to prove itself on recorded footage first. That opens simulations, and simulations open real flights."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "Expectation for milestone 03 recorded: both size and faintness matter. The six test runs no longer wait on it."},
     {"date": "2026-12-21", "kind": "finding", "text": "First clue on milestone 03: size alone does not explain the misses. Larger people at Carnation are missed too."},
