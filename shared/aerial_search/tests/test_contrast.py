@@ -61,6 +61,14 @@ def test_a_box_smaller_than_a_pixel_reads_the_pixel_under_its_centre() -> None:
     assert one(pixels, (10.6, 20.6, 10.9, 20.9)) == 40
 
 
+def test_a_person_with_no_ground_around_them_is_in_neither_quarter() -> None:
+    covered = np.array([[0.0, 0, 4, 4], [0, 0, 20, 20]])
+    values = contrast.box_contrasts(np.zeros((20, 20)), covered)
+    assert np.isnan(values).all()
+    faint, bright = contrast.quarters(np.array([1.0, 2, 3, 4, np.nan]))
+    assert (faint.nonzero()[0].tolist(), bright.nonzero()[0].tolist()) == ([0], [3])
+
+
 def test_people_tied_at_the_edge_of_a_quarter_all_join_it() -> None:
     values = np.array([2.0, 9, 1, 2, 6, 5, 9, 2])
     faint, bright = contrast.quarters(values)

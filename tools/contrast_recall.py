@@ -25,6 +25,8 @@ def compare_runs(runs: list[Path], manifests: Path, data_root: Path) -> None:
         results
     ):
         raise SystemExit("give runs of one fold, one per seed")
+    if any(r["config"] != results[0]["config"] for r in results):
+        raise SystemExit("the runs differ in more than their seed")
     print("| run | faintest (n) | brightest (n) | faintest / brightest | everyone |")
     print("|---|---|---|---|---|")
     for run, r in zip(runs, results, strict=True):
@@ -42,7 +44,8 @@ def compare_runs(runs: list[Path], manifests: Path, data_root: Path) -> None:
     ]
     cells.insert(2, ratio(means[0], means[1]))
     print(f"| mean (range), {len(runs)} seeds | " + " | ".join(cells) + " |")
-    print("\nThe claim holds if the last ratio, mean over mean, is under 0.5.")
+    print(f"\nLeft out, no ground around them: {results[0]['no_contrast']}.")
+    print("The claim holds if the last ratio, mean over mean, is under 0.5.")
 
 
 def ratio(faint: float, bright: float) -> str:
@@ -52,6 +55,9 @@ def ratio(faint: float, bright: float) -> str:
 def describe(fold: str, manifests: Path, data_root: Path) -> None:
     path = view_dir(manifests / "folds", fold, "thermal") / TEST
     sizes, contrasts = people(load_split(path, fold=fold, role="test"), data_root)
+    unknown = np.isnan(contrasts)
+    print(f"Left out, no ground around them: {unknown.sum()}.\n")
+    sizes, contrasts = sizes[~unknown], contrasts[~unknown]
     print("| people | n | min | 10% | 25% | median | 75% | 90% | max | 0 or less |")
     print("|---|---|---|---|---|---|---|---|---|---|")
     large = sizes >= MIN_SIZE

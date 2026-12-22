@@ -38,7 +38,7 @@ def box_contrasts(pixels: np.ndarray, boxes: np.ndarray) -> np.ndarray:
     - Other people: a pixel any box touches, even in part, is never ground.
     - Image edge: the ring is cut off there, not padded.
 
-    A box with no pixel inside, or no ground left around it, is refused.
+    A person whose whole ring is other people's boxes has no contrast (NaN).
     """
     values = pixels.astype(np.float64)
     ground = np.ones(values.shape, dtype=bool)
@@ -50,9 +50,9 @@ def box_contrasts(pixels: np.ndarray, boxes: np.ndarray) -> np.ndarray:
         inside = values[_centres(y1, y2), _centres(x1, x2)]
         window = _touched(box, RING)
         around = values[window][ground[window]]
-        if inside.size == 0 or around.size == 0:
-            raise ValueError(f"box {box.tolist()} has no pixels inside or no ground")
-        out.append(inside.mean() - np.median(around))
+        if inside.size == 0:
+            raise ValueError(f"box {box.tolist()} has no pixels inside")
+        out.append(inside.mean() - np.median(around) if around.size else math.nan)
     return np.asarray(out, dtype=np.float64)
 
 
@@ -77,10 +77,10 @@ def quarters(contrasts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Masks of the faintest and the brightest quarter.
 
     Each is the n // 4 lowest (or highest) values and everyone tied with the
-    last of them, so the order of the input never matters.
+    last of them, so the order of the input never matters. NaN is in neither.
     """
-    size = len(contrasts) // 4
-    ordered = np.sort(contrasts)
+    ordered = np.sort(contrasts[~np.isnan(contrasts)])
+    size = len(ordered) // 4
     if size == 0 or ordered[size - 1] >= ordered[-size]:
         raise ValueError("too few people, or too many ties, to tell quarters apart")
     return contrasts <= ordered[size - 1], contrasts >= ordered[-size]
@@ -129,5 +129,7 @@ def quarter_recall(
         "n_faint": int(faint.sum()),
         "bright": float(found[large][bright].mean()),
         "n_bright": int(bright.sum()),
+        "no_contrast": int(np.isnan(contrasts[large]).sum()),
+        "config": run["config"],
         "everyone": scored.recall_at_fppi[FPPI],
     }
