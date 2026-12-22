@@ -89,8 +89,8 @@ Newest first.
   sizes milestone 03 found were missed. Enlarging adds no new detail, so the
   likely reason is that people reach a size the detector handles better; that is
   not tested. Pilot runs are never quoted as results. Next: the full comparison
-  on both cameras, with thermal tiles enlarged 2 times. Blocked by the Kaggle
-  sign-in and #351.
+  on both cameras, with thermal tiles enlarged 2 times. Blocked by the GPU
+  memory fix (#351); Kaggle answers again.
 - 2026-12-22 · **Thermal numbers fixed before any thermal run** (drafted by
   Claude from milestone 03): pass at 0.05, stop at 0.03. Lower than for RGB,
   because thermal frames are barely shrunk today and enlarging adds no new
