@@ -171,7 +171,7 @@ def stratified_recall(
 
 
 def expected_recall(
-    source: tuple[np.ndarray, np.ndarray], target: np.ndarray, least: int = 20
+    source: tuple[np.ndarray, np.ndarray], target: np.ndarray, least: int = 10
 ) -> tuple[float, np.ndarray]:
     """The recall `target` people would have if each were found as often as
     `source` people of the same cell (cells are integers; `source` is cells and

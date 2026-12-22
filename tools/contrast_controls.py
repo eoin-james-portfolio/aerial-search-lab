@@ -18,13 +18,24 @@ from pathlib import Path
 import numpy as np
 from aerial_search.evaluation import contrast
 
-SIZES = [8, 12, 16, 24, 32]  # sqrt(box area), source pixels
-CONTRASTS = [5, 10, 20, 30, 45, 60]  # grey levels
+SIZES = [6, 8, 10, 12, 16, 24, 32]  # sqrt(box area), source pixels
+CONTRASTS = [8, 16, 30, 45, 60]  # grey levels
 
 
 def cells(run: dict) -> np.ndarray:
     size = np.digitize(run["size"], SIZES)
     return size * (len(CONTRASTS) + 1) + np.digitize(run["contrast"], CONTRASTS)
+
+
+def check(runs: list[dict]) -> str:
+    """The one fold these runs share; they may differ only in their seed."""
+    if len({r["fold"] for r in runs}) > 1 or len({r["seed"] for r in runs}) < len(runs):
+        raise SystemExit("give runs of one fold on each side, one per seed")
+    return runs[0]["fold"]
+
+
+def recipe(run: dict) -> dict:
+    return {k: v for k, v in run["config"].items() if k not in ("fold", "images")}
 
 
 def row(name: str, values: list[float]) -> str:
@@ -49,6 +60,12 @@ def main() -> None:
     if [r["seed"] for r in source] != [r["seed"] for r in target]:
         parser.error("give the same seeds on both sides, in the same order")
 
+    names = check(source), check(target)
+    if names[0] == names[1]:
+        parser.error("source and target are the same fold")
+    if any(recipe(r) != recipe(source[0]) for r in source + target):
+        parser.error("the runs differ in more than their fold and seed")
+    print(f"Source {names[0]}, target {names[1]}, {len(source)} seeds.\n")
     print("| Recall at 1 false alarm per image | mean | range over seeds |")
     print("|---|---|---|")
     inside = []
@@ -69,15 +86,20 @@ def main() -> None:
     )
     expected, actual, covered = [], [], []
     for a, b in zip(source, target, strict=True):
-        value, has_cell = contrast.expected_recall((cells(a), a["found"]), cells(b))
+        known, there = ~np.isnan(a["contrast"]), ~np.isnan(b["contrast"])
+        value, has_cell = contrast.expected_recall(
+            (cells(a)[known], a["found"][known]), cells(b)[there]
+        )
         expected.append(value)
-        actual.append(float(b["found"][has_cell].mean()))
+        actual.append(float(b["found"][there][has_cell].mean()))
         covered.append(float(has_cell.mean()))
     print(row("source, everyone", [r["everyone"] for r in source]))
     print(row("target, expected from size and contrast", expected))
     print(row("target, actual, same people", actual))
     print(row("target, everyone", [r["everyone"] for r in target]))
     print(f"\nPeople in the within-flight check: {inside[0][2]}.")
+    unknown = [int(np.isnan(r["contrast"]).sum()) for r in (source[0], target[0])]
+    print(f"Left out, no ground around them: {unknown[0]} source, {unknown[1]} target.")
     print(f"Target people with a matching source cell: {np.mean(covered):.1%}.")
 
 

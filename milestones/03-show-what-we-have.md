@@ -95,7 +95,11 @@ owner writes the expectation lines.
   compared with what it would be if its people were found as often as FHL
   people of the same size and contrast. If that expected recall is more than
   twice the actual one, size and contrast do not fully explain Carnation, and
-  the answer says so. Seed 7 reproduced October on both folds.
+  the answer says so. The size and contrast groups were chosen from the
+  labels alone: they match 66% of Carnation's people to at least 10 FHL people,
+  and inside them Carnation's people are on average 0.2 px smaller and 1 grey
+  level fainter. The other 34% have no FHL match, so the check says nothing
+  about them. Seed 7 reproduced October on both folds.
 - 2026-12-22 · Contrast measure fixed in code before any prediction was read
   (`evaluation/contrast.py`). The kill line is read as mean recall of the
   faintest quarter over mean recall of the brightest, across the three seeds.
