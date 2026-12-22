@@ -1,11 +1,12 @@
 """A box drawn in the wrong place would mislead every diagnosis (#323)."""
 
+import hashlib
 import json
 
 import numpy as np
 import pytest
 from aerial_search import cli
-from aerial_search.evaluation import overlay
+from aerial_search.evaluation import overlay, predictions
 from aerial_search.evaluation.detection import Prediction
 from PIL import Image
 
@@ -35,7 +36,7 @@ def test_predictions_below_the_score_are_left_out() -> None:
     image = Image.new("L", (64, 64))
     out = overlay.draw_boxes(image, np.zeros((0, 4)), found, min_score=0.5)
     left, top, right, _ = ring(out, overlay.PREDICTED_COLOUR)
-    assert (left, top) == (9, 19)
+    assert (left, top) == (8, 18)
     assert right < 39
     assert image.getextrema() == (0, 0)
 
@@ -59,7 +60,23 @@ def test_an_image_of_another_size_than_its_record_is_refused(tmp_path) -> None:
         overlay.frame_sheet([record], tmp_path, count=1, seed=0, min_score=0)
 
 
-def test_viz_draws_true_boxes_without_a_run(tmp_path) -> None:
+def test_a_hit_on_a_tiny_person_stays_visible() -> None:
+    box = np.array([[30, 30, 32, 32]])
+    found = Prediction("a", box, np.array([0.9]))
+    out = np.asarray(overlay.draw_boxes(Image.new("L", (64, 64)), box, found))
+    assert (out[28, 28:34] == overlay.PREDICTED_COLOUR).all()
+
+
+def test_the_score_of_a_box_at_the_bottom_right_is_inside_the_image() -> None:
+    found = Prediction("a", np.array([[60, 54, 64, 64]]), np.array([0.9]))
+    out = overlay.draw_boxes(Image.new("L", (64, 64)), np.zeros((0, 4)), found)
+    # Nothing but the score can be left of and above the box's outline.
+    assert out.crop((0, 0, 58, 52)).getbbox() is not None
+
+
+@pytest.fixture
+def one_frame(tmp_path):
+    """A one-frame test split, and the command line that reads it."""
     fold, name = "210529_Carnation", "210529_Carnation_Enterprise_IR_0024/a.png"
     (tmp_path / "raw" / name).parent.mkdir(parents=True)
     Image.new("L", (64, 48)).save(tmp_path / "raw" / name)
@@ -68,10 +85,37 @@ def test_viz_draws_true_boxes_without_a_run(tmp_path) -> None:
     box = {"x_center": 0.5, "y_center": 0.5, "width": 0.25, "height": 0.25}
     record = {"site_day": fold, "image": name, "size": [64, 48], "boxes": [box]}
     (view / "test.jsonl").write_text(json.dumps(record) + "\n")
-    command = ["viz", "--fold", fold, "--camera", "thermal"]
-    command += ["--output", str(tmp_path / "out.png")]
-    command += ["--manifests", str(tmp_path / "manifests")]
-    cli.main([*command, "--data-root", str(tmp_path / "raw")])
+    flags = ["--output", str(tmp_path / "out.png")]
+    flags += ["--manifests", str(tmp_path / "manifests")]
+    return name, view / "test.jsonl", [*flags, "--data-root", str(tmp_path / "raw")]
+
+
+def test_viz_draws_true_boxes_without_a_run(tmp_path, one_frame) -> None:
+    fold = ["--fold", "210529_Carnation", "--camera", "thermal"]
+    cli.main(["viz", *fold, *one_frame[2]])
     with Image.open(tmp_path / "out.png") as out:
         cell = out.crop((0, overlay.CAPTION, *out.size))
     assert ring(cell, overlay.TRUE_COLOUR) == (23, 17, 40, 30)
+
+
+def test_viz_draws_a_run_made_on_another_machine(tmp_path, one_frame) -> None:
+    name, manifest, flags = one_frame
+    recorded = "/elsewhere/folds/210529_Carnation/thermal/test.jsonl"
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "run.json").write_text(
+        json.dumps({"inputs": [{"path": recorded, "sha256": digest}], "config": {}})
+    )
+    log = run / predictions.PREDICTIONS_FILENAME
+    log.write_text("")
+    with pytest.raises(SystemExit, match="1 missing"):
+        cli.main(["viz", "--run", str(run), *flags])
+    line = {"image": name, "boxes": [[24, 18, 40, 30]], "scores": [0.9]}
+    log.write_text(json.dumps(line) + "\n")
+    cli.main(["viz", "--run", str(run), *flags])
+    with Image.open(tmp_path / "out.png") as out:
+        cell = out.crop((0, overlay.CAPTION, *out.size))
+    assert ring(cell, overlay.PREDICTED_COLOUR)[:2] == (22, 16)
+    with pytest.raises(SystemExit, match="either --run"):
+        cli.main(["viz", "--run", str(run), "--fold", "210924_FHL", *flags])

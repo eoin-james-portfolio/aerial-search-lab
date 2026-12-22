@@ -45,9 +45,12 @@ def draw_boxes(
         for box, score in zip(boxes, scores, strict=True):
             if score < min_score:
                 continue
+            # One pixel further out than a true box: the corners of a true box a
+            # few pixels wide meet, and would hide a prediction on the same ring.
             x1, y1, x2, y2 = _outside(box, scale)
-            draw.rectangle((x1, y1, x2, y2), outline=PREDICTED_COLOUR)
-            draw.text((x1, y2 + 1), f"{score:.2f}", fill=PREDICTED_COLOUR)
+            ring = (x1 - 1, y1 - 1, x2 + 1, y2 + 1)
+            draw.rectangle(ring, outline=PREDICTED_COLOUR)
+            _score(draw, ring, f"{score:.2f}", out.size)
     for box in true:
         x1, y1, x2, y2 = _outside(box, scale)
         dx, dy = max(2, (x2 - x1) // 4), max(2, (y2 - y1) // 4)
@@ -56,6 +59,21 @@ def draw_boxes(
                 draw.line((x, y, x + sx * dx, y), fill=TRUE_COLOUR)
                 draw.line((x, y, x, y + sy * dy), fill=TRUE_COLOUR)
     return out
+
+
+def _score(
+    draw: ImageDraw.ImageDraw,
+    ring: tuple[int, int, int, int],
+    text: str,
+    size: tuple[int, int],
+) -> None:
+    """The score under its box, or above it where the image ends."""
+    _, _, right, bottom = draw.textbbox((0, 0), text)
+    x = max(0, min(ring[0], size[0] - int(right)))
+    y = ring[3] + 1
+    if y + bottom > size[1]:
+        y = max(0, ring[1] - 1 - int(bottom))
+    draw.text((x, y), text, fill=PREDICTED_COLOUR)
 
 
 def _outside(box: np.ndarray, scale: float) -> tuple[int, int, int, int]:
@@ -86,18 +104,9 @@ def frame_sheet(
         with Image.open(data_root / record["image"]) as image:
             _check_size(image, record)
             scale = 1.0 if len(picks) == 1 else min(1.0, FRAME_WIDTH / image.width)
-            cells.append(
-                (
-                    draw_boxes(
-                        image,
-                        record_boxes(record),
-                        _of(predictions, record),
-                        min_score=min_score,
-                        scale=scale,
-                    ),
-                    Path(record["image"]).stem,
-                )
-            )
+            true, found = record_boxes(record), _of(predictions, record)
+            cell = draw_boxes(image, true, found, min_score=min_score, scale=scale)
+        cells.append((cell, Path(record["image"]).stem))
     return _grid(cells)
 
 
@@ -127,19 +136,10 @@ def person_sheet(
             found = Prediction(
                 found.image_id, np.asarray(found.boxes) - shift, found.scores
             )
-        area = (box[2] - box[0]) * (box[3] - box[1])
-        cells.append(
-            (
-                draw_boxes(
-                    crop,
-                    record_boxes(record) - shift,
-                    found,
-                    min_score=min_score,
-                    scale=CROP_WIDTH / side,
-                ),
-                f"{Path(record['image']).stem}  {area**0.5:.0f} px",
-            )
-        )
+        true, scale = record_boxes(record) - shift, CROP_WIDTH / side
+        cell = draw_boxes(crop, true, found, min_score=min_score, scale=scale)
+        size = ((box[2] - box[0]) * (box[3] - box[1])) ** 0.5
+        cells.append((cell, f"{Path(record['image']).stem}  {size:.0f} px"))
     return _grid(cells)
 
 

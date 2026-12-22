@@ -191,16 +191,15 @@ def _viz(args: argparse.Namespace) -> Path:
     from aerial_search.data.records import load_split
     from aerial_search.evaluation import overlay, predictions
 
-    if (args.run is None) != bool(args.fold and args.camera):
+    named = [args.fold, args.camera]
+    if any(named) if args.run is not None else not all(named):
         raise ValueError("give either --run, or both --fold and --camera")
     found = None
     if args.run is not None:
         record = json.loads((args.run / "run.json").read_text())
-        records = predictions.test_records(args.run, record)
+        records = predictions.run_test_frames(args.run, record, args.manifests)
         path = args.run / predictions.PREDICTIONS_FILENAME
-        found = {p.image_id: p for p in predictions.read_predictions(path)}
-        if not found:
-            raise ValueError(f"{path} is missing or empty")
+        found = predictions.complete_predictions(path, records)
     else:
         view = view_dir(args.manifests / "folds", args.fold, args.camera)
         records = load_split(view / TEST, fold=args.fold, role="test")
