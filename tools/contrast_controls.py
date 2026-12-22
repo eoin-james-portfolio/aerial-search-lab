@@ -101,15 +101,19 @@ def main() -> None:
     # Tiny people are missed at every site, so they can hide a gap among the rest.
     for name, large in (("under 16 px", False), ("16 px or more", True)):
         pairs = []
-        for a, b in zip(source, target, strict=True):
-            known = ~np.isnan(a["contrast"])
-            group = ~np.isnan(b["contrast"]) & (
-                (b["size"] >= contrast.MIN_SIZE) == large
-            )
-            value, has_cell = contrast.expected_recall(
-                (cells(a)[known], a["found"][known]), cells(b)[group]
-            )
-            pairs.append((value, float(b["found"][group][has_cell].mean())))
+        try:
+            for a, b in zip(source, target, strict=True):
+                known = ~np.isnan(a["contrast"])
+                group = ~np.isnan(b["contrast"]) & (
+                    (b["size"] >= contrast.MIN_SIZE) == large
+                )
+                value, has_cell = contrast.expected_recall(
+                    (cells(a)[known], a["found"][known]), cells(b)[group]
+                )
+                pairs.append((value, float(b["found"][group][has_cell].mean())))
+        except ValueError as error:
+            print(f"| target {name} | {error} | |")
+            continue
         print(row(f"target {name}, expected", [p[0] for p in pairs]))
         print(row(f"target {name}, actual", [p[1] for p in pairs]))
     first = source[0]
@@ -129,9 +133,12 @@ def main() -> None:
     print("\n| Source size | people | faintest over brightest quarter |\n|---|---|---|")
     for start, end in ((16, 20), (20, 24), (24, 32), (32, np.inf)):
         group = large & (first["size"] >= start) & (first["size"] < end)
-        faint, bright = contrast.quarters(first["contrast"][group])
-        value = found[group][faint].mean() / found[group][bright].mean()
-        print(f"| {start} to {end} px | {group.sum()} | {value:.2f} |")
+        try:
+            faint, bright = contrast.quarters(first["contrast"][group])
+            value = f"{found[group][faint].mean() / found[group][bright].mean():.2f}"
+        except (ValueError, ZeroDivisionError):
+            value = "too few people"
+        print(f"| {start} to {end} px | {group.sum()} | {value} |")
     print(f"\nPeople in the within-flight check: {inside[0][2]}.")
     unknown = [int(np.isnan(r["contrast"]).sum()) for r in (source[0], target[0])]
     print(f"Left out, no ground around them: {unknown[0]} source, {unknown[1]} target.")

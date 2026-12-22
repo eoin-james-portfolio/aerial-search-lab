@@ -17,8 +17,8 @@
 | Step | Output | Status |
 |---|---|---|
 | 1. Picture tool (#323) | Drone frames with boxes around real people and around the tool's guesses | done |
-| 2. Find the reason (#324) | The answer, with evidence | in progress |
-| 3. Showcase (#325) | A draft post and an up-to-date README | after step 2 |
+| 2. Find the reason (#324) | The answer, with evidence | done |
+| 3. Showcase (#325) | A draft post and an up-to-date README | in progress |
 
 ---
 
@@ -131,8 +131,10 @@ owner writes the expectation lines.
 **Carnation's people are tiny and faint, and at FHL people like that are mostly
 missed too.** 94% are under 16 px. Among FHL's larger people the faintest
 quarter is found 0.38 times as often as the brightest, so the kill line (0.5) is
-passed. This accounts for most of the failure; it is an association, not a
-proven cause. One part is not explained: Carnation's few larger people are found
+passed. Where Carnation's people can be matched to FHL people of the same size
+and contrast (66% of them), the misses are about as expected. The other 34%,
+all under 8 px, have no match and were not tested. This is an
+association, not a proven cause. One part is not explained: Carnation's few larger people are found
 about a third as often as FHL people of the same size and contrast.
 
 Fine-tuned detector, thermal, 100% of labels, mean (range) over seeds 7 to 9.
@@ -181,9 +183,10 @@ certain. It is strong for smaller people and weak for large ones:
 **The unexplained part.** The rule fixed beforehand compares all matched people,
 and it passes: expected recall is not more than twice the actual. That test is
 weak, because nearly all of them are tiny and tiny people are missed at both
-sites. Split by size, the larger people fall short. Those 99 boxes come from one
-stretch of one flight, about one person per frame, so they may all be the same
-person. False alarms on one table may add to the shortfall by raising the score
+sites. Split by size, the larger people fall short. Those 99 boxes come from 93
+frames of one flight, at most two in a frame, so they are probably very few
+people seen many times.
+False alarms on one table may add to the shortfall by raising the score
 a detection needs; that is not measured here.
 
 The interval, the ratios by size and the 16 px split were added after the
@@ -201,9 +204,11 @@ its own test site. Carnation is a single flight.
 **Reviewed** by a reviewer who did not produce it: size, contrast, matching and
 recall recomputed with separate code, and the main numbers agree.
 
-**Reproduce:** six runs from commit `3b055d7` with
-`uv run aerial-search train-baseline thermal --fold <fold> --percent 100 --device cpu --seed <seed>`,
-then `tools/contrast_recall.py` and `tools/contrast_controls.py`
+**Reproduce:** the six runs were made at commit `3b055d7`, for `<fold>` in
+`210529_Carnation` and `210924_FHL` and `<seed>` in 7, 8 and 9:
+`uv run aerial-search train-baseline thermal --fold <fold> --percent 100 --device cpu --seed <seed>`.
+The analysis is newer, so run `tools/contrast_recall.py` and
+`tools/contrast_controls.py` from the current `main`
 (`docs/knowledge/recipes.md`). Scores by size are in each run's
 `detection_metrics.json`.
 
