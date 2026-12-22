@@ -8,6 +8,7 @@ re-score that differs from the run's own, and a resume under another config.
 
 import hashlib
 import json
+import os
 import random
 from pathlib import Path
 
@@ -541,3 +542,47 @@ def test_a_baseline_run_writes_exactly_the_pinned_outputs(
             "summary": {k: v for k, v in summary.items() if k != "run"},
         },
     )
+
+
+def test_the_cuda_rng_state_is_saved_and_restored_when_cuda_exists(
+    monkeypatch,
+) -> None:
+    # No GPU needed: a fake CUDA generator stands in for the real one (#341).
+    cuda = {"state": torch.tensor([1, 2, 3], dtype=torch.uint8)}
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "get_rng_state", lambda: cuda["state"].clone())
+    monkeypatch.setattr(
+        torch.cuda, "set_rng_state", lambda s: cuda.update(state=s.clone())
+    )
+    saved = ck._rng_state()
+    assert torch.equal(saved["cuda"], torch.tensor([1, 2, 3], dtype=torch.uint8))
+    cuda["state"] = torch.zeros(3, dtype=torch.uint8)
+    ck._set_rng_state(saved)
+    assert torch.equal(cuda["state"], saved["cuda"])
+    # A checkpoint without the key (older, or from the CPU) still loads.
+    del saved["cuda"]
+    ck._set_rng_state(saved)
+
+
+def test_a_cpu_rng_state_has_no_cuda_key(monkeypatch) -> None:
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    assert "cuda" not in ck._rng_state()
+
+
+def test_deterministic_mode_is_set_for_cuda_only(monkeypatch) -> None:
+    monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", "x")  # restored afterwards
+    monkeypatch.delenv("CUBLAS_WORKSPACE_CONFIG")
+    calls = []
+    monkeypatch.setattr(
+        torch, "use_deterministic_algorithms", lambda *a, **k: calls.append((a, k))
+    )
+    monkeypatch.setattr(torch.backends.cudnn, "deterministic", False)
+    monkeypatch.setattr(torch.backends.cudnn, "benchmark", True)
+    be.use_deterministic_gpu(torch.device("cpu"))
+    assert calls == []
+    assert not torch.backends.cudnn.deterministic
+    be.use_deterministic_gpu(torch.device("cuda"))
+    assert calls == [((True,), {"warn_only": True})]
+    assert torch.backends.cudnn.deterministic
+    assert not torch.backends.cudnn.benchmark
+    assert os.environ["CUBLAS_WORKSPACE_CONFIG"] == ":4096:8"

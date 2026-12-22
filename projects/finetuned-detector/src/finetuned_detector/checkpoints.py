@@ -61,11 +61,16 @@ def _rng_state() -> dict[str, Any]:
     assert isinstance(numpy, dict)
     # Plain lists and tensors only, so the checkpoint loads with weights_only.
     key = np.asarray(numpy["state"]["key"]).tolist()
-    return {
+    state = {
         "python": random.getstate(),
         "numpy": {**numpy, "state": {**numpy["state"], "key": key}},
         "torch": torch.get_rng_state(),
     }
+    # The CUDA generator is separate from the CPU one (#341). Without CUDA the
+    # layout is unchanged, so CPU checkpoints stay as they were.
+    if torch.cuda.is_available():
+        state["cuda"] = torch.cuda.get_rng_state()
+    return state
 
 
 def _set_rng_state(state: dict[str, Any]) -> None:
@@ -77,6 +82,9 @@ def _set_rng_state(state: dict[str, Any]) -> None:
         "state": {**numpy["state"], "key": key},
     }
     torch.set_rng_state(state["torch"])
+    # Older checkpoints and CPU checkpoints have no CUDA state.
+    if "cuda" in state and torch.cuda.is_available():
+        torch.cuda.set_rng_state(state["cuda"])
 
 
 def weights_id(weights: dict[str, torch.Tensor]) -> str:

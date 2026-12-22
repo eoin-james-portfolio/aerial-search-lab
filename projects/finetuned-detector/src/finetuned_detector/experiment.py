@@ -14,6 +14,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import math
+import os
 import shutil
 import warnings
 from collections.abc import Callable, Iterator, Sequence
@@ -231,6 +232,19 @@ def _lr_factor(step: int, recipe: BaselineRecipe) -> float:
     return 0.5 * (1 + math.cos(math.pi * min(progress, 1.0)))
 
 
+def use_deterministic_gpu(device: torch.device) -> None:
+    """Make CUDA training repeatable (#341; PyTorch's reproducibility notes).
+    No effect on the CPU. `warn_only`: an operation without a deterministic
+    version warns instead of failing, so the run still ends."""
+    if device.type != "cuda":
+        return
+    # cuBLAS reads this when its first handle is created.
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(True, warn_only=True)
+
+
 def train_baseline(
     model,
     frames: Frames | TiledTrainSet,
@@ -254,6 +268,7 @@ def train_baseline(
     uninterrupted run's. A state saved after training only restores weights.
     """
     state = checkpoints.state if checkpoints else None
+    use_deterministic_gpu(device)
     model.to(device)
     if state is not None and state["phase"] == "trained":
         model.load_state_dict(state["model"])
