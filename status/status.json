@@ -3,345 +3,91 @@
   "last_experiment": "2026-12-22",
   "now": "Milestone 05 has started: can the tool teach itself from footage nobody labelled?",
   "next": "A first check on whether more labels would help at all. If not, milestone 05 stops early.",
-  "gap": {
-    "start": "2026-10-04",
-    "end": "2026-12-21",
-    "label": "11 weeks, no tests"
-  },
+  "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
-    {
-      "id": "01",
-      "name": "Trust the data",
-      "start": "2026-09-29",
-      "end": "2026-10-01",
-      "status": "done",
-      "explainer": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/docs/milestones/trusted-ground.md",
-      "question": "Can the data and the scoring be trusted?",
-      "outcome": "Yes, after fixes. RGB and heat-camera frames are paired correctly, and every test uses a site and day the tool never saw.",
-      "steps": []
-    },
-    {
-      "id": "02",
-      "name": "Find a starting point",
-      "start": "2026-10-02",
-      "end": "2026-10-04",
-      "status": "done",
-      "explainer": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/docs/milestones/off-the-shelf-bar.md",
-      "question": "Which simple approach finds people best with few labels?",
-      "outcome": "An ordinary detector beat a large pretrained model used as it comes. Its score is the one to beat.",
-      "steps": []
-    },
-    {
-      "id": "03",
-      "name": "Know why it misses",
-      "start": "2026-12-21",
-      "end": "2027-01-08",
-      "status": "answered",
-      "explainer": "https://claude.ai/artifact/1MRPEwMocDkhXkMgP1CEpv",
-      "question": "Why does the tool miss almost everyone at Carnation with the heat camera?",
-      "outcome": "People there are tiny and faint, and at another site people like that are mostly missed too. A strong link, not proof.",
-      "steps": [
-        {
-          "name": "Picture tool: boxes on real frames",
-          "done": true
-        },
-        {
-          "name": "Find the reason, with six test runs",
-          "done": true
-        },
-        {
-          "name": "Showcase: the owner's rewrite of the post",
-          "done": false
-        }
-      ]
-    },
-    {
-      "id": "04",
-      "name": "See more detail",
-      "start": "2026-12-22",
-      "end": "2027-01-22",
-      "status": "answered",
-      "explainer": "https://claude.ai/artifact/GhLyua8aKJLdNHGFudKsd2",
-      "question": "Does letting the tool see more detail find more people?",
-      "outcome": "Yes. The colour camera passed its target at all four sites. The heat camera passed at three, the fewest allowed, and one of those by a hair.",
-      "steps": [
-        {
-          "name": "Small trial with each camera",
-          "done": true
-        },
-        {
-          "name": "Full comparison: 48 runs, four sites",
-          "done": true
-        },
-        {
-          "name": "Independent check of every score",
-          "done": true
-        },
-        {
-          "name": "Before-and-after pictures and a plain explainer",
-          "done": true
-        },
-        {
-          "name": "Close it, once milestone 03 is closed",
-          "done": false
-        }
-      ]
-    },
-    {
-      "id": "05",
-      "name": "Learn without labels",
-      "start": "2026-12-22",
-      "end": "2027-01-05",
-      "status": "live",
-      "question": "Can the tool teach itself from footage nobody labelled?",
-      "outcome": "To show: yes or no, with the gain in score. First test of the project's main idea.",
-      "steps": [
-        {
-          "name": "Is there room? A tenth of the labels against all of them",
-          "done": false
-        },
-        {
-          "name": "Check the boxes the tool draws for itself",
-          "done": false
-        },
-        {
-          "name": "Small trial with each camera",
-          "done": false
-        },
-        {
-          "name": "Full comparison at four sites",
-          "done": false
-        }
-      ]
-    },
-    {
-      "id": "06",
-      "name": "Adapt a bigger model",
-      "start": "2027-02-08",
-      "end": "2027-02-26",
-      "status": "planned",
-      "question": "Does a large pretrained model win once it is adapted to drone footage?",
-      "outcome": "To show: a side-by-side against milestone 04. Up to EUR 30.",
-      "steps": []
-    },
-    {
-      "id": "07",
-      "name": "Need half the labels",
-      "start": "2027-03-01",
-      "end": "2027-03-26",
-      "status": "planned",
-      "question": "Can unlabelled footage halve the labels needed?",
-      "outcome": "To show: one chart of score against number of labels, with and without unlabelled footage.",
-      "steps": []
-    }
+    {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
+     "explainer": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/docs/milestones/trusted-ground.md",
+     "question": "Can the data and the scoring be trusted?",
+     "outcome": "Yes, after fixes. RGB and heat-camera frames are paired correctly, and every test uses a site and day the tool never saw.",
+     "steps": []},
+    {"id": "02", "name": "Find a starting point", "start": "2026-10-02", "end": "2026-10-04", "status": "done",
+     "explainer": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/docs/milestones/off-the-shelf-bar.md",
+     "question": "Which simple approach finds people best with few labels?",
+     "outcome": "An ordinary detector beat a large pretrained model used as it comes. Its score is the one to beat.",
+     "steps": []},
+    {"id": "03", "name": "Know why it misses", "start": "2026-12-21", "end": "2027-01-08", "status": "answered",
+     "explainer": "https://claude.ai/artifact/1MRPEwMocDkhXkMgP1CEpv",
+     "question": "Why does the tool miss almost everyone at Carnation with the heat camera?",
+     "outcome": "People there are tiny and faint, and at another site people like that are mostly missed too. A strong link, not proof.",
+     "steps": [
+       {"name": "Picture tool: boxes on real frames", "done": true},
+       {"name": "Find the reason, with six test runs", "done": true},
+       {"name": "Showcase: the owner's rewrite of the post", "done": false}]},
+    {"id": "04", "name": "See more detail", "start": "2026-12-22", "end": "2027-01-22", "status": "answered",
+     "explainer": "https://claude.ai/artifact/GhLyua8aKJLdNHGFudKsd2",
+     "question": "Does letting the tool see more detail find more people?",
+     "outcome": "Yes. The colour camera passed its target at all four sites. The heat camera passed at three, the fewest allowed, and one of those by a hair.",
+     "steps": [{"name": "Small trial with each camera", "done": true}, {"name": "Full comparison: 48 runs, four sites", "done": true}, {"name": "Independent check of every score", "done": true}, {"name": "Before-and-after pictures and a plain explainer", "done": true}, {"name": "Close it, once milestone 03 is closed", "done": false}]},
+    {"id": "05", "name": "Learn without labels", "start": "2026-12-22", "end": "2027-01-05", "status": "live",
+     "question": "Can the tool teach itself from footage nobody labelled?",
+     "outcome": "To show: yes or no, with the gain in score. First test of the project's main idea.",
+     "steps": [{"name": "Is there room? A tenth of the labels against all of them", "done": false}, {"name": "Check the boxes the tool draws for itself", "done": false}, {"name": "Small trial with each camera", "done": false}, {"name": "Full comparison at four sites", "done": false}]},
+    {"id": "06", "name": "Adapt a bigger model", "start": "2027-02-08", "end": "2027-02-26", "status": "planned",
+     "question": "Does a large pretrained model win once it is adapted to drone footage?",
+     "outcome": "To show: a side-by-side against milestone 04. Up to EUR 30.",
+     "steps": []},
+    {"id": "07", "name": "Need half the labels", "start": "2027-03-01", "end": "2027-03-26", "status": "planned",
+     "question": "Can unlabelled footage halve the labels needed?",
+     "outcome": "To show: one chart of score against number of labels, with and without unlabelled footage.",
+     "steps": []}
   ],
   "decisions": [
-    {
-      "title": "Three versions, and a finish line for version 2",
-      "why": "Version 1 proves the idea, version 2 makes it good, version 3 makes it run on or beside a drone. The draft finish line is 80% of people found, 60% at the worst site. False alarms matter as much: with fewer allowed, the colour camera finds 24%, not 50%.",
-      "options": [
-        "Approve the outline, and leave the numbers as a draft",
-        "Approve both",
-        "Change them"
-      ],
-      "pick": "Approve the outline, and leave the numbers as a draft until a rescue team has been asked",
-      "unlocks": "A clear end for each version",
-      "default": "Both stay a draft",
-      "by": "2027-01-08"
-    },
-    {
-      "title": "Rewrite the milestone 03 post",
-      "why": "Agreed on 22 December: the post goes public with its three heat-camera pictures, once the owner has rewritten it in their own words.",
-      "options": [],
-      "pick": "Start from the draft and keep what already sounds right",
-      "unlocks": "The first public result",
-      "default": "It stays private",
-      "by": "2027-01-08"
-    },
-    {
-      "title": "Three lines each for milestones 03 and 04",
-      "why": "What happened, why, and what next, in the owner's own words. Each milestone's explainer has what is needed.",
-      "options": [],
-      "pick": "Milestone 03 first",
-      "unlocks": "Closing both milestones, and a detailed plan for 05",
-      "default": "Both stay open",
-      "by": "2027-01-08"
-    }
+    {"title": "Three versions, and a finish line for version 2", "why": "Version 1 proves the idea, version 2 makes it good, version 3 makes it run on or beside a drone. The draft finish line is 80% of people found, 60% at the worst site. False alarms matter as much: with fewer allowed, the colour camera finds 24%, not 50%.",
+     "options": ["Approve the outline, and leave the numbers as a draft", "Approve both", "Change them"],
+     "pick": "Approve the outline, and leave the numbers as a draft until a rescue team has been asked", "unlocks": "A clear end for each version", "default": "Both stay a draft", "by": "2027-01-08"},
+    {"title": "Rewrite the milestone 03 post", "why": "Agreed on 22 December: the post goes public with its three heat-camera pictures, once the owner has rewritten it in their own words.",
+     "options": [], "pick": "Start from the draft and keep what already sounds right", "unlocks": "The first public result", "default": "It stays private", "by": "2027-01-08"},
+    {"title": "Three lines each for milestones 03 and 04", "why": "What happened, why, and what next, in the owner's own words. Each milestone's explainer has what is needed.",
+     "options": [], "pick": "Milestone 03 first", "unlocks": "Closing both milestones, and a detailed plan for 05", "default": "Both stay open", "by": "2027-01-08"}
   ],
   "coming_up": [
     "After the model is proven: simulations, then real flights. No dates until then.",
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
-    {
-      "date": "2026-12-22",
-      "kind": "decision",
-      "text": "The owner's guess for milestone 05 is on record: good results, because the tool starts from a pretrained model, but not perfect ones, and not first time."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "unblocked",
-      "text": "The Kaggle sign-in works again and the first milestone 05 runs have started."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "New page, docs/options.md: the possible choices for each part of the tool, small to large, and why the first set was picked."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "blocked",
-      "text": "The Kaggle sign-in expired again, so the first milestone 05 runs are waiting for it."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "decision",
-      "text": "Milestone 05 approved and started. Milestones 03 and 04 are answered; only the owner's closing lines are missing."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "Four of the milestone 04 runs were repeated on the free GPU and gave exactly the same answers. The setup is saved, so any later session can use it."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "False alarms are the bigger gap. Allowing one wrong guess per ten pictures, not one per picture, the colour camera finds 24% of people and the heat camera 13%."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "Milestone 05 is drafted, and an outline of versions 1, 2 and 3 is ready to read. Neither has started."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "Two readers with no background tested the explainers and this page. The confusing parts are rewritten, and every explainer now gets this read before the owner sees it."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "decision",
-      "text": "The way this project is run now has a name, Stepping Stones, and is written down. Every milestone gets an explainer and a short review at the end."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "decision",
-      "text": "The milestone 03 post will be published with its pictures, once the owner has rewritten it."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "The milestone 04 explainer is ready: before-and-after pictures, what improved, and what still fails."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "Milestone 04 has its answer: more detail finds more people. Averaged over four sites, the colour camera now finds 50% of people, up from 19%. Heat camera: 41%, up from 28%, but it only just met its target. An independent reviewer recomputed all 48 runs."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "unblocked",
-      "text": "The free GPU now has enough memory for real footage, and the same run gives the same answer twice. The full milestone 04 comparison can start."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "unblocked",
-      "text": "Kaggle answers again without a new sign-in, so nothing is needed from the owner there."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "Milestone 04 trial with the heat camera: go. Enlarged pieces found 43% of the people at the FHL site, up from 24%. A small trial, so the exact score waits for the full comparison."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "Milestone 04 trial with the colour camera: go. Looking at full-size pieces found about twice as many people at Carnation, in all three repeats. A small trial, so the exact score waits for the full comparison."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "blocked",
-      "text": "The Kaggle sign-in expired, so free GPU runs wait for it to be renewed. The milestone 04 trial moved to the laptop."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "The draft post for milestone 03 is ready to read. It stays private until approved."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "blocked",
-      "text": "The heat-camera runs ran out of memory on the free GPU with real footage. A fix is being built; the colour-camera run worked."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "unblocked",
-      "text": "The private copy of the real footage is on Kaggle and matches the original files."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "Milestone 03 answer: Carnation's people are tiny and faint, and at another site people like that are mostly missed too. A strong link, not proof. A few larger people are still missed more than expected."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "finding",
-      "text": "The picture tool works. At Carnation the people drawn are 5 to 12 pixels across and pale grey on grey ground; at the FHL site most are larger and bright."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "decision",
-      "text": "Milestone 04 approved. It starts once milestone 03's evidence is finished and a fresh reviewer has checked it."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "unblocked",
-      "text": "The project's own code runs on free GPUs at Kaggle and Modal: a full training takes about 44 seconds. Tested on generated pictures; a private copy of the real footage is being uploaded to Kaggle."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "unblocked",
-      "text": "The six milestone 03 test runs are approved for the laptop. They start once the picture tool is built."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "decision",
-      "text": "The model has to prove itself on recorded footage first. That opens simulations, and simulations open real flights."
-    },
-    {
-      "date": "2026-12-22",
-      "kind": "unblocked",
-      "text": "Expectation for milestone 03 recorded: both size and faintness matter. The six test runs no longer wait on it."
-    },
-    {
-      "date": "2026-12-21",
-      "kind": "finding",
-      "text": "First clue on milestone 03: size alone does not explain the misses. Larger people at Carnation are missed too."
-    },
-    {
-      "date": "2026-12-21",
-      "kind": "unblocked",
-      "text": "A free GPU works: a small test job ran on Kaggle, which offers 30 hours a week. Real footage is not loaded there yet."
-    },
-    {
-      "date": "2026-12-21",
-      "kind": "decision",
-      "text": "Plan restarted: 50 old issues closed, one live milestone, stop rules for each step."
-    },
-    {
-      "date": "2026-10-14",
-      "kind": "blocked",
-      "text": "Cloud GPU access was refused and no other route was planned, so experiments stopped."
-    },
-    {
-      "date": "2026-10-04",
-      "kind": "finding",
-      "text": "Milestone 02 done: an ordinary detector is the approach to beat."
-    },
-    {
-      "date": "2026-10-01",
-      "kind": "finding",
-      "text": "Milestone 01 done: data, test splits and scoring checked and fixed."
-    }
+    {"date": "2026-12-22", "kind": "decision", "text": "The owner's guess for milestone 05 is on record: good results, because the tool starts from a pretrained model, but not perfect ones, and not first time."},
+    {"date": "2026-12-22", "kind": "unblocked", "text": "The Kaggle sign-in works again and the first milestone 05 runs have started."},
+    {"date": "2026-12-22", "kind": "finding", "text": "New page, docs/options.md: the possible choices for each part of the tool, small to large, and why the first set was picked."},
+    {"date": "2026-12-22", "kind": "blocked", "text": "The Kaggle sign-in expired again, so the first milestone 05 runs are waiting for it."},
+    {"date": "2026-12-22", "kind": "decision", "text": "Milestone 05 approved and started. Milestones 03 and 04 are answered; only the owner's closing lines are missing."},
+    {"date": "2026-12-22", "kind": "finding", "text": "Four of the milestone 04 runs were repeated on the free GPU and gave exactly the same answers. The setup is saved, so any later session can use it."},
+    {"date": "2026-12-22", "kind": "finding", "text": "False alarms are the bigger gap. Allowing one wrong guess per ten pictures, not one per picture, the colour camera finds 24% of people and the heat camera 13%."},
+    {"date": "2026-12-22", "kind": "finding", "text": "Milestone 05 is drafted, and an outline of versions 1, 2 and 3 is ready to read. Neither has started."},
+    {"date": "2026-12-22", "kind": "finding", "text": "Two readers with no background tested the explainers and this page. The confusing parts are rewritten, and every explainer now gets this read before the owner sees it."},
+    {"date": "2026-12-22", "kind": "decision", "text": "The way this project is run now has a name, Stepping Stones, and is written down. Every milestone gets an explainer and a short review at the end."},
+    {"date": "2026-12-22", "kind": "decision", "text": "The milestone 03 post will be published with its pictures, once the owner has rewritten it."},
+    {"date": "2026-12-22", "kind": "finding", "text": "The milestone 04 explainer is ready: before-and-after pictures, what improved, and what still fails."},
+    {"date": "2026-12-22", "kind": "finding", "text": "Milestone 04 has its answer: more detail finds more people. Averaged over four sites, the colour camera now finds 50% of people, up from 19%. Heat camera: 41%, up from 28%, but it only just met its target. An independent reviewer recomputed all 48 runs."},
+    {"date": "2026-12-22", "kind": "unblocked", "text": "The free GPU now has enough memory for real footage, and the same run gives the same answer twice. The full milestone 04 comparison can start."},
+    {"date": "2026-12-22", "kind": "unblocked", "text": "Kaggle answers again without a new sign-in, so nothing is needed from the owner there."},
+    {"date": "2026-12-22", "kind": "finding", "text": "Milestone 04 trial with the heat camera: go. Enlarged pieces found 43% of the people at the FHL site, up from 24%. A small trial, so the exact score waits for the full comparison."},
+    {"date": "2026-12-22", "kind": "finding", "text": "Milestone 04 trial with the colour camera: go. Looking at full-size pieces found about twice as many people at Carnation, in all three repeats. A small trial, so the exact score waits for the full comparison."},
+    {"date": "2026-12-22", "kind": "blocked", "text": "The Kaggle sign-in expired, so free GPU runs wait for it to be renewed. The milestone 04 trial moved to the laptop."},
+    {"date": "2026-12-22", "kind": "finding", "text": "The draft post for milestone 03 is ready to read. It stays private until approved."},
+    {"date": "2026-12-22", "kind": "blocked", "text": "The heat-camera runs ran out of memory on the free GPU with real footage. A fix is being built; the colour-camera run worked."},
+    {"date": "2026-12-22", "kind": "unblocked", "text": "The private copy of the real footage is on Kaggle and matches the original files."},
+    {"date": "2026-12-22", "kind": "finding", "text": "Milestone 03 answer: Carnation's people are tiny and faint, and at another site people like that are mostly missed too. A strong link, not proof. A few larger people are still missed more than expected."},
+    {"date": "2026-12-22", "kind": "finding", "text": "The picture tool works. At Carnation the people drawn are 5 to 12 pixels across and pale grey on grey ground; at the FHL site most are larger and bright."},
+    {"date": "2026-12-22", "kind": "decision", "text": "Milestone 04 approved. It starts once milestone 03's evidence is finished and a fresh reviewer has checked it."},
+    {"date": "2026-12-22", "kind": "unblocked", "text": "The project's own code runs on free GPUs at Kaggle and Modal: a full training takes about 44 seconds. Tested on generated pictures; a private copy of the real footage is being uploaded to Kaggle."},
+    {"date": "2026-12-22", "kind": "unblocked", "text": "The six milestone 03 test runs are approved for the laptop. They start once the picture tool is built."},
+    {"date": "2026-12-22", "kind": "decision", "text": "The model has to prove itself on recorded footage first. That opens simulations, and simulations open real flights."},
+    {"date": "2026-12-22", "kind": "unblocked", "text": "Expectation for milestone 03 recorded: both size and faintness matter. The six test runs no longer wait on it."},
+    {"date": "2026-12-21", "kind": "finding", "text": "First clue on milestone 03: size alone does not explain the misses. Larger people at Carnation are missed too."},
+    {"date": "2026-12-21", "kind": "unblocked", "text": "A free GPU works: a small test job ran on Kaggle, which offers 30 hours a week. Real footage is not loaded there yet."},
+    {"date": "2026-12-21", "kind": "decision", "text": "Plan restarted: 50 old issues closed, one live milestone, stop rules for each step."},
+    {"date": "2026-10-14", "kind": "blocked", "text": "Cloud GPU access was refused and no other route was planned, so experiments stopped."},
+    {"date": "2026-10-04", "kind": "finding", "text": "Milestone 02 done: an ordinary detector is the approach to beat."},
+    {"date": "2026-10-01", "kind": "finding", "text": "Milestone 01 done: data, test splits and scoring checked and fixed."}
   ]
 }
