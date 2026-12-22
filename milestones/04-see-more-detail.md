@@ -17,10 +17,10 @@
 
 | Step | Output | Status |
 |---|---|---|
-| 1. Real footage on the free GPU (#327, #351) | One short run on real frames, and the time a full run takes | colour works; heat camera ran out of memory |
-| 2. Repeatable GPU runs (#341) | The same run gives the same answer twice | done on test pictures |
+| 1. Real footage on the free GPU (#327, #351) | One short run on real frames, and the time a full run takes | done |
+| 2. Repeatable GPU runs (#341) | The same run gives the same answer twice | done |
 | 3. Small trial | Go or stop | **go** for both cameras |
-| 4. Full comparison | The score with and without the extra detail | waits for the free GPU |
+| 4. Full comparison | The score with and without the extra detail | next |
 
 ---
 
@@ -82,6 +82,11 @@ The comparison table with ranges, before-and-after pictures from
 
 Newest first.
 
+- 2026-12-22 · GPU memory fixed (#351). On a Kaggle T4 at batch 8, four scratch
+  runs on real frames finished; thermal FHL at 100% of labels, run twice with
+  seed 7, gave identical weights and predictions. Peak memory was 14.1 GB of
+  14.6 GB, so a run with more boxes could still fail. Stop and resume was not
+  tested on real frames. Next: the full comparison, in jobs of under an hour.
 - 2026-12-22 · **Thermal pilot: go** (#358). FHL, 10% of labels, 200 test
   frames, seeds 7 to 9, runs at `fe6d3c7`. Against the untiled detector, tiles
   enlarged 2 times gain 0.19 mean `ap_iou25` (0.17 to 0.21), plain tiles 0.06
@@ -89,8 +94,8 @@ Newest first.
   sizes milestone 03 found were missed. Enlarging adds no new detail, so the
   likely reason is that people reach a size the detector handles better; that is
   not tested. Pilot runs are never quoted as results. Next: the full comparison
-  on both cameras, with thermal tiles enlarged 2 times. Blocked by the Kaggle
-  sign-in and #351.
+  on both cameras, with thermal tiles enlarged 2 times. Blocked by the GPU
+  memory fix (#351); Kaggle answers again.
 - 2026-12-22 · **Thermal numbers fixed before any thermal run** (drafted by
   Claude from milestone 03): pass at 0.05, stop at 0.03. Lower than for RGB,
   because thermal frames are barely shrunk today and enlarging adds no new

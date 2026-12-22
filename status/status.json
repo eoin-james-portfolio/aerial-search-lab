@@ -2,7 +2,7 @@
   "updated": "2026-12-22",
   "last_experiment": "2026-12-22",
   "now": "Milestone 03 has its answer, checked by an independent reviewer: the people missed at Carnation are tiny and faint.",
-  "next": "The full milestone 04 comparison on all four sites. It waits for the free GPU: the Kaggle sign-in needs renewing.",
+  "next": "The full milestone 04 comparison on all four sites. It runs on the free GPU.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -38,8 +38,6 @@
      "steps": []}
   ],
   "decisions": [
-    {"title": "Renew the Kaggle sign-in", "why": "It expired overnight, and only the account owner can renew it. In the Mac's terminal, run: kaggle auth login",
-     "unlocks": "Free GPU runs, including the full comparison in milestone 04", "default": "Small runs continue on the laptop; larger ones wait", "by": "2026-12-22"},
     {"title": "Publish the milestone 03 post?", "why": "The draft is ready, on a private page linked from issue #325. Publishing also makes three heat-camera pictures public.",
      "options": ["Publish after rewriting it: first public result; the pictures become public", "Publish without the pictures: safer, but much less clear", "Keep it private: nothing shown yet"],
      "pick": "Rewrite it, then publish with the pictures", "unlocks": "Closing milestone 03, with three lines on what was learned", "default": "It stays private", "by": "2027-01-08"}
@@ -49,6 +47,8 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "unblocked", "text": "The free GPU now has enough memory for real footage, and the same run gives the same answer twice. The full milestone 04 comparison can start."},
+    {"date": "2026-12-22", "kind": "unblocked", "text": "Kaggle answers again without a new sign-in, so nothing is needed from the owner there."},
     {"date": "2026-12-22", "kind": "finding", "text": "Milestone 04 trial with the heat camera: go. Enlarged pieces found 43% of the people at the FHL site, up from 24%. A small trial, so the exact score waits for the full comparison."},
     {"date": "2026-12-22", "kind": "finding", "text": "Milestone 04 trial with the colour camera: go. Looking at full-size pieces found about twice as many people at Carnation, in all three repeats. A small trial, so the exact score waits for the full comparison."},
     {"date": "2026-12-22", "kind": "blocked", "text": "The Kaggle sign-in expired, so free GPU runs wait for it to be renewed. The milestone 04 trial moved to the laptop."},

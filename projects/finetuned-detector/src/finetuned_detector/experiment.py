@@ -257,6 +257,11 @@ def use_deterministic_gpu(device: torch.device) -> None:
         return
     # cuBLAS reads this when its first handle is created.
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    # Deterministic roi_align backward allocates blocks of changing size; the
+    # default allocator fragmented and ran out of memory at batch 8 (#351).
+    # Read when CUDA first allocates. A setting under the old name is kept.
+    if "PYTORCH_CUDA_ALLOC_CONF" not in os.environ:
+        os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
     torch.use_deterministic_algorithms(True, warn_only=True)
