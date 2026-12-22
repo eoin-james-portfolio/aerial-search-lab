@@ -9,6 +9,33 @@ it overlaps the true box by at least a quarter; **`ap_iou50`** needs half.
 A **fold** is one test: it holds out one site on one day that the model never
 trained on. **Frozen** means the model's weights are not changed.
 
+## 2026-12-22 · The thermal failure at Carnation is partly explained
+
+With Carnation held out, the thermal detector finds almost nobody (`ap_iou25`
+0.010, `ap_iou50` 0.000, mean of three seeds). 94% of the people there are under
+16 px, and they are faint. At FHL, among people of 16 px or more, the faintest
+quarter is found 0.38 times as often as the brightest (95% interval 0.23 to
+0.60). Where Carnation's people can be matched to FHL people of the same size
+and contrast (66% of them), the misses are about as expected. A few larger
+people are still missed more than that. The link is an association, not a proven
+cause. A reviewer who did not produce the evidence recomputed the main numbers.
+Links: [milestone 03](../milestones/03-show-what-we-have.md#result), [#324](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/324).
+
+## 2026-12-22 · Free GPUs replace the cloud launcher
+
+AWS granted no GPU quota, so its launcher is parked. Kaggle's free GPUs (30 h a
+week) come first, with Modal as the fallback. A private copy of the labelled
+footage is on Kaggle and matches the pinned checksums. A tiled RGB run finished
+there; two thermal runs ran out of memory, which is being fixed.
+Links: [#327](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/327), [#351](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/351).
+
+## 2026-12-21 · The project was re-planned around one question at a time
+
+`project.md` replaces the old roadmap: seven milestones, one live at a time, each
+with a question, a baseline and a result that would end it. A
+[status page](../status/) shows them on a timeline.
+Links: [#321](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/321), [project.md](../project.md).
+
 ## 2026-10-24 · Frozen-head training can be sent to a small CPU cloud job
 
 AWS has not granted a GPU quota, partly because the account shows little use.

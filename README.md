@@ -36,24 +36,21 @@ per-fold scores are in each project's README.
 | [finetuned-detector](projects/finetuned-detector/) | A COCO-pretrained Faster R-CNN fine-tuned on the few labels: the bar | Results in; tiled runs next | 0.163 ± 0.042 / 0.046 ± 0.011 | 0.256 ± 0.220 / 0.137 ± 0.146 | [results](docs/supervised-baseline-results.md) |
 | [frozen-head](projects/frozen-head/) | A small head on frozen SigLIP 2 features | Results in; below the bar | 0.113 ± 0.075 / 0.006 ± 0.005 | 0.129 ± 0.096 / 0.007 ± 0.005 | [results](docs/supervised-baseline-results.md) |
 
-## Where it's at (2026-10-24)
+## Where it's at (2026-12-22)
 
-> Out of date: the project was re-planned on 2026-12-21 (#321). The plan is in [project.md](project.md) and the current milestone in [`milestones/`](milestones/). This section is rewritten in #325.
+The plan and its dates are in [project.md](project.md); each milestone from 03
+on has a file in [`milestones/`](milestones/).
 
-- **Done:** the data is paired, split by site and day, and scored; the
-  baseline to beat is an ordinary fine-tuned detector, which leads a frozen
-  foundation model at 1% to 10% of labels ([Milestone 2](docs/milestones/off-the-shelf-bar.md)).
-- **Done:** training runs can be sent to a cloud GPU as cheap interruptible
-  jobs, capped at EUR 15 a run and EUR 60 a month. No job has run yet.
-- **Done:** the detector can read frames at full resolution by cutting them into
-  tiles, and a stopped run resumes. No tiled score yet.
-- **Done:** the repo is reshaped into a lab of approaches that share one
-  evaluation ([#160](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/160)).
-- **Done:** frozen-head training can be sent to a small CPU cloud job, capped
-  at 2 h and EUR 5 a month, with its cached features checked by hash in the
-  job ([#191](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/191)). No job has run yet.
-- **Doing:** the first CPU job ([#184](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/184)), while AWS decides on a spot GPU quota ([#127](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/127)).
-- **Next:** cloud runs of the tiled detector ([#96](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/96)), then adapting the model with unlabelled footage.
+- **Done:** the data is paired, split by site and day, and scored
+  ([milestone 01](docs/milestones/trusted-ground.md)).
+- **Done:** an ordinary fine-tuned detector leads a frozen foundation model at
+  1% to 10% of labels ([milestone 02](docs/milestones/off-the-shelf-bar.md)).
+- **Live:** [milestone 03](milestones/03-show-what-we-have.md), why thermal
+  detection fails at one site. The people there are tiny and faint, and at
+  another site people like that are mostly missed too.
+- **Next:** [milestone 04](milestones/04-see-more-detail.md), whether reading
+  frames at full resolution, in tiles, finds more people. It runs on a free
+  cloud GPU.
 
 The dated log is [docs/progress.md](docs/progress.md).
 
@@ -61,7 +58,8 @@ The dated log is [docs/progress.md](docs/progress.md).
 
 The best result so far is the fine-tuned detector. Scores are mean AP over four
 held-out site-days, shown as `ap_iou25` / `ap_iou50` (a box counts as right at
-a quarter or half overlap with the true box), one seed per run. Per-fold
+a quarter or half overlap with the true box), one seed per run unless the row
+says otherwise. Per-fold
 tables and spread are in the linked results.
 
 | Claim | Number | Source |
@@ -70,6 +68,7 @@ tables and spread are in the linked results.
 | Same, thermal, 10% of labels | 0.256 / 0.137 against 0.129 / 0.007 | [Milestone 2](docs/milestones/off-the-shelf-bar.md), [results](docs/supervised-baseline-results.md) |
 | With all labels neither is clearly ahead on `ap_iou25`, but the detector's boxes are tighter (RGB; thermal) | 0.204 / 0.060 against 0.250 / 0.056; 0.294 / 0.176 against 0.302 / 0.083 | [Milestone 2](docs/milestones/off-the-shelf-bar.md) |
 | Resolution is the largest lever found (RGB, MtErie fold, 100%, one run) | 0.779 / 0.448 at full frame against 0.213 / 0.065 shrunk | [results](docs/supervised-baseline-results.md) |
+| Faint people are missed more often than bright ones (thermal, FHL fold, 100%, people of 16 px or more, 3 seeds) | recall 0.239 against 0.627, a ratio of 0.38 (95% interval 0.23 to 0.60) | [Milestone 03](milestones/03-show-what-we-have.md#result) |
 | Thermal needs no special input handling: equalising contrast hurts | -0.050 (10%) and -0.137 (100%) in mean `ap_iou25` | [ablation](docs/thermal-input-ablation.md) |
 | The pairing is verified | 14,834 RGB and thermal pairs from 17 clip pairs | [Milestone 1](docs/milestones/trusted-ground.md), [review](docs/wisard-pairing-review.md) |
 
@@ -77,7 +76,7 @@ tables and spread are in the linked results.
 
 ## How to read this repo
 
-Start with `docs/progress.md`, then the two milestones.
+Start with `project.md`, then the live milestone in `milestones/`.
 
 **Code**
 - `shared/aerial_search/`: the shared evaluation (data, folds, frame
@@ -133,7 +132,7 @@ and register its commands. The steps are in [projects/README.md](projects/README
 ## How this project is run
 
 Claude agents do the engineering and the owner directs. Work is planned as
-[epics and issues](https://github.com/eoin-james-portfolio/aerial-search-lab/issues?q=is%3Aissue+label%3Aepic),
+[milestones](milestones/) and [issues](https://github.com/eoin-james-portfolio/aerial-search-lab/issues),
 each written so that an agent with no prior context can pick it up.
 
 ## Licence
