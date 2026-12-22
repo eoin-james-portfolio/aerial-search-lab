@@ -14,7 +14,7 @@
 | **Success** | A clear gain at three of the four sites, repeated three times, over a version given the same amount of training but only the few labels. |
 | **Stops if** | Having every label barely helps. Then self-made labels cannot help either. |
 | **Cost** | Free GPU hours only. |
-| **Needed from the owner** | One line on what to expect, before step 4. At the end, three lines on what was learned. |
+| **Needed from the owner** | At the end, three lines on what was learned. The expectation line is in the Log. |
 
 | Step | Output | Status |
 |---|---|---|
@@ -67,6 +67,26 @@ against 28.64 AP with self-made labels).
   person size, and recall at 0.1 as well as 1 false alarm per image.
 - Speed per frame and model size are recorded for the first time.
 
+## How the self-made labels are checked
+
+Self-training goes wrong quietly: the training loss can fall while the tool
+learns the wrong thing. Each risk therefore has its own check.
+
+| What could go wrong | How it would show | Guard |
+|---|---|---|
+| It learns the wrong object, such as an animal or a rock | Step 2: the share of its boxes with no true person in them, with pictures of the most confident wrong ones | Only confident guesses are used |
+| It misses tiny people and learns they are background | Step 2: the share of true people it misses, by size. Step 3: recall under 32 px | Doubtful regions are left out of training |
+| It repeats its own mistakes ([Arazo et al., 2019](https://arxiv.org/abs/1908.02983)) | Arm C no better than arm B | Real labels fill half of every batch; one round only |
+| The gain comes from training longer, not from the new labels | Arm B gains as much as arm C | The claim is measured against arm B |
+| It suits familiar places only | A gain on training sites but not on the test site | The test site is never used in training |
+
+- **Two separate tests.** The hidden 90% of WiSARD's labels show whether the
+  self-made boxes are right. The test site shows whether the detector improved.
+- **A real team has no hidden labels.** It would check a small random sample of
+  the self-made boxes by hand. The explainer covers this.
+- **WiSARD misses some people too** (about 1.0% in RGB and 5.7% in thermal, on a
+  sample), so some "wrong" boxes are right. The most confident ones are looked at.
+
 ## Kill
 
 - **No room:** if D beats B by under 0.05 on the mean of the folds, that camera
@@ -83,7 +103,10 @@ against 28.64 AP with self-made labels).
 ## Deliverable
 
 The comparison table with ranges, pictures of right and wrong self-made labels,
-a one-command reproduce, and an explainer (`docs/stepping-stones.md`).
+a one-command reproduce, and an explainer (`docs/stepping-stones.md`). The
+explainer includes a walkthrough of the model (what is pretrained, what is
+trained) and of semi-supervised learning as an engineer would run it: the steps,
+the checks above, and what to consider on another problem.
 
 ## Known limits before starting
 
@@ -97,6 +120,16 @@ a one-command reproduce, and an explainer (`docs/stepping-stones.md`).
 
 Newest first.
 
+- 2026-12-22 · **Owner's expectation, before any result was read:** "I think the
+  main reason this will work is because we already have a pre-trained image
+  model. [...] It has pre-trained on the shapes, so it knows kind of the rough
+  thing. [...] We're not starting from zero here. Pre-trained model into
+  semi-supervised learning, I think, is a great start, and I think that is why we
+  will get good results here, but not perfect results." Also expected: "so many
+  issues", "a few iterations", and a risk that it learns the wrong object.
+- 2026-12-22 · The Kaggle sign-in works again and the step 1 runs have started
+  (#376). Added how the self-made labels are checked, and what the explainer must
+  teach (#379). Next: the remaining step 1 runs. Blocked: nothing.
 - 2026-12-22 · Approved by the owner and started. Milestones 03 and 04 are
   answered and wait only for their closing lines, so 05 does not wait for them.
   **Step 1 fixed before any run:** arms B and D, 600 steps, batch 8, every fold,
