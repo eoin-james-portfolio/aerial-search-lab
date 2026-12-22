@@ -97,6 +97,20 @@ def main() -> None:
     print(row("target, expected from size and contrast", expected))
     print(row("target, actual, same people", actual))
     print(row("target, everyone", [r["everyone"] for r in target]))
+    # Tiny people are missed at every site, so they can hide a gap among the rest.
+    for name, large in (("under 16 px", False), ("16 px or more", True)):
+        pairs = []
+        for a, b in zip(source, target, strict=True):
+            known = ~np.isnan(a["contrast"])
+            group = ~np.isnan(b["contrast"]) & (
+                (b["size"] >= contrast.MIN_SIZE) == large
+            )
+            value, has_cell = contrast.expected_recall(
+                (cells(a)[known], a["found"][known]), cells(b)[group]
+            )
+            pairs.append((value, float(b["found"][group][has_cell].mean())))
+        print(row(f"target {name}, expected", [p[0] for p in pairs]))
+        print(row(f"target {name}, actual", [p[1] for p in pairs]))
     print(f"\nPeople in the within-flight check: {inside[0][2]}.")
     unknown = [int(np.isnan(r["contrast"]).sum()) for r in (source[0], target[0])]
     print(f"Left out, no ground around them: {unknown[0]} source, {unknown[1]} target.")
