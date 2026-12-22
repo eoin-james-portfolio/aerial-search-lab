@@ -100,11 +100,11 @@ def people(records: Sequence[dict], data_root: Path) -> tuple[np.ndarray, np.nda
     return np.concatenate(sizes), np.concatenate(contrasts)
 
 
-def quarter_recall(
+def run_people(
     run_dir: Path, data_root: Path, manifests: Path | None = None
 ) -> dict[str, Any]:
-    """A finished run's recall at `FPPI` for the faintest and brightest quarter
-    of the people of `MIN_SIZE` or more, and for everyone.
+    """Every person of a finished run's test split: size, contrast, flight, and
+    whether the run found them at `FPPI`, with the run's own description.
 
     The score cutoff is the scorer's own, set once over the whole test split.
     """
@@ -115,21 +115,75 @@ def quarter_recall(
     path = run_dir / predictions.PREDICTIONS_FILENAME
     predicted = list(predictions.complete_predictions(path, records).values())
     truths = predictions.truths(records)
-    scored = evaluate_detections(truths, predicted).overall
     by_image = people_found(truths, predicted, FPPI)
-    found = np.concatenate([by_image[str(r["image"])] for r in records])
     sizes, contrasts = people(records, data_root)
-    large = sizes >= MIN_SIZE
-    faint, bright = quarters(contrasts[large])
+    flights = [str(r["collection_id"]) for r in records for _ in r["boxes"]]
     return {
-        "fold": run["fold"],
-        "seed": run["seed"],
-        "scratch": run["scratch"],
-        "faint": float(found[large][faint].mean()),
-        "n_faint": int(faint.sum()),
-        "bright": float(found[large][bright].mean()),
-        "n_bright": int(bright.sum()),
-        "no_contrast": int(np.isnan(contrasts[large]).sum()),
-        "config": run["config"],
-        "everyone": scored.recall_at_fppi[FPPI],
+        **{k: run[k] for k in ("fold", "seed", "scratch", "config")},
+        "size": sizes,
+        "contrast": contrasts,
+        "flight": np.asarray(flights),
+        "found": np.concatenate([by_image[str(r["image"])] for r in records]),
+        "everyone": evaluate_detections(truths, predicted).overall.recall_at_fppi[FPPI],
     }
+
+
+def quarter_recall(
+    run_dir: Path, data_root: Path, manifests: Path | None = None
+) -> dict[str, Any]:
+    """A finished run's recall at `FPPI` for the faintest and brightest quarter
+    of the people of `MIN_SIZE` or more, and for everyone."""
+    run = run_people(run_dir, data_root, manifests)
+    large = run["size"] >= MIN_SIZE
+    contrasts, found = run["contrast"][large], run["found"][large]
+    faint, bright = quarters(contrasts)
+    return {
+        **{k: run[k] for k in ("fold", "seed", "scratch", "config", "everyone")},
+        "faint": float(found[faint].mean()),
+        "n_faint": int(faint.sum()),
+        "bright": float(found[bright].mean()),
+        "n_bright": int(bright.sum()),
+        "no_contrast": int(np.isnan(contrasts).sum()),
+    }
+
+
+def stratified_recall(
+    contrasts: np.ndarray, found: np.ndarray, strata: np.ndarray, least: int = 40
+) -> tuple[float, float, int]:
+    """Recall of the faintest and brightest quarter taken inside each stratum
+    (a flight and size range), averaged by the people in it, and how many
+    people that covers. A stratum under `least` people or tied is left out."""
+    faint, bright, weights = [], [], []
+    for stratum in np.unique(strata):
+        inside = strata == stratum
+        try:
+            low, high = quarters(contrasts[inside])
+        except ValueError:
+            continue
+        if inside.sum() >= least:
+            faint.append(found[inside][low].mean())
+            bright.append(found[inside][high].mean())
+            weights.append(int(inside.sum()))
+    if not weights:
+        raise ValueError("no stratum is large enough")
+    average = [float(np.average(v, weights=weights)) for v in (faint, bright)]
+    return average[0], average[1], sum(weights)
+
+
+def expected_recall(
+    source: tuple[np.ndarray, np.ndarray], target: np.ndarray, least: int = 20
+) -> tuple[float, np.ndarray]:
+    """The recall `target` people would have if each were found as often as
+    `source` people of the same cell (cells are integers; `source` is cells and
+    found flags), and which target people have at least `least` source people
+    in their cell. The mean covers only those."""
+    cells, found = source
+    rates = {
+        c: found[cells == c].mean()
+        for c in np.unique(cells)
+        if (cells == c).sum() >= least
+    }
+    covered = np.isin(target, list(rates))
+    if not covered.any():
+        raise ValueError("no cell is shared")
+    return float(np.mean([rates[c] for c in target[covered]])), covered

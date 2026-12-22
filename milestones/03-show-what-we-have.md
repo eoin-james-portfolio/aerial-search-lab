@@ -89,6 +89,13 @@ the October result with pictures, a draft post and a current README (#325).
 Newest first. Each session adds a dated line: done, next, blocked. Only the
 owner writes the expectation lines.
 
+- 2026-12-22 · Two checks fixed before any prediction was read
+  (`tools/contrast_controls.py`). First, the faint-to-bright gap is measured
+  again inside each flight and size range. Second, Carnation's recall is
+  compared with what it would be if its people were found as often as FHL
+  people of the same size and contrast. If that expected recall is more than
+  twice the actual one, size and contrast do not fully explain Carnation, and
+  the answer says so. Seed 7 reproduced October on both folds.
 - 2026-12-22 · Contrast measure fixed in code before any prediction was read
   (`evaluation/contrast.py`). The kill line is read as mean recall of the
   faintest quarter over mean recall of the brightest, across the three seeds.

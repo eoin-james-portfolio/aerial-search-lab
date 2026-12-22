@@ -38,6 +38,8 @@ The sample is random but fixed by `--seed`. Predictions under `--min-score` (0.3
 ```bash
 uv run python tools/contrast_recall.py --fold 210924_FHL   # spread of contrast; no run needed
 uv run python tools/contrast_recall.py outputs/<run> outputs/<run> outputs/<run>   # one per seed
+# Same flight and size, and the recall expected from size and contrast alone
+uv run python tools/contrast_controls.py --source outputs/<FHL run> ... --target outputs/<Carnation run> ...
 ```
 
 ## Work the board from the command line

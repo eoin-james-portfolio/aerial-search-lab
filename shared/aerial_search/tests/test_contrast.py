@@ -123,3 +123,22 @@ def test_a_run_reports_the_recall_and_count_of_each_quarter(tmp_path) -> None:
     assert (result["faint"], result["n_faint"]) == (0.0, 2)
     assert (result["bright"], result["n_bright"]) == (1.0, 2)
     assert result["everyone"] == pytest.approx(6 / 9)
+
+
+def test_a_gap_between_flights_disappears_inside_them() -> None:
+    # Flight a is faint and never found, b bright and always found: contrast
+    # looks decisive overall, and explains nothing inside either flight.
+    contrasts = np.arange(80.0)
+    found = contrasts >= 40
+    strata = np.array(["a"] * 40 + ["b"] * 40)
+    low, high = contrast.quarters(contrasts)
+    assert (found[low].mean(), found[high].mean()) == (0.0, 1.0)
+    assert contrast.stratified_recall(contrasts, found, strata) == (0.5, 0.5, 80)
+
+
+def test_expected_recall_reweights_the_source_to_the_targets_mix() -> None:
+    cells = np.repeat([1, 2, 3], [20, 20, 5])
+    found = np.concatenate([np.zeros(20), np.ones(20), np.ones(5)]).astype(bool)
+    value, covered = contrast.expected_recall((cells, found), np.array([1, 1, 1, 2, 3]))
+    assert value == 0.25  # cell 3 has too few source people to count
+    assert covered.tolist() == [True, True, True, True, False]
