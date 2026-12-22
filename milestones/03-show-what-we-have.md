@@ -89,6 +89,9 @@ the October result with pictures, a draft post and a current README (#325).
 Newest first. Each session adds a dated line: done, next, blocked. Only the
 owner writes the expectation lines.
 
+- 2026-12-22 · **Expectation for #324** (wording drafted by Claude, agreed by
+  the owner before any run): both causes matter. 94% of the people at Carnation
+  are tiny, but the larger ones are missed too.
 - 2026-12-22 · Status page added (`status/`): timeline, open decisions and
   changes. No progress on the question itself. Next: #323. Blocked: no.
 - 2026-12-21 · Reframed from one cause to two, after reading the October

@@ -33,6 +33,10 @@ The direction, not the plan; the milestone table below is the plan.
 4. **Later:** semi-supervised labelling, video and temporal models, edge
    deployment.
 
+**Order of proof:** the model comes first, on recorded footage. A proven model
+opens simulations, and simulations open real flights. Neither is planned or
+dated until the model has proven itself.
+
 Techniques should be at or near the state of the art by a later milestone if
 not at the first. Older methods are welcome as baselines. The order can change
 as results come in.
