@@ -1,0 +1,136 @@
+"""The milestone 04 comparison, run inside a private Kaggle job.
+
+`tools/kaggle_push.py` fills in JOB and starts it; it does not run on a laptop.
+Two T4s: RGB on one, thermal on the other, one run at a time on each. Only
+scores and predictions leave the job, never footage.
+"""
+
+import gzip
+import json
+import os
+import shutil
+import subprocess
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0}
+COMMIT, FOLDS, SEEDS, CAP = JOB["commit"], JOB["folds"], JOB["seeds"], JOB["cap"]
+T0 = time.time()
+W, REPO = Path("/kaggle/working"), Path("/tmp/repo")
+report: dict[str, Any] = {"commit": COMMIT, "folds": FOLDS, "seeds": SEEDS}
+lock = threading.Lock()
+
+
+def sh(name, cmd, cwd=None, env=None):
+    t = time.time()
+    r = subprocess.run(
+        cmd,
+        shell=True,
+        text=True,
+        capture_output=True,
+        cwd=cwd,
+        env={**os.environ, **(env or {})},
+    )
+    with lock:
+        report[name] = {
+            "rc": r.returncode,
+            "s": round(time.time() - t, 1),
+            "end": round(time.time() - T0),
+            "err": r.stderr[-1500:] if r.returncode else "",
+        }
+        print(name, json.dumps(report[name]), flush=True)
+        (W / "report.json").write_text(json.dumps(report, indent=1))
+    return r.returncode
+
+
+SETUP = (
+    "pip install -q uv"
+    " && git clone -q https://github.com/eoin-james-portfolio/aerial-search-lab /tmp/repo"
+    f" && cd /tmp/repo && git checkout -q {COMMIT}"
+    " && uv sync --frozen --no-dev --all-packages --python 3.12 -q"
+)
+assert sh("setup", SETUP) == 0
+with gzip.open(
+    REPO / "shared/aerial_search/src/aerial_search/data/checksums/wisard-full.tsv.gz",
+    "rt",
+) as f:
+    names = {line.split("/")[0] for line in f}
+raw = REPO / "data/raw/wisard-full"
+raw.mkdir(parents=True)
+manifests, copies, tars = None, [], []
+for root, _dirs, files in os.walk("/kaggle/input"):
+    here = Path(root)
+    if (
+        here.name in names
+        and any(x.endswith((".jpg", ".jpeg")) for x in files)
+        and not (raw / here.name).exists()
+    ):
+        (raw / here.name).mkdir()
+        copies += [(here / x, raw / here.name / x) for x in files]
+    if "all_pairs.jsonl" in files:
+        manifests = here
+    tars += [here / x for x in files if x.endswith(".tar")]
+# A local copy: every normal run hashes all the footage, and the mounted dataset is slow to read.
+t = time.time()
+with ThreadPoolExecutor(32) as pool:
+    list(pool.map(lambda c: shutil.copyfile(*c), copies))
+for x in tars:
+    target = raw if x.stem in names else Path("/tmp/m")
+    target.mkdir(exist_ok=True)
+    subprocess.run(["tar", "-xf", str(x), "-C", str(target)], check=True)
+manifests = manifests or Path("/tmp/m/manifests/wisard-full")
+(REPO / "data/manifests").mkdir(parents=True)
+shutil.copytree(manifests, REPO / "data/manifests/wisard-full")
+report["copy"] = {"files": len(copies), "s": round(time.time() - t, 1)}
+print("copy", report["copy"], flush=True)
+
+ARMS = {
+    "rgb": {"cache": "--input cache", "tiled": "--input tiled"},
+    "thermal": {"cache": "--input cache", "tiled-x2": "--input tiled --tile-zoom 2"},
+}
+
+
+def camera_runs(gpu, camera):
+    """One camera per GPU, one run at a time."""
+    for seed in SEEDS:
+        for fold in FOLDS:
+            for arm, flags in ARMS[camera].items():
+                label = f"{camera}-{fold}-10pct-{arm}-seed{seed}"
+                if time.time() - T0 > CAP:
+                    with lock:
+                        report[label] = "skipped: time cap"
+                    continue
+                command = (
+                    f"/tmp/repo/.venv/bin/aerial-search train-baseline {camera}"
+                    f" --fold {fold} --percent 10 {flags} --device cuda --seed {seed}"
+                    f" --workers 2 --run-name milestone-04/{label}"
+                )
+                sh(label, command, REPO, {"CUDA_VISIBLE_DEVICES": str(gpu)})
+
+
+threads = [
+    threading.Thread(target=camera_runs, args=a) for a in ((0, "rgb"), (1, "thermal"))
+]
+for x in threads:
+    x.start()
+for x in threads:
+    x.join()
+report["total_s"] = round(time.time() - T0)
+(W / "report.json").write_text(json.dumps(report, indent=1))
+out = REPO / "outputs/milestone-04"
+if out.exists():
+    subprocess.run(
+        [
+            "tar",
+            "-czf",
+            str(W / "runs.tar.gz"),
+            "--exclude=checkpoints",
+            "-C",
+            str(REPO / "outputs"),
+            "milestone-04",
+        ],
+        check=True,
+    )

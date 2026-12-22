@@ -82,6 +82,9 @@ The comparison table with ranges, before-and-after pictures from
 
 Newest first.
 
+- 2026-12-22 · The Kaggle job is kept in `tools/` with a recipe (#327). Repeating
+  the four Carnation runs with seed 7 gave the same predictions and scores, byte
+  for byte. Next and waiting: unchanged.
 - 2026-12-22 · Recall at 0.1 false alarms per image, read from the same 48 runs:
   RGB 0.073 to 0.238, thermal 0.104 to 0.133, mean over folds. The gain is far
   smaller for thermal there (`docs/good-enough.md`). Milestone 05 drafted, not
