@@ -226,7 +226,9 @@ def run_test_frames(
     if hashlib.sha256(data).hexdigest() != tests[0]["sha256"]:
         raise ValueError(f"{path} changed since the run; it cannot be re-scored")
     records = [json.loads(line) for line in data.decode().splitlines() if line]
-    return subsample(records, int(record["config"].get("limit_frames") or 0))
+    config = record["config"]
+    limit = config.get("limit_test_frames") or config.get("limit_frames") or 0
+    return subsample(records, int(limit))
 
 
 def rescore(run_dir: Path) -> DetectionReport:

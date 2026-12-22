@@ -36,6 +36,7 @@ BASELINE_FLAG_NAMES = [
     "empty_ratio",
     "learning_rate",
     "limit_frames",
+    "limit_test_frames",
     "device",
     "checkpoint_every",
     "fold",
@@ -94,6 +95,13 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
         type=int,
         default=0,
         help="scratch only: keep this many frames per split (timing check)",
+    )
+    base.add_argument(
+        "--limit-test-frames",
+        type=int,
+        default=0,
+        help="scratch only: score this many test frames, spread evenly; "
+        "training keeps its full label share (pilot)",
     )
     base.add_argument(
         "--device",
@@ -198,6 +206,7 @@ def main(argv: list[str]) -> None:
                 run_name=args.run_name,
                 device=torch.device(args.device),
                 limit_frames=args.limit_frames,
+                limit_test_frames=args.limit_test_frames,
                 checkpoint_dir=args.checkpoint_dir,
                 checkpoint_every=args.checkpoint_every,
             )
