@@ -586,6 +586,7 @@ def test_deterministic_mode_is_set_for_cuda_only(monkeypatch) -> None:
     monkeypatch.delenv("CUBLAS_WORKSPACE_CONFIG")
     monkeypatch.setenv("PYTORCH_ALLOC_CONF", "x")
     monkeypatch.delenv("PYTORCH_ALLOC_CONF")
+    monkeypatch.delenv("PYTORCH_CUDA_ALLOC_CONF", raising=False)
     calls = []
     monkeypatch.setattr(
         torch, "use_deterministic_algorithms", lambda *a, **k: calls.append((a, k))
@@ -601,6 +602,10 @@ def test_deterministic_mode_is_set_for_cuda_only(monkeypatch) -> None:
     assert not torch.backends.cudnn.benchmark
     assert os.environ["CUBLAS_WORKSPACE_CONFIG"] == ":4096:8"
     assert os.environ["PYTORCH_ALLOC_CONF"] == "expandable_segments:True"
+    monkeypatch.delenv("PYTORCH_ALLOC_CONF")
+    monkeypatch.setenv("PYTORCH_CUDA_ALLOC_CONF", "max_split_size_mb:128")
+    be.use_deterministic_gpu(torch.device("cuda"))
+    assert "PYTORCH_ALLOC_CONF" not in os.environ
 
 
 def test_the_determinism_flags_are_set_before_the_run_is_opened(
