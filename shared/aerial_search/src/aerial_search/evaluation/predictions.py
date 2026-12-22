@@ -41,9 +41,11 @@ __all__ = [
     "PREDICTIONS_FILENAME",
     "Prediction",
     "PredictionLog",
+    "complete_predictions",
     "read_model_id",
     "read_predictions",
     "rescore",
+    "run_test_frames",
     "score_file",
     "truths",
 ]
@@ -183,8 +185,8 @@ def truths(
     ]
 
 
-def score_file(path: Path, records: Sequence[dict]) -> DetectionReport:
-    """Score the predictions file against `records`; every frame must be in it."""
+def complete_predictions(path: Path, records: Sequence[dict]) -> dict[str, Prediction]:
+    """The file's predictions by image; they must cover exactly `records`."""
     found = {p.image_id: p for p in read_predictions(path)}
     expected = [str(r["image"]) for r in records]
     missing = [i for i in expected if i not in found]
@@ -195,17 +197,31 @@ def score_file(path: Path, records: Sequence[dict]) -> DetectionReport:
             f"(first {missing[:3]}), {len(extra)} not in the test split "
             f"(first {extra[:3]})"
         )
+    return found
+
+
+def score_file(path: Path, records: Sequence[dict]) -> DetectionReport:
+    """Score the predictions file against `records`; every frame must be in it."""
+    found = complete_predictions(path, records)
+    expected = [str(r["image"]) for r in records]
     return evaluate_detections(truths(records), [found[i] for i in expected])
 
 
-def _test_records(run_dir: Path, record: dict) -> list[dict]:
-    """The run's test frames, from the manifest it recorded, checked by hash."""
+def run_test_frames(
+    run_dir: Path, record: dict, manifests: Path | None = None
+) -> list[dict]:
+    """The run's test frames, from the manifest it recorded, checked by hash.
+
+    A run made on another machine recorded a path that does not exist here;
+    its manifest is then read from the same fold and view under `manifests`."""
     import hashlib
 
     tests = [i for i in record["inputs"] if Path(i["path"]).name == "test.jsonl"]
     if len(tests) != 1:
         raise ValueError(f"{run_dir}/run.json records no single test.jsonl input")
     path = Path(tests[0]["path"])
+    if manifests is not None and not path.exists():
+        path = manifests / "folds" / Path(*path.parts[-3:])
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != tests[0]["sha256"]:
         raise ValueError(f"{path} changed since the run; it cannot be re-scored")
@@ -216,4 +232,4 @@ def _test_records(run_dir: Path, record: dict) -> list[dict]:
 def rescore(run_dir: Path) -> DetectionReport:
     """Score a run's predictions file with the current scorer, without the model."""
     record = json.loads((run_dir / "run.json").read_text())
-    return score_file(run_dir / PREDICTIONS_FILENAME, _test_records(run_dir, record))
+    return score_file(run_dir / PREDICTIONS_FILENAME, run_test_frames(run_dir, record))

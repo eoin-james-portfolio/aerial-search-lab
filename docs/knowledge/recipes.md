@@ -22,6 +22,17 @@ tools/install_archify.sh       # one-time: install the Archify diagram skill
 - Before a timed laptop run, check the laptop is on mains power and run it
   under `caffeinate -dims`, so sleep or a locked screen cannot spoil it.
 
+## Look at frames with their boxes
+
+```bash
+# True boxes only (cyan corners); --people enlarges single people
+uv run aerial-search viz --fold 210529_Carnation --camera thermal --people --count 12 --output outputs/viz/carnation.png
+# A finished run: its predictions are added in orange, with their scores
+uv run aerial-search viz --run outputs/<run> --people --output outputs/viz/run.png
+```
+
+The sample is random but fixed by `--seed`. Predictions under `--min-score` (0.3) are left out.
+
 ## Work the board from the command line
 
 The board is the org board "Portfolio", project 15; the rules are in the
