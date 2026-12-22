@@ -1,4 +1,4 @@
-"""Start a private Kaggle GPU job that repeats part of the milestone 04 comparison.
+"""Start a private Kaggle GPU job that runs one of the comparisons in `kaggle_job.py`.
 
     uv run python tools/kaggle_push.py <commit> <name> --folds 210529_Carnation --seeds 7
 
@@ -15,7 +15,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "wisard-labelled-subset"
 LONGEST_RUN = 2400  # seconds: a run begun at the cap must finish and be archived
-EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0}'
+EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": ""}'
 
 
 def main() -> None:
@@ -24,6 +24,9 @@ def main() -> None:
     parser.add_argument("name", help="short name for this job")
     parser.add_argument("--folds", nargs="+", required=True)
     parser.add_argument("--seeds", nargs="+", type=int, required=True)
+    parser.add_argument(
+        "--plan", choices=("milestone-04", "milestone-05-room"), default="milestone-04"
+    )
     parser.add_argument("--cap", type=int, default=2700)
     parser.add_argument("--user", default="eoinmcjames")
     parser.add_argument("--dry-run", action="store_true")
@@ -38,6 +41,7 @@ def main() -> None:
         "folds": args.folds,
         "seeds": args.seeds,
         "cap": args.cap,
+        "plan": args.plan,
     }
     title = f"aerial-search-lab-{args.name}"
     out = REPO_ROOT / "outputs/kaggle" / args.name

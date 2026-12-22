@@ -248,7 +248,8 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
   `f36497d`, gave the same predictions and scores as milestone 04, byte for
   byte. The job waited over half an hour in Kaggle's queue, ran for 24 minutes
   and used about 0.4 quota hours.
-- **To run something else,** change `ARMS` and the command in the job file.
+- **To run something else,** add a plan to `PLANS` in the job file and name it with
+  `--plan`; the default repeats milestone 04.
 
 ## Run on the cloud GPU (SageMaker, #113)
 

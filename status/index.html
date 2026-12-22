@@ -23,7 +23,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600}.later{margin-top
 .row b{font-family:var(--display);font-size:19px;margin:0 8px 0 6px}.track{position:relative;height:46px}.axis .track{height:26px}
 .tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);padding-left:5px;font-size:13px;color:var(--soft);white-space:nowrap}
 .bar{position:absolute;top:12px;height:22px;min-width:8px;border-radius:3px;border:2px solid var(--soft);display:flex;overflow:hidden}
-.bar.done{background:var(--cold);border-color:var(--cold)}.bar.live{border-color:var(--hot)}.bar.next{border-color:var(--ink)}.bar.proposed{border-style:dashed}
+.bar.done{background:var(--cold);border-color:var(--cold)}.bar.live,.bar.answered{border-color:var(--hot)}.bar.next{border-color:var(--ink)}.bar.proposed{border-style:dashed}
 .bar i{flex:1;border-right:2px solid var(--hot)}.bar i:last-child{border:0}.bar i.d{background:var(--hot)}
 .tag{position:absolute;top:12px;line-height:22px;font-size:13px;white-space:nowrap;color:var(--soft)}
 .gap{position:absolute;top:2px;height:22px;font-size:13px;line-height:20px;text-align:center;color:var(--soft);border:1px dashed var(--soft);border-radius:3px;overflow:hidden;white-space:nowrap}
@@ -38,7 +38,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600}.later{margin-top
 <script>
 const DAY=864e5,D=s=>new Date(s+"T12:00:00"),fmt=s=>D(s).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
 const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const LABEL={done:"Done",live:"Live",next:"Next",planned:"Planned",proposed:"Not in the plan yet"};
+const LABEL={done:"Done",live:"Live",answered:"Answered, waiting to close",next:"Next",planned:"Planned",proposed:"Not in the plan yet"};
 // The same four people in every picture; each milestone changes which boxes are drawn. t truth, f found, m missed, s self-marked.
 const BOXES={"01":"tttt","02":"f---","03":"fmmm","04":"fff-","05":"sss-","06":"ffff","07":"ffff","08":"ffff"};
 const PEOPLE=[[38,104,26,"#fff3c4"],[84,84,15,"#ffd27a"],[118,66,9,"#d98a6a"],[137,92,11,"#e2a07a"]];

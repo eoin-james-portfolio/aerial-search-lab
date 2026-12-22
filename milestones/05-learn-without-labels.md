@@ -1,7 +1,6 @@
 # 05 Learn without labels
 
-**Draft, not started.** It needs the owner's approval, and milestones 03 and 04
-closed first. Tasks: [#372](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/372).
+**Live**, 2026-12-22 to 2027-01-05. Tasks: [#372](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/372).
 
 ## In plain words
 
@@ -15,11 +14,11 @@ closed first. Tasks: [#372](https://github.com/eoin-james-portfolio/aerial-searc
 | **Success** | A clear gain at three of the four sites, repeated three times, over a version given the same amount of training but only the few labels. |
 | **Stops if** | Having every label barely helps. Then self-made labels cannot help either. |
 | **Cost** | Free GPU hours only. |
-| **Needed from the owner** | Approval of this page, then one line on what to expect. At the end, three lines on what was learned. |
+| **Needed from the owner** | One line on what to expect, before step 4. At the end, three lines on what was learned. |
 
 | Step | Output | Status |
 |---|---|---|
-| 1. Is there room? | Score with a tenth of the labels against all of them | waiting for approval |
+| 1. Is there room? | Score with a tenth of the labels against all of them | in progress |
 | 2. Are the self-made boxes good? | Share that are right, and share of people they miss | waiting |
 | 3. Small trial with each camera | Go or stop | waiting |
 | 4. Full comparison | The gain at each site | waiting |
@@ -79,7 +78,7 @@ against 28.64 AP with self-made labels).
 
 ## End date
 
-Two weeks after the start.
+2027-01-05.
 
 ## Deliverable
 
@@ -98,6 +97,13 @@ a one-command reproduce, and an explainer (`docs/stepping-stones.md`).
 
 Newest first.
 
+- 2026-12-22 · Approved by the owner and started. Milestones 03 and 04 are
+  answered and wait only for their closing lines, so 05 does not wait for them.
+  **Step 1 fixed before any run:** arms B and D, 600 steps, batch 8, every fold,
+  seeds 7, 8 and 9, no added augmentation (it is built in step 3). 600 steps
+  because half of a student batch is labelled, so the student sees as many
+  labelled pictures as arm A does in 300. A camera stops here if D beats B by
+  under 0.05 mean `ap_iou25`. Next: the runs, on Kaggle. Blocked: no.
 - 2026-12-22 · Drafted by Claude for the owner to approve. Nothing has run.
 
 ## Result

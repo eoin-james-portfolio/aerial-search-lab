@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-22",
   "last_experiment": "2026-12-22",
-  "now": "Milestone 04 has its answer: seeing more detail finds more people. Milestone 03 waits for the owner to close it.",
-  "next": "The owner closes milestone 03. Milestone 04 can close after it, and then 05 can be proposed in detail.",
+  "now": "Milestone 05 has started: can the tool teach itself from footage nobody labelled?",
+  "next": "A first check on whether more labels would help at all. If not, milestone 05 stops early.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -15,7 +15,7 @@
      "question": "Which simple approach finds people best with few labels?",
      "outcome": "An ordinary detector beat a large pretrained model used as it comes. Its score is the one to beat.",
      "steps": []},
-    {"id": "03", "name": "Know why it misses", "start": "2026-12-21", "end": "2027-01-08", "status": "live",
+    {"id": "03", "name": "Know why it misses", "start": "2026-12-21", "end": "2027-01-08", "status": "answered",
      "explainer": "https://claude.ai/artifact/1MRPEwMocDkhXkMgP1CEpv",
      "question": "Why does the tool miss almost everyone at Carnation with the heat camera?",
      "outcome": "People there are tiny and faint, and at another site people like that are mostly missed too. A strong link, not proof.",
@@ -23,15 +23,15 @@
        {"name": "Picture tool: boxes on real frames", "done": true},
        {"name": "Find the reason, with six test runs", "done": true},
        {"name": "Showcase: the owner's rewrite of the post", "done": false}]},
-    {"id": "04", "name": "See more detail", "start": "2026-12-22", "end": "2027-01-22", "status": "next", "label": "Answered, waiting to close",
+    {"id": "04", "name": "See more detail", "start": "2026-12-22", "end": "2027-01-22", "status": "answered",
      "explainer": "https://claude.ai/artifact/GhLyua8aKJLdNHGFudKsd2",
      "question": "Does letting the tool see more detail find more people?",
      "outcome": "Yes. The colour camera passed its target at all four sites. The heat camera passed at three, the fewest allowed, and one of those by a hair.",
      "steps": [{"name": "Small trial with each camera", "done": true}, {"name": "Full comparison: 48 runs, four sites", "done": true}, {"name": "Independent check of every score", "done": true}, {"name": "Before-and-after pictures and a plain explainer", "done": true}, {"name": "Close it, once milestone 03 is closed", "done": false}]},
-    {"id": "05", "name": "Learn without labels", "start": "2027-01-25", "end": "2027-02-05", "status": "planned",
+    {"id": "05", "name": "Learn without labels", "start": "2026-12-22", "end": "2027-01-05", "status": "live",
      "question": "Can the tool teach itself from footage nobody labelled?",
      "outcome": "To show: yes or no, with the gain in score. First test of the project's main idea.",
-     "steps": []},
+     "steps": [{"name": "Is there room? A tenth of the labels against all of them", "done": false}, {"name": "Check the boxes the tool draws for itself", "done": false}, {"name": "Small trial with each camera", "done": false}, {"name": "Full comparison at four sites", "done": false}]},
     {"id": "06", "name": "Adapt a bigger model", "start": "2027-02-08", "end": "2027-02-26", "status": "planned",
      "question": "Does a large pretrained model win once it is adapted to drone footage?",
      "outcome": "To show: a side-by-side against milestone 04. Up to EUR 30.",
@@ -42,9 +42,6 @@
      "steps": []}
   ],
   "decisions": [
-    {"title": "Start milestone 05 once 03 and 04 close?", "why": "It is the first test of the main idea: can the tool teach itself from footage nobody labelled? The plan is drafted, with a cheap first check that can stop it early. It uses free GPU time only.",
-     "options": ["Yes: starts as soon as 03 and 04 are closed", "Yes, with changes", "Something else first"],
-     "pick": "Yes", "unlocks": "About 22 free GPU hours this week, which expire on 26 December", "default": "It waits", "by": "2027-01-08"},
     {"title": "Three versions, and a finish line for version 2", "why": "Version 1 proves the idea, version 2 makes it good, version 3 makes it run on or beside a drone. The draft finish line is 80% of people found, 60% at the worst site. False alarms matter as much: with fewer allowed, the colour camera finds 24%, not 50%.",
      "options": ["Approve the outline, and leave the numbers as a draft", "Approve both", "Change them"],
      "pick": "Approve the outline, and leave the numbers as a draft until a rescue team has been asked", "unlocks": "A clear end for each version", "default": "Both stay a draft", "by": "2027-01-08"},
@@ -58,6 +55,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "decision", "text": "Milestone 05 approved and started. Milestones 03 and 04 are answered; only the owner's closing lines are missing."},
     {"date": "2026-12-22", "kind": "finding", "text": "Four of the milestone 04 runs were repeated on the free GPU and gave exactly the same answers. The setup is saved, so any later session can use it."},
     {"date": "2026-12-22", "kind": "finding", "text": "False alarms are the bigger gap. Allowing one wrong guess per ten pictures, not one per picture, the colour camera finds 24% of people and the heat camera 13%."},
     {"date": "2026-12-22", "kind": "finding", "text": "Milestone 05 is drafted, and an outline of versions 1, 2 and 3 is ready to read. Neither has started."},
