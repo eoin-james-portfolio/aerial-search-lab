@@ -9,6 +9,7 @@ A lab of approaches that detect people in drone RGB and thermal footage with few
 - End: add a dated line to that Log (done, next, blocked) and update `status/status.json`. Tooling ideas go on "Meta" (#329). Every new issue goes on the org board: `gh project item-add 15 --owner eoin-james-portfolio --url <issue-url>`.
 
 ## Status page
+- How the project is run with its owner, what an explainer page holds, and the review after each milestone: `docs/stepping-stones.md`.
 - `status/status.json` holds the state in plain words: now, next, timeline, decisions waiting on the owner, what changed. `status/index.html` draws it at https://claude.ai/artifact/WdKj7HrQn1ktsyEKbXvNUM (private to the owner).
 - Update it in the same PR when a step finishes, a result lands, a date moves, something blocks, or a decision opens or closes. After the merge, publish both files to artifact `efeb5650-e8cd-493f-9304-59dc066f748e` and read any comments left on the page.
 - A decision states why it matters, what it unlocks, the options, a suggestion, the default and a date. Something that more access, money or hardware would speed up is a decision too.

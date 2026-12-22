@@ -82,6 +82,9 @@ The comparison table with ranges, before-and-after pictures from
 
 Newest first.
 
+- 2026-12-22 · The explainer now opens with the problem and the milestone in
+  brief, as `docs/stepping-stones.md` sets out (#368). Next: close this after
+  milestone 03. Waiting on the owner: the three lines here and in 03.
 - 2026-12-22 · Before-and-after pictures and a draft explainer are done, on a
   private page linked from #326 (footage pictures stay out of this public
   repository until publishing is approved). Drawing them showed that some people

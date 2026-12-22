@@ -6,14 +6,17 @@
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
+     "explainer": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/docs/milestones/trusted-ground.md",
      "question": "Can the data and the scoring be trusted?",
      "outcome": "Yes, after fixes. RGB and heat-camera frames are paired correctly, and every test uses a site and day the tool never saw.",
      "steps": []},
     {"id": "02", "name": "Find a starting point", "start": "2026-10-02", "end": "2026-10-04", "status": "done",
+     "explainer": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/docs/milestones/off-the-shelf-bar.md",
      "question": "Which simple approach finds people best with few labels?",
      "outcome": "An ordinary detector beat a large pretrained model used as it comes. Its score is the one to beat.",
      "steps": []},
     {"id": "03", "name": "Know why it misses", "start": "2026-12-21", "end": "2027-01-08", "status": "live",
+     "explainer": "https://claude.ai/artifact/1MRPEwMocDkhXkMgP1CEpv",
      "question": "Why does the tool miss almost everyone at Carnation with the heat camera?",
      "outcome": "To show: pictures of hits and misses, the reason with evidence, and a draft post. Best guess so far: people there are tiny, and as warm as the ground around them.",
      "steps": [
@@ -21,8 +24,9 @@
        {"name": "Find the reason, with six test runs", "done": true},
        {"name": "Showcase: draft post and current README", "done": false}]},
     {"id": "04", "name": "See more detail", "start": "2026-12-22", "end": "2027-01-22", "status": "next",
+     "explainer": "https://claude.ai/artifact/GhLyua8aKJLdNHGFudKsd2",
      "question": "Does letting the tool see more detail find more people?",
-     "outcome": "Yes: clearly for the colour camera, only just for the heat camera. A plain explainer with before-and-after pictures is linked from issue #326.",
+     "outcome": "Yes: clearly for the colour camera, only just for the heat camera.",
      "steps": [{"name": "Small trial with each camera", "done": true}, {"name": "Full comparison: 48 runs, four sites", "done": true}, {"name": "Independent check of every score", "done": true}, {"name": "Before-and-after pictures and a plain explainer", "done": true}, {"name": "Close it, once milestone 03 is closed", "done": false}]},
     {"id": "05", "name": "Learn without labels", "start": "2027-01-25", "end": "2027-02-05", "status": "planned",
      "question": "Can the tool teach itself from footage nobody labelled?",
@@ -38,15 +42,18 @@
      "steps": []}
   ],
   "decisions": [
-    {"title": "Publish the milestone 03 post?", "why": "The draft is ready, on a private page linked from issue #325. Publishing also makes three heat-camera pictures public.",
-     "options": ["Publish after rewriting it: first public result; the pictures become public", "Publish without the pictures: safer, but much less clear", "Keep it private: nothing shown yet"],
-     "pick": "Rewrite it, then publish with the pictures", "unlocks": "Closing milestone 03, with three lines on what was learned", "default": "It stays private", "by": "2027-01-08"}
+    {"title": "Rewrite the milestone 03 post", "why": "Agreed on 22 December: the post goes public with its three heat-camera pictures, once the owner has rewritten it in their own words.",
+     "options": [], "pick": "Start from the draft and keep what already sounds right", "unlocks": "The first public result", "default": "It stays private", "by": "2027-01-08"},
+    {"title": "Three lines each for milestones 03 and 04", "why": "What happened, why, and what next, in the owner's own words. Each milestone's explainer has what is needed.",
+     "options": [], "pick": "Milestone 03 first", "unlocks": "Closing both milestones, and a detailed plan for 05", "default": "Both stay open", "by": "2027-01-08"}
   ],
   "coming_up": [
     "After the model is proven: simulations, then real flights. No dates until then.",
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "decision", "text": "The way this project is run now has a name, Stepping Stones, and is written down. Every milestone gets an explainer and a short review at the end."},
+    {"date": "2026-12-22", "kind": "decision", "text": "The milestone 03 post will be published with its pictures, once the owner has rewritten it."},
     {"date": "2026-12-22", "kind": "finding", "text": "The milestone 04 explainer is ready: before-and-after pictures, what improved, and what still fails."},
     {"date": "2026-12-22", "kind": "finding", "text": "Milestone 04 has its answer: more detail finds more people. Colour camera: 50% of people found, up from 19%. Heat camera: 41%, up from 28%, but it only just met its target. An independent reviewer recomputed all 48 runs."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "The free GPU now has enough memory for real footage, and the same run gives the same answer twice. The full milestone 04 comparison can start."},

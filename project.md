@@ -84,6 +84,9 @@ make, so needing fewer is the point of the project.
 
 ## How the work runs
 
+The way the owner and the agents work together is called Stepping Stones:
+`docs/stepping-stones.md`.
+
 - **Start of a session:** read this file, then the live milestone's file and
   its Log. That is the whole state; nothing lives only in a conversation.
 - **End of a session:** add a dated line to the milestone's Log: what was
