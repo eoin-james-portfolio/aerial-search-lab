@@ -142,3 +142,18 @@ def test_expected_recall_reweights_the_source_to_the_targets_mix() -> None:
     value, covered = contrast.expected_recall((cells, found), np.array([1, 1, 1, 2, 3]))
     assert value == 0.25  # cell 3 has too few source people to count
     assert covered.tolist() == [True, True, True, True, False]
+
+
+def test_ratio_interval_treats_a_block_as_one_case() -> None:
+    faint = np.tile([True, True, False, False], 25)
+    found = np.tile([0.0, 1.0, 1.0, 1.0], 25)
+    # Every block alike: no uncertainty, whatever is drawn.
+    same = contrast.ratio_interval(faint, ~faint, found, np.repeat(np.arange(25), 4))
+    assert same == (0.5, 0.5)
+    # Four unlike blocks of 25 people are far less certain than 100 cases.
+    mixed = np.where(faint, np.repeat([0.0, 0.0, 1.0, 1.0], 25), 1.0)
+    low, high = contrast.ratio_interval(
+        faint, ~faint, mixed, np.repeat(np.arange(4), 25)
+    )
+    assert low < 0.1
+    assert high > 0.9

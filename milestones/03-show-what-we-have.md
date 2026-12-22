@@ -90,9 +90,9 @@ Newest first. Each session adds a dated line: done, next, blocked. Only the
 owner writes the expectation lines.
 
 - 2026-12-22 · Six runs done on a clean `main`; both contrast checks pass.
-  Result drafted below. Added after seeing the results: the split of the second
-  check at 16 px, which shows a shortfall the first version hid. Next: a fresh
-  reviewer checks the evidence, then #325. Blocked: no.
+  A fresh reviewer recomputed the main numbers, which agree, and asked for
+  weaker wording, an uncertainty interval and the effect by size; all are in
+  the Result. Next: #325, and the milestone 04 pilot. Blocked: no.
 - 2026-12-22 · Two checks fixed before any prediction was read
   (`tools/contrast_controls.py`). First, the faint-to-bright gap is measured
   again inside each flight and size range. Second, Carnation's recall is
@@ -128,11 +128,12 @@ owner writes the expectation lines.
 
 ## Result
 
-**Carnation fails because its people are tiny and faint.** 94% are under 16 px,
-a size the detector misses at FHL too. Among larger people at FHL, the faintest
-quarter is found 0.38 times as often as the brightest, under the 0.5 kill line.
-One part is not explained: Carnation's 99 larger people are found about a third
-as often as FHL people of the same size and contrast.
+**Carnation's people are tiny and faint, and at FHL people like that are mostly
+missed too.** 94% are under 16 px. Among FHL's larger people the faintest
+quarter is found 0.38 times as often as the brightest, so the kill line (0.5) is
+passed. This accounts for most of the failure; it is an association, not a
+proven cause. One part is not explained: Carnation's few larger people are found
+about a third as often as FHL people of the same size and contrast.
 
 Fine-tuned detector, thermal, 100% of labels, mean (range) over seeds 7 to 9.
 Recall is at 1 false alarm per image, for a box overlap (IoU) of at least 0.25.
@@ -162,21 +163,43 @@ Carnation has one person of 32 px or more, left out of the table.
 | Under 16 px | 0.007 (0.005 to 0.009) | 0.010 (0.002 to 0.022) |
 | 16 px or more | 0.119 (0.111 to 0.126) | 0.040 (0.030 to 0.051) |
 
-The rule fixed beforehand compares all matched people, and it passes: expected
-recall is not more than twice the actual. That test is weak, because nearly all
-of them are tiny and tiny people are missed at both sites. The split by size
-was added after the results were seen. It shows the shortfall among the larger
-people, who all come from one flight, so they are far fewer than 99 independent
-cases.
+Median contrast, in grey levels: Carnation 9 under 16 px and 22 above; FHL 45
+and 54.
+
+**How sure:** the ranges above cover seeds only. Neighbouring video frames are
+alike, so the 0.38 was also drawn again over 42 blocks of 100 frames: the 95%
+interval is 0.23 to 0.60. It reaches past 0.5, so the effect is likely, not
+certain. It is strong for smaller people and weak for large ones:
+
+| FHL people | Count | Faintest over brightest quarter |
+|---|---|---|
+| 16 to 20 px | 1,876 | 0.12 |
+| 20 to 24 px | 974 | 0.29 |
+| 24 to 32 px | 913 | 0.56 |
+| 32 px or more | 971 | 0.78 |
+
+**The unexplained part.** The rule fixed beforehand compares all matched people,
+and it passes: expected recall is not more than twice the actual. That test is
+weak, because nearly all of them are tiny and tiny people are missed at both
+sites. Split by size, the larger people fall short. Those 99 boxes come from one
+stretch of one flight, about one person per frame, so they may all be the same
+person. False alarms on one table may add to the shortfall by raising the score
+a detection needs; that is not measured here.
+
+The interval, the ratios by size and the 16 px split were added after the
+results were seen.
 
 **The drawn frames** (20 per site, seed 7, sample seed 324): the boxes are on
 people. At Carnation every false alarm drawn (score 0.3 or more) is the same
 table with chairs, confirmed in the colour frames. One shape under a tent may
 be an unlabelled person; the colour camera does not show it.
 
-**What this does not show:** that contrast causes the misses, only that they go
-together after size and flight are held fixed; anything about other detectors;
-or why the larger Carnation people do worse than expected.
+**Limits:** one detector and two sites. Size is held within broad ranges, not
+fixed. The two sites are scored by two different models, each trained without
+its own test site. Carnation is a single flight.
+
+**Reviewed** by a reviewer who did not produce it: size, contrast, matching and
+recall recomputed with separate code, and the main numbers agree.
 
 **Reproduce:** six runs from commit `3b055d7` with
 `uv run aerial-search train-baseline thermal --fold <fold> --percent 100 --device cpu --seed <seed>`,

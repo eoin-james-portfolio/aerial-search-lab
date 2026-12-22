@@ -123,6 +123,7 @@ def run_people(
         "size": sizes,
         "contrast": contrasts,
         "flight": np.asarray(flights),
+        "image": np.repeat(np.arange(len(records)), [len(r["boxes"]) for r in records]),
         "found": np.concatenate([by_image[str(r["image"])] for r in records]),
         "everyone": evaluate_detections(truths, predicted).overall.recall_at_fppi[FPPI],
     }
@@ -168,6 +169,34 @@ def stratified_recall(
         raise ValueError("no stratum is large enough")
     average = [float(np.average(v, weights=weights)) for v in (faint, bright)]
     return average[0], average[1], sum(weights)
+
+
+def ratio_interval(
+    faint: np.ndarray,
+    bright: np.ndarray,
+    found: np.ndarray,
+    blocks: np.ndarray,
+    draws: int = 2000,
+) -> tuple[float, float]:
+    """95% interval of faint recall over bright recall when whole blocks of
+    neighbouring frames are drawn again with replacement (seed 0). Frames of
+    one video are alike, so people are not independent; blocks nearly are.
+    `faint` and `bright` are fixed flags; `found` may be a mean over runs."""
+    _, block = np.unique(blocks, return_inverse=True)
+    n = block.max() + 1
+    # Per block: found and total, for the faint and the bright quarter.
+    sums = np.stack(
+        [
+            np.bincount(block, weights=w, minlength=n)
+            for w in (faint * found, faint, bright * found, bright)
+        ]
+    )
+    picks = np.random.default_rng(0).integers(0, n, size=(draws, n))
+    a, b, c, d = sums[:, picks].sum(axis=2)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratios = (a / b) / (c / d)
+    low, high = np.nanpercentile(ratios, [2.5, 97.5])
+    return float(low), float(high)
 
 
 def expected_recall(
