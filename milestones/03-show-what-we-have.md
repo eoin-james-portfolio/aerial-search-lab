@@ -179,7 +179,7 @@ together after size and flight are held fixed; anything about other detectors;
 or why the larger Carnation people do worse than expected.
 
 **Reproduce:** six runs from commit `3b055d7` with
-`uv run aerial-search train-baseline thermal --fold <fold> --percent 100 --seed <seed>`,
+`uv run aerial-search train-baseline thermal --fold <fold> --percent 100 --device cpu --seed <seed>`,
 then `tools/contrast_recall.py` and `tools/contrast_controls.py`
 (`docs/knowledge/recipes.md`). Scores by size are in each run's
 `detection_metrics.json`.
