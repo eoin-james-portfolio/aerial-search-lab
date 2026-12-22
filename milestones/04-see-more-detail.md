@@ -82,6 +82,10 @@ The comparison table with ranges, before-and-after pictures from
 
 Newest first.
 
+- 2026-12-22 · Recall at 0.1 false alarms per image, read from the same 48 runs:
+  RGB 0.073 to 0.238, thermal 0.104 to 0.133, mean over folds. The gain is far
+  smaller for thermal there (`docs/good-enough.md`). Milestone 05 drafted, not
+  started. Next and waiting: unchanged.
 - 2026-12-22 · A reader with no background read each explainer; unclear wording
   was fixed, mainly that the target and the bars use different measures. The
   read is now a step in `docs/stepping-stones.md`. Next and waiting: unchanged.

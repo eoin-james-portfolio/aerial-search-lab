@@ -67,7 +67,7 @@ make, so needing fewer is the point of the project.
 | 02 | Which simple approach finds people best with few labels? | [Write-up](docs/milestones/off-the-shelf-bar.md): an ordinary detector beat a large pretrained model used as it comes | 2026-10-02 to 10-04 | done |
 | 03 | Why does the tool fail at one site? [Show what we have](milestones/03-show-what-we-have.md) | Pictures of hits and misses, the reason, a first post | 2026-12-21 to 2027-01-08 | **live** |
 | 04 | Does letting the tool see more detail find more people? [See more detail](milestones/04-see-more-detail.md) | Before-and-after pictures, and a stronger score to beat | about 2 weeks | next |
-| 05 | Can the tool teach itself from footage nobody labelled? | A yes or no, with the gain in score. **The first test of the project's main idea** | about 2 weeks | planned |
+| 05 | Can the tool teach itself from footage nobody labelled? [Draft plan](milestones/05-learn-without-labels.md) | A yes or no, with the gain in score. **The first test of the project's main idea** | about 2 weeks | planned |
 | 06 | Does a large pretrained model win once it is adapted to drone footage? | A side-by-side against milestone 04's score | about 3 weeks, up to EUR 30 | planned |
 | 07 | Can unlabelled footage halve the labels needed? | A chart of score against number of labels, with and without it | about 4 weeks | planned |
 
@@ -81,6 +81,20 @@ make, so needing fewer is the point of the project.
 - **Parked:** using both cameras together, a whole flight end to end, video
   models, running on the drone. Each returns only as a question with a stop
   line. The review behind this plan is on #321.
+
+## Versions (draft, not yet approved)
+
+An outline. Only version 1 is planned in milestones; version 2 is planned when
+version 1's results are in.
+
+| Version | The question | Finished when |
+|---|---|---|
+| **1: prove it** (now) | Can a tool find people with few hand-drawn labels? | Milestones 01 to 07 are answered and written up, whatever the score |
+| **2: make it good** | Can it find enough people to be useful? A large pretrained model adapted to drone footage, tiny people, several frames in a row, both cameras | It meets the finish line in [How good is good enough?](docs/good-enough.md) |
+| **3: make it run** | Can it keep up with a live drone? A small model on the drone, against footage streamed to a computer on the ground | It works in simulation, then on a real flight |
+
+Speed per frame and model size are recorded from milestone 05, so that version 2
+does not build something version 3 cannot run.
 
 ## How the work runs
 
