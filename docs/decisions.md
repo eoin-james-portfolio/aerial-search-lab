@@ -3,6 +3,7 @@
 One line each, newest first. Format: `YYYY-MM-DD · chose X over Y · reason`.
 A reversed decision keeps its line, prefixed `Superseded by the <date> line:`.
 
+- 2026-12-22 · chose to prove the model on recorded footage first, then simulations, then real flights, over adding a whole-flight demo as milestone 08 · a demo of an unproven model shows nothing (#339).
 - 2026-12-22 · chose one status file drawn by a page, kept in the repo and checked against the plan by a test, over status written by hand in several documents · the README, progress log and board all went stale after 2026-10-24.
 - 2026-12-21 · chose two causes (tiny people, low contrast) over one unnamed cause as milestone 03's claim, over 3 seeds · October's saved scores by size show Carnation's larger people fail too. See `milestones/03-show-what-we-have.md` (#334).
 - 2026-12-21 · chose to adopt the domain's project rules (`project.md` and `milestones/`) and restart the board over triaging the old one · the old board (185 items, 15 unordered "now", empty Priority) could not say what was next, and no experiment had run since 2026-10-04. Old open issues are closed with `pre-reset-2026-12` and a link to where each went; tasks live on the org board (project 15, #331). Approved by the owner; review on #321.
