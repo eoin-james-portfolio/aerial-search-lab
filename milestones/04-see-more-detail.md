@@ -1,6 +1,6 @@
 # 04 See more detail
 
-**Small trial under way** (2026-12-22). It goes live when milestone 03 closes. Tasks: [#326](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/326).
+**Full comparison finished** (2026-12-22): yes for RGB; for thermal, yes by a very small margin. It closes after milestone 03. Tasks: [#326](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/326).
 
 ## In plain words
 
@@ -20,7 +20,7 @@
 | 1. Real footage on the free GPU (#327, #351) | One short run on real frames, and the time a full run takes | done |
 | 2. Repeatable GPU runs (#341) | The same run gives the same answer twice | done |
 | 3. Small trial | Go or stop | **go** for both cameras |
-| 4. Full comparison | The score with and without the extra detail | next |
+| 4. Full comparison | The score with and without the extra detail | **done: yes**, thermal only just |
 
 ---
 
@@ -82,6 +82,11 @@ The comparison table with ranges, before-and-after pictures from
 
 Newest first.
 
+- 2026-12-22 · **Full comparison finished** (#363): 48 normal runs at `f36497d` on
+  Kaggle T4s, 5.7 free session hours by Kaggle's quota. Both claims hold, thermal
+  only just. A reviewer who did not produce the runs recomputed all 48 from the
+  saved predictions and found no difference; wording was corrected. Next: before-and-after pictures and the write-up.
+
 - 2026-12-22 · GPU memory fixed (#351). On a Kaggle T4 at batch 8, four scratch
   runs on real frames finished; thermal FHL at 100% of labels, run twice with
   seed 7, gave identical weights and predictions. Peak memory was 14.1 GB of
@@ -125,7 +130,68 @@ Newest first.
 
 ## Result
 
-Empty until the milestone ends.
+**Both claims hold, thermal only just.** RGB passes in 4 of 4 folds. Thermal
+passes in 3 of 4, the minimum, and one of those (Carnation) by 0.001, with one
+seed of three below the line. 10% of labels, full test sets, mean of seeds 7, 8 and 9 with the range in brackets,
+commit `f36497d`.
+
+| Camera, fold | Untiled `ap_iou25` / `ap_iou50` | Tiled `ap_iou25` / `ap_iou50` | Gain in `ap_iou25` | Pass |
+|---|---|---|---|---|
+| RGB, MtErie | 0.169 / 0.037 | 0.624 / 0.293 | 0.455 (0.415 to 0.494) | yes |
+| RGB, Carnation | 0.194 / 0.057 | 0.520 / 0.337 | 0.325 (0.311 to 0.349) | yes |
+| RGB, FHL | 0.101 / 0.036 | 0.293 / 0.178 | 0.191 (0.188 to 0.198) | yes |
+| RGB, Baker | 0.189 / 0.049 | 0.593 / 0.509 | 0.404 (0.318 to 0.469) | yes |
+| **RGB, mean ± sd over folds** | 0.163 ± 0.043 / 0.045 ± 0.010 | **0.507 ± 0.149 / 0.329 ± 0.137** | | line: 0.10 |
+| Thermal, MtErie | 0.347 / 0.157 | 0.649 / 0.385 | 0.302 (0.265 to 0.327) | yes |
+| Thermal, Carnation | 0.010 / 0.000 | 0.062 / 0.018 | 0.051 (0.048 to 0.055) | just |
+| Thermal, FHL | 0.178 / 0.081 | 0.331 / 0.244 | 0.153 (0.099 to 0.208) | yes |
+| Thermal, Baker | 0.512 / 0.272 | 0.503 / 0.404 | -0.009 (-0.083 to 0.084) | no |
+| **Thermal, mean ± sd over folds** | 0.262 ± 0.216 / 0.128 ± 0.116 | **0.386 ± 0.252 / 0.263 ± 0.178** | | line: 0.05 |
+
+Thermal tiles are enlarged 2 times; RGB tiles are at native resolution. Recall
+at one false alarm per image, averaged over folds, goes from 0.194 to 0.503 for
+RGB and from 0.278 to 0.405 for thermal.
+
+Recall at one false alarm per image by person size, untiled to tiled, mean of 3
+seeds, with the number of people in brackets:
+
+| Camera, fold | under 8 px | 8 to 16 px | 16 to 32 px | 32 px and over |
+|---|---|---|---|---|
+| RGB, MtErie | none | none | none | 0.200 to 0.602 (1,770) |
+| RGB, Carnation | 0.000 to 0.000 (2) | 0.000 to 0.003 (886) | 0.025 to 0.260 (2,902) | 0.417 to 0.763 (3,399) |
+| RGB, FHL | 0.000 to 0.000 (2) | 0.000 to 0.003 (229) | 0.009 to 0.035 (2,744) | 0.266 to 0.593 (4,491) |
+| RGB, Baker | none | none | 0.025 to 0.111 (27) | 0.206 to 0.582 (5,985) |
+| Thermal, MtErie | none | 0.138 to 0.537 (419) | 0.308 to 0.714 (915) | 0.591 to 0.823 (490) |
+| Thermal, Carnation | 0.000 to 0.000 (612) | 0.024 to 0.036 (1,003) | 0.116 to 0.310 (98) | 0.000 to 1.000 (1) |
+| Thermal, FHL | 0.000 to 0.000 (225) | 0.046 to 0.165 (3,120) | 0.317 to 0.489 (3,763) | 0.652 to 0.824 (971) |
+| Thermal, Baker | none | 0.138 to 0.004 (94) | 0.724 to 0.748 (1,264) | 0.444 to 0.434 (3,903) |
+
+What it does not show:
+
+- **People under 16 px are still almost never found in RGB** (recall 0.003 at
+  Carnation, where they are 888 of 7,189 people).
+- **Thermal at Carnation passes by 0.001** and stays unusable: 4% of people
+  found at one false alarm per image.
+- **Thermal at Baker gains nothing at `ap_iou25`**, though boxes fit better
+  (`ap_iou50` 0.272 to 0.404). The seeds disagree (-0.083 to 0.084), and
+  the reason is not known.
+- **Thermal at Baker loses people of 8 to 16 px** (0.138 to 0.004, 94 people).
+- The pilots used test frames from Carnation (RGB) and FHL (thermal). The pass
+  lines and the zoom were fixed before each camera's first run.
+- **Cost:** the tiled detector takes 20 passes per 1080p frame, 72 per 4K frame
+  and 12 per thermal frame. Equal training steps, not equal compute.
+- Plain thermal tiles were compared only in the pilot, so how much of the
+  thermal gain comes from enlarging is known for FHL only.
+
+Reproduce one run (a GPU, clean `main`); for the untiled arm, use
+`--input cache` and leave out `--tile-zoom`:
+
+```
+uv run aerial-search train-baseline rgb --fold 210529_Carnation --percent 10 \
+  --input tiled --device cuda --seed 7
+uv run aerial-search train-baseline thermal --fold 210529_Carnation --percent 10 \
+  --input tiled --tile-zoom 2 --device cuda --seed 7
+```
 
 ## Owner
 

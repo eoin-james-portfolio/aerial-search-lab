@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-22",
   "last_experiment": "2026-12-22",
-  "now": "Milestone 03 has its answer, checked by an independent reviewer: the people missed at Carnation are tiny and faint.",
-  "next": "The full milestone 04 comparison on all four sites. It runs on the free GPU.",
+  "now": "Milestone 04 has its answer: seeing more detail finds more people. Milestone 03 waits for the owner to close it.",
+  "next": "Before-and-after pictures and a plain explainer page for milestone 04.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -20,9 +20,9 @@
        {"name": "Picture tool: boxes on real frames", "done": true},
        {"name": "Find the reason, with six test runs", "done": true},
        {"name": "Showcase: draft post and current README", "done": false}]},
-    {"id": "04", "name": "See more detail", "start": "2027-01-11", "end": "2027-01-22", "status": "next",
+    {"id": "04", "name": "See more detail", "start": "2026-12-22", "end": "2027-01-22", "status": "next",
      "question": "Does letting the tool see more detail find more people?",
-     "outcome": "To show: before-and-after pictures and a stronger score to beat. Needs a free GPU (graphics processor) on Kaggle.",
+     "outcome": "Yes: clearly for the colour camera, only just for the heat camera. Still to come: before-and-after pictures and a plain explainer.",
      "steps": []},
     {"id": "05", "name": "Learn without labels", "start": "2027-01-25", "end": "2027-02-05", "status": "planned",
      "question": "Can the tool teach itself from footage nobody labelled?",
@@ -47,6 +47,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "finding", "text": "Milestone 04 has its answer: more detail finds more people. Colour camera: 50% of people found, up from 19%. Heat camera: 41%, up from 28%, but it only just met its target. An independent reviewer recomputed all 48 runs."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "The free GPU now has enough memory for real footage, and the same run gives the same answer twice. The full milestone 04 comparison can start."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "Kaggle answers again without a new sign-in, so nothing is needed from the owner there."},
     {"date": "2026-12-22", "kind": "finding", "text": "Milestone 04 trial with the heat camera: go. Enlarged pieces found 43% of the people at the FHL site, up from 24%. A small trial, so the exact score waits for the full comparison."},
