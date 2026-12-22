@@ -3,7 +3,7 @@
   "last_experiment": "2026-10-04",
   "now": "Milestone 03 is live: finding out why the tool misses almost everyone at one test site.",
   "next": "Build the tool that draws boxes on drone frames. Nothing blocks it.",
-  "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks without an experiment"},
+  "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
      "question": "Can the data and the scoring be trusted?",
