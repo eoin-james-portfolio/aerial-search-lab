@@ -1,4 +1,4 @@
-"""The milestone 04 comparison, run inside a private Kaggle job.
+"""A comparison from PLANS, run inside a private Kaggle job.
 
 `tools/kaggle_push.py` fills in JOB and starts it; it does not run on a laptop.
 Two T4s: RGB on one, thermal on the other, one run at a time on each. Only
@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0}
+JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": ""}
 COMMIT, FOLDS, SEEDS, CAP = JOB["commit"], JOB["folds"], JOB["seeds"], JOB["cap"]
 T0 = time.time()
 W, REPO = Path("/kaggle/working"), Path("/tmp/repo")
@@ -87,26 +87,45 @@ shutil.copytree(manifests, REPO / "data/manifests/wisard-full")
 report["copy"] = {"files": len(copies), "s": round(time.time() - t, 1)}
 print("copy", report["copy"], flush=True)
 
-ARMS = {
-    "rgb": {"cache": "--input cache", "tiled": "--input tiled"},
-    "thermal": {"cache": "--input cache", "tiled-x2": "--input tiled --tile-zoom 2"},
+# Each arm's name ends the run name; the flags are what differs between arms.
+TILED = {"rgb": "--input tiled", "thermal": "--input tiled --tile-zoom 2"}
+PLANS = {
+    "milestone-04": {
+        "rgb": {
+            "10pct-cache": "--percent 10 --input cache",
+            "10pct-tiled": f"--percent 10 {TILED['rgb']}",
+        },
+        "thermal": {
+            "10pct-cache": "--percent 10 --input cache",
+            "10pct-tiled-x2": f"--percent 10 {TILED['thermal']}",
+        },
+    },
+    # Milestone 05, step 1: arms B and D, labels only, 600 steps.
+    "milestone-05-room": {
+        camera: {
+            f"{percent}pct-600steps": f"--percent {percent} {flags} --steps 600"
+            for percent in (10, 100)
+        }
+        for camera, flags in TILED.items()
+    },
 }
+PLAN = JOB["plan"]
 
 
 def camera_runs(gpu, camera):
     """One camera per GPU, one run at a time."""
     for seed in SEEDS:
         for fold in FOLDS:
-            for arm, flags in ARMS[camera].items():
-                label = f"{camera}-{fold}-10pct-{arm}-seed{seed}"
+            for arm, flags in PLANS[PLAN][camera].items():
+                label = f"{camera}-{fold}-{arm}-seed{seed}"
                 if time.time() - T0 > CAP:
                     with lock:
                         report[label] = "skipped: time cap"
                     continue
                 command = (
                     f"/tmp/repo/.venv/bin/aerial-search train-baseline {camera}"
-                    f" --fold {fold} --percent 10 {flags} --device cuda --seed {seed}"
-                    f" --workers 2 --run-name milestone-04/{label}"
+                    f" --fold {fold} {flags} --device cuda --seed {seed}"
+                    f" --workers 2 --run-name {PLAN}/{label}"
                 )
                 sh(label, command, REPO, {"CUDA_VISIBLE_DEVICES": str(gpu)})
 
@@ -120,7 +139,7 @@ for x in threads:
     x.join()
 report["total_s"] = round(time.time() - T0)
 (W / "report.json").write_text(json.dumps(report, indent=1))
-out = REPO / "outputs/milestone-04"
+out = REPO / "outputs" / PLAN
 if out.exists():
     subprocess.run(
         [
@@ -130,7 +149,7 @@ if out.exists():
             "--exclude=checkpoints",
             "-C",
             str(REPO / "outputs"),
-            "milestone-04",
+            PLAN,
         ],
         check=True,
     )

@@ -65,12 +65,14 @@ make, so needing fewer is the point of the project.
 |---|---|---|---|---|
 | 01 | Can the data and the scoring be trusted? | [Write-up](docs/milestones/trusted-ground.md): yes, after fixes | 2026-09-29 to 10-01 | done |
 | 02 | Which simple approach finds people best with few labels? | [Write-up](docs/milestones/off-the-shelf-bar.md): an ordinary detector beat a large pretrained model used as it comes | 2026-10-02 to 10-04 | done |
-| 03 | Why does the tool fail at one site? [Show what we have](milestones/03-show-what-we-have.md) | Pictures of hits and misses, the reason, a first post | 2026-12-21 to 2027-01-08 | **live** |
-| 04 | Does letting the tool see more detail find more people? [See more detail](milestones/04-see-more-detail.md) | Before-and-after pictures, and a stronger score to beat | about 2 weeks | next |
-| 05 | Can the tool teach itself from footage nobody labelled? [Draft plan](milestones/05-learn-without-labels.md) | A yes or no, with the gain in score. **The first test of the project's main idea** | about 2 weeks | planned |
+| 03 | Why does the tool fail at one site? [Show what we have](milestones/03-show-what-we-have.md) | Pictures of hits and misses, the reason, a first post | 2026-12-21 to 2027-01-08 | answered |
+| 04 | Does letting the tool see more detail find more people? [See more detail](milestones/04-see-more-detail.md) | Before-and-after pictures, and a stronger score to beat | 2026-12-22 to 2027-01-22 | answered |
+| 05 | Can the tool teach itself from footage nobody labelled? [Learn without labels](milestones/05-learn-without-labels.md) | A yes or no, with the gain in score. **The first test of the project's main idea** | 2026-12-22 to 2027-01-05 | **live** |
 | 06 | Does a large pretrained model win once it is adapted to drone footage? | A side-by-side against milestone 04's score | about 3 weeks, up to EUR 30 | planned |
 | 07 | Can unlabelled footage halve the labels needed? | A chart of score against number of labels, with and without it | about 4 weeks | planned |
 
+- **Answered** means the work is finished and checked, and the owner's three
+  closing lines are still to come.
 - **Decision for the owner after each one:** go on, change course, or stop. A
   clear "no" is a result and gets written up.
 - **Order:** 03 and 04 make the score fair, 05 is the cheapest test of the main

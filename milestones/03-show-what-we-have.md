@@ -1,6 +1,6 @@
 # 03 Show what we have
 
-**Live**, 2026-12-21 to 2027-01-08. Tasks: [#322](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/322).
+**Answered**, 2026-12-21 to 2027-01-08; waiting for the owner's closing lines. Tasks: [#322](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/322).
 
 ## In plain words
 
