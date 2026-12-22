@@ -70,6 +70,13 @@ def _decode(path: Path, record: dict) -> torch.Tensor:
     return image
 
 
+def _enlarge(tile: torch.Tensor, zoom: int) -> torch.Tensor:
+    if zoom == 1:
+        return tile
+    height, width = tile.shape[-2:]
+    return vision.resize(tile, [height * zoom, width * zoom], antialias=True)
+
+
 class TiledTrainSet(Dataset):
     """Training tiles of native-resolution frames: every tile showing a person
     plus a random share of the empty ones, each with the boxes it shows
@@ -109,7 +116,8 @@ class TiledTrainSet(Dataset):
         r, (x0, y0, x1, y1), local = self.tiles[index]
         record = self.records[r]
         image = _decode(self.data_root / record["image"], record)[:, y0:y1, x0:x1]
-        boxes = torch.as_tensor(local, dtype=torch.float32)
+        image = _enlarge(image, self.spec.zoom)
+        boxes = torch.as_tensor(local * self.spec.zoom, dtype=torch.float32)
         keep = (boxes[:, 2] > boxes[:, 0]) & (boxes[:, 3] > boxes[:, 1])
         target = {
             "boxes": boxes[keep],
@@ -133,7 +141,11 @@ class TiledFrames(Dataset):
         image = _decode(self.data_root / record["image"], record)
         width, height = record["size"]
         grid = tiling.tile_grid(width, height, self.spec.size, self.spec.overlap)
-        tiles = [image[:, y0:y1, x0:x1].float() / 255 for x0, y0, x1, y1 in grid]
+        zoom = self.spec.zoom
+        tiles = [
+            _enlarge(image[:, y0:y1, x0:x1], zoom).float() / 255
+            for x0, y0, x1, y1 in grid
+        ]
         return tiles, grid
 
 

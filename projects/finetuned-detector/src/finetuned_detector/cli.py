@@ -58,6 +58,8 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
     base.add_argument("--percent", type=int, choices=shared.PERCENTS, required=True)
     base.add_argument("--seed", type=int, default=shared.SEED)
     if not cloud:
+        # Not offered to the cloud job: its cost estimate assumes zoom 1.
+        base.add_argument("--tile-zoom", type=int, default=1)
         base.add_argument(
             "--data-root", type=Path, default=Path("data/raw/wisard-full")
         )
@@ -189,7 +191,13 @@ def main(argv: list[str]) -> None:
 
         names = ("arch", "input", "steps", "batch_size", "learning_rate")
         names += ("eval_every", "val_frames", "top_k", "workers")
-        names += ("tile_overlap", "min_visible", "empty_ratio", "frame_top_k")
+        names += (
+            "tile_overlap",
+            "tile_zoom",
+            "min_visible",
+            "empty_ratio",
+            "frame_top_k",
+        )
         recipe = baseline_experiment.BaselineRecipe(
             **{n: getattr(args, n) for n in names}
         )

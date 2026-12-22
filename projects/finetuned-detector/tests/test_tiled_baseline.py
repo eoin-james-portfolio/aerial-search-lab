@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 import torch
 from aerial_search.data import records as rc
 from aerial_search.data import tiling
@@ -223,3 +224,61 @@ def test_empty_tiles_are_sampled_from_the_clear_ones_up_to_the_ratio(tmp_path):
     assert clear > 2 * n_positive
     empties = sum(len(local) == 0 for _, _, local in tiles.tiles)
     assert empties == min(int(np.ceil(2.0 * n_positive)), clear)
+
+
+class SeesBright(torch.nn.Module):
+    """Reports the box around the bright pixels of each image it is given."""
+
+    def forward(self, images):
+        out = []
+        for image in images:
+            assert image.shape == (3, 48, 64)  # the model input, not the tile
+            ys, xs = torch.nonzero(image[0] > 0.6, as_tuple=True)
+            found = (
+                [[xs.min(), ys.min(), xs.max() + 1, ys.max() + 1]] if len(xs) else []
+            )
+            boxes = torch.tensor(found, dtype=torch.float32).reshape(-1, 4)
+            out.append({"boxes": boxes, "scores": torch.full((len(boxes),), 0.9)})
+        return out
+
+
+def test_enlarged_tiles_keep_boxes_on_the_person_and_score_in_source_pixels(tmp_path):
+    record = rec(FOLD, "x0", [box(25 / 64, 18 / 48, 10 / 64, 8 / 48)])
+    pixels = np.full((48, 64, 3), 20, dtype="u1")
+    pixels[14:22, 20:30] = 255
+    path = tmp_path / record["image"]
+    path.parent.mkdir(parents=True)
+    Image.fromarray(pixels).save(path, quality=100, subsampling=0)
+    spec = be.TileSpec((32, 24), 16, min_visible=1.0, empty_ratio=0.0, zoom=2)
+    model = SeesBright()
+    tiles = be.TiledTrainSet([record], tmp_path, spec, seed=0)
+    assert len(tiles) > 0
+    for k in range(len(tiles)):
+        image, target, _ = tiles[k]
+        seen = model([image])[0]["boxes"]
+        assert (seen - target["boxes"]).abs().max() <= 1
+        assert (target["boxes"][0, 2:] - target["boxes"][0, :2]).tolist() == [20, 16]
+    frames = be.TiledFrames([record], tmp_path, spec)
+    (prediction,) = be.predict(model, frames, torch.device("cpu"), batch_size=3)
+    best = np.asarray(prediction.boxes)
+    truth = np.array([20.0, 14.0, 30.0, 22.0])
+    assert (np.abs(best - truth).max(axis=1) <= 0.5).any()
+
+
+def test_zoom_shrinks_the_tile_and_keeps_the_overlap_in_source_pixels():
+    spec = be.tile_spec("thermal", be.BaselineRecipe(input="tiled", tile_zoom=2))
+    assert spec is not None
+    assert (spec.size, spec.overlap, spec.zoom) == ((280, 224), 96, 2)
+    with pytest.raises(ValueError, match="must divide"):
+        be.tile_spec("thermal", be.BaselineRecipe(input="tiled", tile_zoom=3))
+    with pytest.raises(ValueError, match="too large"):
+        be.tile_spec("rgb", be.BaselineRecipe(input="tiled", tile_zoom=2))
+    chosen = be.BaselineRecipe(input="tiled", tile_zoom=2, tile_overlap=64)
+    assert be.tile_spec("rgb", chosen) is not None
+    plain, zoomed = (
+        be.default_run_name(
+            be.BaselineRecipe(input="tiled", tile_zoom=z), "thermal", FOLD, 10, 7
+        )
+        for z in (1, 2)
+    )
+    assert plain != zoomed
