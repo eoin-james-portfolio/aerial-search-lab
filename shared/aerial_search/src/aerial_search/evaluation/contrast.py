@@ -1,7 +1,7 @@
 """Does a detector miss the people who barely stand out from the ground? (#324)
 
 The measure behind the contrast claim of `milestones/03-show-what-we-have.md`,
-fixed from that claim and from the images before any prediction existed.
+fixed from that claim and from the images before any prediction was read.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from PIL import Image
 
 from aerial_search.data.records import record_boxes
 from aerial_search.evaluation import predictions
-from aerial_search.evaluation.detection import people_found
+from aerial_search.evaluation.detection import evaluate_detections, people_found
 
 RING = 8  # source pixels of ground on every side of a box
 MIN_SIZE = 16.0  # sqrt(box area) in source pixels, as the scorer's size buckets
@@ -113,9 +113,10 @@ def quarter_recall(
         raise ValueError(f"{run_dir} has status {run.get('status')!r}")
     records = predictions.run_test_frames(run_dir, run, manifests)
     path = run_dir / predictions.PREDICTIONS_FILENAME
-    predicted = predictions.complete_predictions(path, records)
+    predicted = list(predictions.complete_predictions(path, records).values())
     truths = predictions.truths(records)
-    by_image = people_found(truths, list(predicted.values()), FPPI)
+    scored = evaluate_detections(truths, predicted).overall
+    by_image = people_found(truths, predicted, FPPI)
     found = np.concatenate([by_image[str(r["image"])] for r in records])
     sizes, contrasts = people(records, data_root)
     large = sizes >= MIN_SIZE
@@ -128,5 +129,5 @@ def quarter_recall(
         "n_faint": int(faint.sum()),
         "bright": float(found[large][bright].mean()),
         "n_bright": int(bright.sum()),
-        "everyone": float(found.mean()),
+        "everyone": scored.recall_at_fppi[FPPI],
     }

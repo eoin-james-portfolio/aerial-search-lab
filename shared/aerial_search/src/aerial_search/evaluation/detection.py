@@ -212,32 +212,6 @@ def evaluate_detections(
     ``truths`` defines the images evaluated and must list every image, with or
     without people. An image missing from ``predictions`` has no detections.
     """
-    scorer = _scorer(truths, predictions)
-    by_bucket = scorer.score(list(scorer.truths))
-    return DetectionReport(
-        overall=by_bucket.pop(_ALL),
-        by_modality=scorer.score_groups(lambda gt: gt.modality),
-        by_flight=scorer.score_groups(lambda gt: gt.flight),
-        by_size=by_bucket,
-    )
-
-
-def people_found(
-    truths: Sequence[GroundTruth], predictions: Sequence[Prediction], fppi: float
-) -> dict[str, np.ndarray]:
-    """Which people are found at ``fppi`` false alarms per image, over all images.
-
-    One flag per person for each image, in the order of its ``boxes``. The
-    matching (IoU ``PRIMARY_IOU``), the false alarms and the score cutoff are
-    those of the overall ``recall_at_fppi``, so the share of flags set is that
-    recall, for any ``fppi`` the report holds.
-    """
-    return _scorer(truths, predictions).found(fppi)
-
-
-def _scorer(
-    truths: Sequence[GroundTruth], predictions: Sequence[Prediction]
-) -> _Scorer:
     images: dict[str, GroundTruth] = {}
     for gt in truths:
         if gt.image_id in images:
@@ -251,7 +225,39 @@ def _scorer(
             raise ValueError(f"predictions for {pred.image_id!r} given more than once")
         detections[pred.image_id] = pred
 
-    return _Scorer(list(images.values()), detections)
+    scorer = _Scorer(list(images.values()), detections)
+    by_bucket = scorer.score(list(images))
+    return DetectionReport(
+        overall=by_bucket.pop(_ALL),
+        by_modality=scorer.score_groups(lambda gt: gt.modality),
+        by_flight=scorer.score_groups(lambda gt: gt.flight),
+        by_size=by_bucket,
+    )
+
+
+def people_found(
+    truths: Sequence[GroundTruth], predictions: Sequence[Prediction], fppi: float
+) -> dict[str, np.ndarray]:
+    """Who is found at the overall ``recall_at_fppi[fppi]``: one flag per person
+    for each image, in the order of its ``boxes``. The input must be one that
+    `evaluate_detections` accepts; it is not checked again here.
+    """
+    scorer = _Scorer(list(truths), {p.image_id: p for p in predictions})
+    ev = scorer.match(list(scorer.truths), {_ALL: (0.0, math.inf)})
+    primary = IOU_THRESHOLDS.index(PRIMARY_IOU)
+    scores, hits, n_people = _matches(ev, 0, primary)
+    recall = _recall_at_fppi(scores[hits], scores[~hits], n_people, len(truths))
+    # Recall counts the best-scoring hits, equal scores together, so the number
+    # found gives back the cutoff the scorer used.
+    n_found = round(recall[fppi] * n_people)
+    cutoff = np.sort(scores[hits])[-n_found] if n_found else math.inf
+    found = [np.zeros(len(np.asarray(gt.boxes)), dtype=bool) for gt in truths]
+    for e in filter(None, ev.evalImgs):  # None: no person and no detection
+        for person, match in zip(e["gtIds"], e["gtMatches"][primary], strict=True):
+            if match > 0 and scorer.coco_dt.anns[int(match)]["score"] >= cutoff:
+                position = scorer.coco_gt.anns[person]["position"]
+                found[e["image_id"] - 1][position] = True
+    return {gt.image_id: flags for gt, flags in zip(truths, found, strict=True)}
 
 
 class _Scorer:
@@ -282,30 +288,7 @@ class _Scorer:
             groups.setdefault(key(gt), []).append(image_id)
         return {name: self.score(ids)[_ALL] for name, ids in sorted(groups.items())}
 
-    def found(self, fppi: float) -> dict[str, np.ndarray]:
-        primary = IOU_THRESHOLDS.index(PRIMARY_IOU)
-        ev = self._match(list(self.truths), {_ALL: (0.0, math.inf)})
-        scores, hits, _ = _matches(ev, 0, primary)
-        cutoffs, rates = _operating_points(
-            scores[hits], scores[~hits], len(self.truths)
-        )
-        cutoff = cutoffs[rates <= fppi].min()
-        found = {
-            image_id: np.zeros(len(np.asarray(gt.boxes)), dtype=bool)
-            for image_id, gt in self.truths.items()
-        }
-        names = {n: image_id for image_id, n in self.coco_ids.items()}
-        for e in ev.evalImgs:
-            if e is None:  # an image with no person and no detection
-                continue
-            flags = found[names[e["image_id"]]]
-            for person, match in zip(e["gtIds"], e["gtMatches"][primary], strict=True):
-                if match > 0:
-                    score = self.coco_dt.anns[int(match)]["score"]
-                    flags[self.coco_gt.anns[person]["position"]] = score >= cutoff
-        return found
-
-    def _match(
+    def match(
         self, image_ids: list[str], buckets: dict[str, tuple[float, float]]
     ) -> COCOeval:
         """pycocotools' per-image matching, for each size bucket and IoU."""
@@ -330,7 +313,8 @@ class _Scorer:
 
     def score(self, image_ids: list[str]) -> dict[str, DetectionMetrics]:
         buckets = {_ALL: (0.0, math.inf), **SIZE_BUCKETS}
-        ev = self._match(image_ids, buckets)
+        ev = self.match(image_ids, buckets)
+
         primary = IOU_THRESHOLDS.index(PRIMARY_IOU)
         # Recall at FPPI counts every false alarm, whatever its size, so false
         # alarms always come from the all-sizes matching.
@@ -464,29 +448,21 @@ def _average_precision(scores: np.ndarray, hits: np.ndarray, n_people: int) -> f
     return float(at_level.mean())
 
 
-def _operating_points(
-    hit_scores: np.ndarray, false_alarm_scores: np.ndarray, n_images: int
-) -> tuple[np.ndarray, np.ndarray]:
-    """Every score cutoff and the false alarms per image at it.
-
-    At a cutoff c every detection scoring >= c counts, so equal scores always
-    enter together. The last cutoff, infinity, keeps no detection.
-    """
-    cutoffs = np.unique(np.concatenate([hit_scores, false_alarm_scores, [np.inf]]))
-    return cutoffs, _count_at(cutoffs, false_alarm_scores) / n_images
-
-
-def _count_at(cutoffs: np.ndarray, scores: np.ndarray) -> np.ndarray:
-    """How many scores are at least each cutoff."""
-    return len(scores) - np.searchsorted(np.sort(scores), cutoffs, "left")
-
-
 def _recall_at_fppi(
     hit_scores: np.ndarray, false_alarm_scores: np.ndarray, n_people: int, n_images: int
 ) -> dict[float, float]:
-    """Best recall at each false-alarm budget, over score cutoffs."""
+    """Best recall at each false-alarm budget, over score cutoffs.
+
+    At a cutoff c, recall counts hits scoring >= c and FPPI counts false alarms
+    scoring >= c, so equal scores always enter together.
+    """
     if n_people == 0:
         return dict.fromkeys(FPPI_POINTS, math.nan)
-    cutoffs, fppi = _operating_points(hit_scores, false_alarm_scores, n_images)
-    recall = _count_at(cutoffs, hit_scores) / n_people
+    cutoffs = np.unique(np.concatenate([hit_scores, false_alarm_scores]))
+    hits = len(hit_scores) - np.searchsorted(np.sort(hit_scores), cutoffs, "left")
+    false_alarms = len(false_alarm_scores) - np.searchsorted(
+        np.sort(false_alarm_scores), cutoffs, "left"
+    )
+    recall = np.append(0.0, hits / n_people)
+    fppi = np.append(0.0, false_alarms / n_images)
     return {f: float(recall[fppi <= f].max()) for f in FPPI_POINTS}
