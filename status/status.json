@@ -37,10 +37,20 @@
      "outcome": "To show: one chart of score against number of labels, with and without unlabelled footage.",
      "steps": []}
   ],
-  "decisions": [],
+  "decisions": [
+    {"title": "Allow the six milestone 03 test runs on the laptop?",
+     "why": "Long training runs on the laptop need explicit approval. Total about 75 minutes, plugged in with the lid open.",
+     "unlocks": "The answer to milestone 03",
+     "options": ["Allow: free, and the same machine as October, so scores compare", "Refuse: milestone 03 cannot be answered as planned"],
+     "pick": "Allow", "default": "The runs wait", "by": "2026-12-23"},
+    {"title": "Allow a private copy of the drone footage on Kaggle, and free GPU test jobs on it?",
+     "why": "The GPU has only been tested on made-up images. The dataset page carries an MIT licence, which appears to allow a private copy with its notice. Size 15.6 GB.",
+     "unlocks": "The first GPU run on real footage, and milestone 04",
+     "options": ["Allow: free, within 30 GPU hours a week", "Refuse: milestone 04 stays on the laptop, which is probably too slow"],
+     "pick": "Allow", "default": "No upload", "by": "2027-01-08"}
+  ],
   "coming_up": [
     "After the model is proven: simulations, then real flights. No dates until then.",
-    "Approve or refuse a private copy of the drone footage on Kaggle, once its licence has been checked. Needed for milestone 04.",
     "Publish the showcase post, once a draft exists.",
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
