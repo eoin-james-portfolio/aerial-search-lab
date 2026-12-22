@@ -33,6 +33,13 @@ uv run aerial-search viz --run outputs/<run> --people --output outputs/viz/run.p
 
 The sample is random but fixed by `--seed`. Predictions under `--min-score` (0.3) are left out.
 
+## Compare recall for faint and bright people
+
+```bash
+uv run python tools/contrast_recall.py --fold 210924_FHL   # spread of contrast; no run needed
+uv run python tools/contrast_recall.py outputs/<run> outputs/<run> outputs/<run>   # one per seed
+```
+
 ## Work the board from the command line
 
 The board is the org board "Portfolio", project 15; the rules are in the
