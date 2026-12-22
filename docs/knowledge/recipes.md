@@ -244,6 +244,10 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
   run hashes all the footage, and the mounted dataset is slow. Peak memory at
   batch 8 is about 14.1 of 14.6 GB for thermal. Resuming after Kaggle ends a
   session is not tested. The 48 runs of milestone 04 cost 5.7 quota hours.
+- **Repeat check, 2026-12-22.** The four Carnation runs with seed 7, repeated at
+  `f36497d`, gave the same predictions and scores as milestone 04, byte for
+  byte. The job waited over half an hour in Kaggle's queue, ran for 24 minutes
+  and used about 0.4 quota hours.
 - **To run something else,** change `ARMS` and the command in the job file.
 
 ## Run on the cloud GPU (SageMaker, #113)
