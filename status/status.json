@@ -2,7 +2,7 @@
   "updated": "2026-12-22",
   "last_experiment": "2026-12-22",
   "now": "Milestone 03 has its answer, checked by an independent reviewer: the people missed at Carnation are tiny and faint.",
-  "next": "A draft post with pictures, and a small trial for milestone 04 once the free GPU has enough memory for real footage.",
+  "next": "A small trial for milestone 04 on the laptop: six short runs, go or stop at the end.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -37,13 +37,20 @@
      "outcome": "To show: one chart of score against number of labels, with and without unlabelled footage.",
      "steps": []}
   ],
-  "decisions": [],
+  "decisions": [
+    {"title": "Renew the Kaggle sign-in", "why": "It expired overnight, and only the account owner can renew it. In the Mac's terminal, run: kaggle auth login",
+     "unlocks": "Free GPU runs, including the full comparison in milestone 04", "default": "Small runs continue on the laptop; larger ones wait", "by": "2026-12-22"},
+    {"title": "Publish the milestone 03 post?", "why": "The draft is ready, on a private page linked from issue #325. Publishing also makes three heat-camera pictures public.",
+     "options": ["Publish after rewriting it: first public result; the pictures become public", "Publish without the pictures: safer, but much less clear", "Keep it private: nothing shown yet"],
+     "pick": "Rewrite it, then publish with the pictures", "unlocks": "Closing milestone 03, with three lines on what was learned", "default": "It stays private", "by": "2027-01-08"}
+  ],
   "coming_up": [
     "After the model is proven: simulations, then real flights. No dates until then.",
-    "Publish the showcase post, once a draft exists.",
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "blocked", "text": "The Kaggle sign-in expired, so free GPU runs wait for it to be renewed. The milestone 04 trial moved to the laptop."},
+    {"date": "2026-12-22", "kind": "finding", "text": "The draft post for milestone 03 is ready to read. It stays private until approved."},
     {"date": "2026-12-22", "kind": "blocked", "text": "The heat-camera runs ran out of memory on the free GPU with real footage. A fix is being built; the colour-camera run worked."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "The private copy of the real footage is on Kaggle and matches the original files."},
     {"date": "2026-12-22", "kind": "finding", "text": "Milestone 03 answer: Carnation's people are tiny and faint, and at another site people like that are mostly missed too. A strong link, not proof. A few larger people are still missed more than expected."},

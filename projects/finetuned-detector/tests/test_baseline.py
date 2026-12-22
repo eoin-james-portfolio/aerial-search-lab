@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 import torch
 from aerial_search.data import records as rc
+from aerial_search.evaluation import predictions
 from finetuned_detector import experiment as be
 from PIL import Image
 
@@ -74,8 +75,9 @@ def test_baseline_and_head_select_the_same_frames_in_every_cell():
                 assert [r["image"] for r in head["train"]] == on_disk
 
 
+@pytest.mark.parametrize("limit", [0, 1])
 def test_a_scratch_run_uses_the_selected_frames_and_scores_the_test_site_day(
-    tmp_path, monkeypatch
+    limit, tmp_path, monkeypatch
 ):
     manifests, raw = fake_fold(tmp_path)
     monkeypatch.setattr(be, "build_model", tiny_model)
@@ -108,10 +110,14 @@ def test_a_scratch_run_uses_the_selected_frames_and_scores_the_test_site_day(
         scratch=True,
         run_name="bl-test",
         device=torch.device("cpu"),
+        limit_test_frames=limit,
         repo=tmp_path / "repo",
         argv=["x"],
     )
     _, expected = rc.select_records(manifests, FOLD, "thermal", 100)
+    n_test = len(expected["test"])
+    expected["test"] = expected["test"][: limit or None]
+    assert n_test > 1  # else the limit would change nothing
     assert list(seen.values()) == [
         [r["image"] for r in expected[k]] for k in ("train", "validation", "test")
     ]
@@ -121,13 +127,15 @@ def test_a_scratch_run_uses_the_selected_frames_and_scores_the_test_site_day(
     assert run["scratch"] is True
     assert run["config"]["camera"] == "thermal"
     assert run["config"]["percent"] == 100
+    assert predictions.run_test_frames(directory, run) == expected["test"]
+    assert ("limit_test_frames" in run["config"]) == bool(limit)
     assert {Path(i["path"]).name for i in run["inputs"]} == {
         "train_100pct.jsonl",
         "validation.jsonl",
         "test.jsonl",
     }
     metrics = json.loads((directory / "detection_metrics.json").read_text())
-    assert metrics["overall"]["n_images"] == summary["test"]["n_images"] == 3
+    assert metrics["overall"]["n_images"] == summary["test"]["n_images"] == (limit or 3)
 
 
 def test_frames_scale_boxes_with_the_image_and_predictions_scale_back(tmp_path):

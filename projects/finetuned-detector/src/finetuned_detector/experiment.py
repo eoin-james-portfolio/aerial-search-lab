@@ -550,13 +550,15 @@ def run_baseline(
     repo: Path | None = None,
     argv: list[str] | None = None,
     limit_frames: int = 0,
+    limit_test_frames: int = 0,
     checkpoint_dir: Path | None = None,
     checkpoint_every: int = CHECKPOINT_EVERY,
 ) -> dict[str, Any]:
     """One run: fine-tune at `percent`, select on validation, score on test.
 
     `limit_frames` (scratch only) keeps that many frames of each split, for a
-    timing or pipeline check. Writes `run.json`, `detection_metrics.json`
+    timing or pipeline check. `limit_test_frames` (scratch only) samples the
+    test split alone, so a pilot trains on the full label share. Writes `run.json`, `detection_metrics.json`
     (test), `training.json` and the test predictions file into the run
     directory.
 
@@ -572,6 +574,10 @@ def run_baseline(
 
     if limit_frames and not scratch:
         raise ValueError("limit_frames needs a scratch run")
+    if limit_test_frames and not scratch:
+        raise ValueError("limit_test_frames needs a scratch run")
+    if limit_frames and limit_test_frames:
+        raise ValueError("give limit_frames or limit_test_frames, not both")
     if device.type not in ("cpu", "cuda"):
         if not scratch:
             raise ValueError(
@@ -583,6 +589,8 @@ def run_baseline(
     paths, records = select_records(manifests, fold, camera, percent)
     if limit_frames:
         records = {r: subsample(rs, limit_frames) for r, rs in records.items()}
+    if limit_test_frames:
+        records["test"] = subsample(records["test"], limit_test_frames)
     size = input_size(camera, recipe.input)
     spec = tile_spec(camera, recipe)
     config = {
@@ -597,6 +605,8 @@ def run_baseline(
         "images": {role: len(rs) for role, rs in records.items()},
         "limit_frames": limit_frames,
     }
+    if limit_test_frames:
+        config["limit_test_frames"] = limit_test_frames
     commit = run_module.code_state(scratch=scratch, repo=repo)["commit"]
     identity = checkpoint_identity(
         config,

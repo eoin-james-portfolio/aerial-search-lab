@@ -1,6 +1,6 @@
 # 04 See more detail
 
-**Approved, not started.** It starts when milestone 03's evidence is finished and a fresh reviewer has checked it. Tasks: [#326](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/326).
+**Small trial under way** (2026-12-22). It goes live when milestone 03 closes. Tasks: [#326](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/326).
 
 ## In plain words
 
@@ -78,6 +78,14 @@ The comparison table with ranges, before-and-after pictures from
 
 Newest first.
 
+- 2026-12-22 · Started. Milestone 03's evidence is merged and was recomputed by a
+  reviewer who did not produce it. **Pilot fixed before any run:** RGB, 10% of
+  labels, Carnation held out (the 1080p fold), plain against tiled, seeds 7, 8
+  and 9, 200 test frames spread evenly (`--limit-test-frames 200`), 50
+  validation frames. Stop if tiles gain under 0.04 mean `ap_iou25`. It runs on
+  the laptop, both arms alike, because the thermal GPU runs ran out of memory
+  (#351) and the Kaggle sign-in expired. Carnation because its people are the
+  smallest; MtErie's gain at 4K is already known.
 - 2026-12-22 · **Expectation** (wording drafted by Claude, used on the owner's
   instruction to proceed): more detail finds more people, and helps most where
   they are tiny, like Carnation.
