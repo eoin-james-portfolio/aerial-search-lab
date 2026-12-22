@@ -103,7 +103,8 @@ Newest first.
   seeds 7, 8 and 9, no added augmentation (it is built in step 3). 600 steps
   because half of a student batch is labelled, so the student sees as many
   labelled pictures as arm A does in 300. A camera stops here if D beats B by
-  under 0.05 mean `ap_iou25`. Next: the runs, on Kaggle. Blocked: no.
+  under 0.05 mean `ap_iou25`. Next: the runs, on Kaggle (#376). Blocked: the Kaggle
+  sign-in expired before the first job started.
 - 2026-12-22 · Drafted by Claude for the owner to approve. Nothing has run.
 
 ## Result

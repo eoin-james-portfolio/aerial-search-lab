@@ -42,6 +42,8 @@
      "steps": []}
   ],
   "decisions": [
+    {"title": "Sign in to Kaggle again", "why": "The sign-in to the free GPU service expired at the moment the first milestone 05 job was sent. The jobs are ready and start by themselves once it works.",
+     "options": [], "pick": "In the session, type: ! kaggle auth login", "unlocks": "The first check of milestone 05", "default": "The jobs wait; last time access came back by itself", "by": "2026-12-23"},
     {"title": "Three versions, and a finish line for version 2", "why": "Version 1 proves the idea, version 2 makes it good, version 3 makes it run on or beside a drone. The draft finish line is 80% of people found, 60% at the worst site. False alarms matter as much: with fewer allowed, the colour camera finds 24%, not 50%.",
      "options": ["Approve the outline, and leave the numbers as a draft", "Approve both", "Change them"],
      "pick": "Approve the outline, and leave the numbers as a draft until a rescue team has been asked", "unlocks": "A clear end for each version", "default": "Both stay a draft", "by": "2027-01-08"},
@@ -55,6 +57,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "blocked", "text": "The Kaggle sign-in expired again, so the first milestone 05 runs are waiting for it."},
     {"date": "2026-12-22", "kind": "decision", "text": "Milestone 05 approved and started. Milestones 03 and 04 are answered; only the owner's closing lines are missing."},
     {"date": "2026-12-22", "kind": "finding", "text": "Four of the milestone 04 runs were repeated on the free GPU and gave exactly the same answers. The setup is saved, so any later session can use it."},
     {"date": "2026-12-22", "kind": "finding", "text": "False alarms are the bigger gap. Allowing one wrong guess per ten pictures, not one per picture, the colour camera finds 24% of people and the heat camera 13%."},
