@@ -82,6 +82,9 @@ The comparison table with ranges, before-and-after pictures from
 
 Newest first.
 
+- 2026-12-22 · A reader with no background read each explainer; unclear wording
+  was fixed, mainly that the target and the bars use different measures. The
+  read is now a step in `docs/stepping-stones.md`. Next and waiting: unchanged.
 - 2026-12-22 · The explainer now opens with the problem and the milestone in
   brief, as `docs/stepping-stones.md` sets out (#368). Next: close this after
   milestone 03. Waiting on the owner: the three lines here and in 03.

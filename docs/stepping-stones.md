@@ -59,6 +59,11 @@ Every number comes from the milestone file. The page starts private. A public
 post is a separate decision, and the owner rewrites it first. Pictures from the
 footage stay out of this repository until publishing is approved.
 
+**Newcomer read, before the owner sees it.** One reader with no background gets
+only the page and reports what they had to guess at, what they would ask first,
+and any statements that disagree. Each point is checked before it is acted on: a
+reader can misread, or suggest wording that is not true.
+
 ## Keeping the line honest
 
 - `shared/aerial_search/tests/test_status.py` fails when a milestone Log is
