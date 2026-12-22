@@ -57,15 +57,15 @@ One at a time. Each answers one question and ends with something to look at.
 "Labels" are the boxes people draw by hand to teach the tool; they are slow to
 make, so needing fewer is the point of the project.
 
-| # | The question | What you will see at the end | When | Status |
+| # | The question | What it shows at the end | When | Status |
 |---|---|---|---|---|
-| 01 | Can we trust our data and our scoring? | [Write-up](docs/milestones/trusted-ground.md): yes, after fixes | 2026-09-29 to 10-01 | done |
+| 01 | Can the data and the scoring be trusted? | [Write-up](docs/milestones/trusted-ground.md): yes, after fixes | 2026-09-29 to 10-01 | done |
 | 02 | Which simple approach finds people best with few labels? | [Write-up](docs/milestones/off-the-shelf-bar.md): an ordinary detector beat a large pretrained model used as it comes | 2026-10-02 to 10-04 | done |
 | 03 | Why does the tool fail at one site? [Show what we have](milestones/03-show-what-we-have.md) | Pictures of hits and misses, the reason, a first post | 2026-12-21 to 2027-01-08 | **live** |
 | 04 | Does letting the tool see more detail find more people? | Before-and-after pictures, and a stronger score to beat | about 2 weeks | next |
 | 05 | Can the tool teach itself from footage nobody labelled? | A yes or no, with the gain in score. **The first test of the project's main idea** | about 2 weeks | planned |
-| 06 | Does a large pretrained model win once we adapt it to drone footage? | A side-by-side against milestone 04's score | about 3 weeks, up to EUR 30 | planned |
-| 07 | Can unlabelled footage halve the labels we need? | A chart of score against number of labels, with and without it | about 4 weeks | planned |
+| 06 | Does a large pretrained model win once it is adapted to drone footage? | A side-by-side against milestone 04's score | about 3 weeks, up to EUR 30 | planned |
+| 07 | Can unlabelled footage halve the labels needed? | A chart of score against number of labels, with and without it | about 4 weeks | planned |
 
 - **Decision for the owner after each one:** go on, change course, or stop. A
   clear "no" is a result and gets written up.
@@ -83,13 +83,14 @@ make, so needing fewer is the point of the project.
 - **Start of a session:** read this file, then the live milestone's file and
   its Log. That is the whole state; nothing lives only in a conversation.
 - **End of a session:** add a dated line to the milestone's Log: what was
-  done, what is next, what is blocked.
+  done, what is next, what is blocked. Update `status/status.json`.
 - **The board** is the org board "Portfolio" (project 15), as the domain
   rules set it out: issue types, org labels, one Milestone issue per
   milestone file with its work as sub-issues. Here: one experiment and one
   support task in progress at a time.
-- **Asks to the owner** go on the "Needs you" issue (#328), each with a
-  default and a date.
+- **Status and decisions** live in `status/status.json`, drawn as a timeline by
+  `status/index.html`. Decisions waiting on the owner are listed there, each
+  with what it unlocks, a default and a date.
 - **Tooling and process work** goes on the one "Meta" issue. While a milestone
   is live it never takes the experiment's place, and no tooling pilot runs
   here.
