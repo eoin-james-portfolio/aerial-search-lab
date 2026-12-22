@@ -2,7 +2,7 @@
   "updated": "2026-12-22",
   "last_experiment": "2026-12-22",
   "now": "Milestone 04 has its answer: seeing more detail finds more people. Milestone 03 waits for the owner to close it.",
-  "next": "Before-and-after pictures and a plain explainer page for milestone 04.",
+  "next": "The owner closes milestone 03. Milestone 04 can close after it, and then 05 can be proposed in detail.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -22,8 +22,8 @@
        {"name": "Showcase: draft post and current README", "done": false}]},
     {"id": "04", "name": "See more detail", "start": "2026-12-22", "end": "2027-01-22", "status": "next",
      "question": "Does letting the tool see more detail find more people?",
-     "outcome": "Yes: clearly for the colour camera, only just for the heat camera. Still to come: before-and-after pictures and a plain explainer.",
-     "steps": []},
+     "outcome": "Yes: clearly for the colour camera, only just for the heat camera. A plain explainer with before-and-after pictures is linked from issue #326.",
+     "steps": [{"name": "Small trial with each camera", "done": true}, {"name": "Full comparison: 48 runs, four sites", "done": true}, {"name": "Independent check of every score", "done": true}, {"name": "Before-and-after pictures and a plain explainer", "done": true}, {"name": "Close it, once milestone 03 is closed", "done": false}]},
     {"id": "05", "name": "Learn without labels", "start": "2027-01-25", "end": "2027-02-05", "status": "planned",
      "question": "Can the tool teach itself from footage nobody labelled?",
      "outcome": "To show: yes or no, with the gain in score. First test of the project's main idea.",
@@ -47,6 +47,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "finding", "text": "The milestone 04 explainer is ready: before-and-after pictures, what improved, and what still fails."},
     {"date": "2026-12-22", "kind": "finding", "text": "Milestone 04 has its answer: more detail finds more people. Colour camera: 50% of people found, up from 19%. Heat camera: 41%, up from 28%, but it only just met its target. An independent reviewer recomputed all 48 runs."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "The free GPU now has enough memory for real footage, and the same run gives the same answer twice. The full milestone 04 comparison can start."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "Kaggle answers again without a new sign-in, so nothing is needed from the owner there."},

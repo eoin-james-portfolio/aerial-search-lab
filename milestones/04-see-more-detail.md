@@ -82,6 +82,12 @@ The comparison table with ranges, before-and-after pictures from
 
 Newest first.
 
+- 2026-12-22 · Before-and-after pictures and a draft explainer are done, on a
+  private page linked from #326 (footage pictures stay out of this public
+  repository until publishing is approved). Drawing them showed that some people
+  are labelled twice, at most 2.5% of the labels of any fold (#365); both arms
+  are scored on the same labels. Next: close this after milestone 03. Waiting on
+  the owner: the three lines here and in milestone 03.
 - 2026-12-22 · **Full comparison finished** (#363): 48 normal runs at `f36497d` on
   Kaggle T4s, 5.7 free session hours by Kaggle's quota. Both claims hold, thermal
   only just. A reviewer who did not produce the runs recomputed all 48 from the
