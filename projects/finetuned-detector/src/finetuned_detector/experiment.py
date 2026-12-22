@@ -106,6 +106,9 @@ class BaselineRecipe:
     device: str = "cpu"  # MPS gave a diverged loss (docs/decisions.md)
     # Tiled input only (#96). 0 overlap: the camera's default (TILE_OVERLAP).
     tile_overlap: int = 0
+    # Enlarge each tile this many times (#326): a tile covers that much less of
+    # the frame, so the model input stays the same size.
+    tile_zoom: int = 1
     min_visible: float = 0.5  # train: keep a cut box if this much of it shows
     empty_ratio: float = 1.0  # train: empty tiles per tile with a person
     frame_top_k: int | None = None  # eval: boxes kept per frame; None: top_k
@@ -134,17 +137,23 @@ class TileSpec:
     min_visible: float
     empty_ratio: float
     merge_iou: float = MERGE_IOU
+    zoom: int = 1  # tiles are enlarged this many times for the model
 
 
 def tile_spec(camera: str, recipe: BaselineRecipe) -> TileSpec | None:
     """The recipe's tiling, or None when the input is not tiled."""
     if recipe.input != "tiled":
         return None
+    width, height = CACHE_INPUT[camera]
+    zoom = recipe.tile_zoom
+    if zoom < 1 or width % zoom or height % zoom:
+        raise ValueError(f"tile_zoom {zoom} must divide {width}x{height}")
     return TileSpec(
-        CACHE_INPUT[camera],
-        recipe.tile_overlap or TILE_OVERLAP[camera],
+        (width // zoom, height // zoom),
+        recipe.tile_overlap or TILE_OVERLAP[camera],  # source pixels: fits a person
         recipe.min_visible,
         recipe.empty_ratio,
+        zoom=zoom,
     )
 
 
@@ -401,7 +410,7 @@ def iter_predictions_tiled(
                 outputs = model([t.to(device) for t in tiles[i : i + batch_size]])
                 for o, tile in zip(outputs, grid[i : i + batch_size], strict=True):
                     local = o["boxes"].cpu().numpy().astype(np.float64)
-                    boxes.append(tiling.to_source(local, tile))
+                    boxes.append(tiling.to_source(local / frames.spec.zoom, tile))
                     scores.append(o["scores"].cpu().numpy().astype(np.float64))
         merged, merged_scores = tiling.merge_detections(
             np.concatenate(boxes), np.concatenate(scores), frames.spec.merge_iou

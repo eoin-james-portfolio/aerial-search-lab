@@ -2,7 +2,7 @@
   "updated": "2026-12-22",
   "last_experiment": "2026-12-22",
   "now": "Milestone 03 has its answer, checked by an independent reviewer: the people missed at Carnation are tiny and faint.",
-  "next": "A small trial for milestone 04 on the laptop: six short runs, go or stop at the end.",
+  "next": "The same trial for the heat camera, then the full comparison once the free GPU is back.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -49,6 +49,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "finding", "text": "Milestone 04 trial with the colour camera: go. Looking at full-size pieces found about twice as many people at Carnation, in all three repeats. A small trial, so the exact score waits for the full comparison."},
     {"date": "2026-12-22", "kind": "blocked", "text": "The Kaggle sign-in expired, so free GPU runs wait for it to be renewed. The milestone 04 trial moved to the laptop."},
     {"date": "2026-12-22", "kind": "finding", "text": "The draft post for milestone 03 is ready to read. It stays private until approved."},
     {"date": "2026-12-22", "kind": "blocked", "text": "The heat-camera runs ran out of memory on the free GPU with real footage. A fix is being built; the colour-camera run worked."},

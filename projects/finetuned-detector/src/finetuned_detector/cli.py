@@ -31,6 +31,7 @@ BASELINE_FLAG_NAMES = [
     "top_k",
     "workers",
     "tile_overlap",
+    "tile_zoom",
     "frame_top_k",
     "min_visible",
     "empty_ratio",
@@ -81,7 +82,7 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
         "cache's input size, boxes stitched back to source pixels (#96)",
     )
     int_flags = ("steps", "batch_size", "eval_every", "val_frames", "top_k", "workers")
-    for name in (*int_flags, "tile_overlap", "frame_top_k"):
+    for name in (*int_flags, "tile_overlap", "tile_zoom", "frame_top_k"):
         flag = "--" + name.replace("_", "-")
         base.add_argument(flag, type=int, default=getattr(base_defaults, name))
     for name in ("min_visible", "empty_ratio"):
@@ -189,7 +190,13 @@ def main(argv: list[str]) -> None:
 
         names = ("arch", "input", "steps", "batch_size", "learning_rate")
         names += ("eval_every", "val_frames", "top_k", "workers")
-        names += ("tile_overlap", "min_visible", "empty_ratio", "frame_top_k")
+        names += (
+            "tile_overlap",
+            "tile_zoom",
+            "min_visible",
+            "empty_ratio",
+            "frame_top_k",
+        )
         recipe = baseline_experiment.BaselineRecipe(
             **{n: getattr(args, n) for n in names}
         )
