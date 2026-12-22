@@ -89,6 +89,9 @@ the October result with pictures, a draft post and a current README (#325).
 Newest first. Each session adds a dated line: done, next, blocked. Only the
 owner writes the expectation lines.
 
+- 2026-12-22 · Decided by the owner: the post goes public with its pictures,
+  once the owner has rewritten it. The draft now opens with the problem and the
+  milestone in brief. Next: the rewrite, then the three lines below.
 - 2026-12-22 · Six runs done on a clean `main`; both contrast checks pass.
   A fresh reviewer recomputed the main numbers, which agree, and asked for
   weaker wording, an uncertainty interval and the effect by size; all are in
