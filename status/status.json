@@ -18,7 +18,7 @@
     {"id": "03", "name": "Know why it misses", "start": "2026-12-21", "end": "2027-01-08", "status": "live",
      "explainer": "https://claude.ai/artifact/1MRPEwMocDkhXkMgP1CEpv",
      "question": "Why does the tool miss almost everyone at Carnation with the heat camera?",
-     "outcome": "To show: pictures of hits and misses, the reason with evidence, and a draft post. Best guess so far: people there are tiny, and as warm as the ground around them.",
+     "outcome": "People there are tiny and faint, and at another site people like that are mostly missed too. A strong link, not proof.",
      "steps": [
        {"name": "Picture tool: boxes on real frames", "done": true},
        {"name": "Find the reason, with six test runs", "done": true},
