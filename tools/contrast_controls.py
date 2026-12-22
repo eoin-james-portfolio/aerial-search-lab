@@ -20,6 +20,7 @@ from aerial_search.evaluation import contrast
 
 SIZES = [6, 8, 10, 12, 16, 24, 32]  # sqrt(box area), source pixels
 CONTRASTS = [8, 16, 30, 45, 60]  # grey levels
+BLOCK = 100  # neighbouring frames kept together in the interval
 
 
 def cells(run: dict) -> np.ndarray:
@@ -97,6 +98,47 @@ def main() -> None:
     print(row("target, expected from size and contrast", expected))
     print(row("target, actual, same people", actual))
     print(row("target, everyone", [r["everyone"] for r in target]))
+    # Tiny people are missed at every site, so they can hide a gap among the rest.
+    for name, large in (("under 16 px", False), ("16 px or more", True)):
+        pairs = []
+        try:
+            for a, b in zip(source, target, strict=True):
+                known = ~np.isnan(a["contrast"])
+                group = ~np.isnan(b["contrast"]) & (
+                    (b["size"] >= contrast.MIN_SIZE) == large
+                )
+                value, has_cell = contrast.expected_recall(
+                    (cells(a)[known], a["found"][known]), cells(b)[group]
+                )
+                pairs.append((value, float(b["found"][group][has_cell].mean())))
+        except ValueError as error:
+            print(f"| target {name} | {error} | |")
+            continue
+        print(row(f"target {name}, expected", [p[0] for p in pairs]))
+        print(row(f"target {name}, actual", [p[1] for p in pairs]))
+    first = source[0]
+    found = np.mean([r["found"] for r in source], axis=0)
+    large = (first["size"] >= contrast.MIN_SIZE) & ~np.isnan(first["contrast"])
+    faint, bright = contrast.quarters(first["contrast"][large])
+    blocks = np.char.add(
+        np.char.add(first["flight"][large], " "),
+        (first["image"][large] // BLOCK).astype(str),
+    )
+    low, high = contrast.ratio_interval(faint, bright, found[large], blocks)
+    ratio = found[large][faint].mean() / found[large][bright].mean()
+    print(f"\nSource, faintest over brightest quarter: {ratio:.2f}")
+    print(
+        f"95% interval over {len(set(blocks))} blocks of frames: {low:.2f} to {high:.2f}"
+    )
+    print("\n| Source size | people | faintest over brightest quarter |\n|---|---|---|")
+    for start, end in ((16, 20), (20, 24), (24, 32), (32, np.inf)):
+        group = large & (first["size"] >= start) & (first["size"] < end)
+        try:
+            faint, bright = contrast.quarters(first["contrast"][group])
+            value = f"{found[group][faint].mean() / found[group][bright].mean():.2f}"
+        except (ValueError, ZeroDivisionError):
+            value = "too few people"
+        print(f"| {start} to {end} px | {group.sum()} | {value} |")
     print(f"\nPeople in the within-flight check: {inside[0][2]}.")
     unknown = [int(np.isnan(r["contrast"]).sum()) for r in (source[0], target[0])]
     print(f"Left out, no ground around them: {unknown[0]} source, {unknown[1]} target.")

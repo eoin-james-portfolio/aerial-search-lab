@@ -17,8 +17,8 @@
 | Step | Output | Status |
 |---|---|---|
 | 1. Picture tool (#323) | Drone frames with boxes around real people and around the tool's guesses | done |
-| 2. Find the reason (#324) | The answer, with evidence | in progress |
-| 3. Showcase (#325) | A draft post and an up-to-date README | after step 2 |
+| 2. Find the reason (#324) | The answer, with evidence | done |
+| 3. Showcase (#325) | A draft post and an up-to-date README | in progress |
 
 ---
 
@@ -89,6 +89,10 @@ the October result with pictures, a draft post and a current README (#325).
 Newest first. Each session adds a dated line: done, next, blocked. Only the
 owner writes the expectation lines.
 
+- 2026-12-22 · Six runs done on a clean `main`; both contrast checks pass.
+  A fresh reviewer recomputed the main numbers, which agree, and asked for
+  weaker wording, an uncertainty interval and the effect by size; all are in
+  the Result. Next: #325, and the milestone 04 pilot. Blocked: no.
 - 2026-12-22 · Two checks fixed before any prediction was read
   (`tools/contrast_controls.py`). First, the faint-to-bright gap is measured
   again inside each flight and size range. Second, Carnation's recall is
@@ -124,7 +128,89 @@ owner writes the expectation lines.
 
 ## Result
 
-Empty until the milestone ends.
+**Carnation's people are tiny and faint, and at FHL people like that are mostly
+missed too.** 94% are under 16 px. Among FHL's larger people the faintest
+quarter is found 0.38 times as often as the brightest, so the kill line (0.5) is
+passed. Where Carnation's people can be matched to FHL people of the same size
+and contrast (66% of them), the misses are about as expected. The other 34%,
+all under 8 px, have no match and were not tested. This is an
+association, not a proven cause. One part is not explained: Carnation's few larger people are found
+about a third as often as FHL people of the same size and contrast.
+
+Fine-tuned detector, thermal, 100% of labels, mean (range) over seeds 7 to 9.
+Recall is at 1 false alarm per image, for a box overlap (IoU) of at least 0.25.
+
+| Site, size | People | `ap_iou25` | `ap_iou50` | Recall |
+|---|---|---|---|---|
+| Carnation, all | 1,714 | 0.010 (0.007 to 0.014) | 0.000 (0.000 to 0.000) | 0.009 (0.003 to 0.016) |
+| Carnation, under 8 px | 612 | 0.002 (0.000 to 0.004) | 0.000 (0.000 to 0.000) | 0.000 (0.000 to 0.000) |
+| Carnation, 8 to 16 px | 1,003 | 0.073 (0.060 to 0.081) | 0.003 (0.001 to 0.006) | 0.011 (0.002 to 0.023) |
+| Carnation, 16 to 32 px | 98 | 0.011 (0.004 to 0.024) | 0.000 (0.000 to 0.000) | 0.041 (0.031 to 0.051) |
+| FHL, all | 8,079 | 0.225 (0.210 to 0.246) | 0.111 (0.099 to 0.121) | 0.288 (0.280 to 0.299) |
+| FHL, under 8 px | 225 | 0.000 (0.000 to 0.000) | 0.000 (0.000 to 0.000) | 0.000 (0.000 to 0.000) |
+| FHL, 8 to 16 px | 3,120 | 0.053 (0.048 to 0.058) | 0.008 (0.003 to 0.014) | 0.055 (0.045 to 0.063) |
+| FHL, 16 to 32 px | 3,763 | 0.363 (0.352 to 0.372) | 0.141 (0.140 to 0.144) | 0.382 (0.370 to 0.395) |
+| FHL, 32 px or more | 971 | 0.553 (0.487 to 0.600) | 0.428 (0.366 to 0.469) | 0.747 (0.730 to 0.757) |
+
+Carnation has one person of 32 px or more, left out of the table.
+
+| Contrast check, recall | Faintest quarter | Brightest quarter |
+|---|---|---|
+| FHL, 16 px or more | 0.239 (0.218 to 0.260) | 0.627 (0.611 to 0.649) |
+| The same, inside each flight and size range | 0.241 (0.223 to 0.258) | 0.602 (0.573 to 0.628) |
+
+| Carnation recall | Expected from FHL people of the same size and contrast | Actual |
+|---|---|---|
+| All matched people (66%) | 0.016 (0.014 to 0.019) | 0.013 (0.004 to 0.024) |
+| Under 16 px | 0.007 (0.005 to 0.009) | 0.010 (0.002 to 0.022) |
+| 16 px or more | 0.119 (0.111 to 0.126) | 0.040 (0.030 to 0.051) |
+
+Median contrast, in grey levels: Carnation 9 under 16 px and 22 above; FHL 45
+and 54.
+
+**How sure:** the ranges above cover seeds only. Neighbouring video frames are
+alike, so the 0.38 was also drawn again over 42 blocks of 100 frames: the 95%
+interval is 0.23 to 0.60. It reaches past 0.5, so the effect is likely, not
+certain. It is strong for smaller people and weak for large ones:
+
+| FHL people | Count | Faintest over brightest quarter |
+|---|---|---|
+| 16 to 20 px | 1,876 | 0.12 |
+| 20 to 24 px | 974 | 0.29 |
+| 24 to 32 px | 913 | 0.56 |
+| 32 px or more | 971 | 0.78 |
+
+**The unexplained part.** The rule fixed beforehand compares all matched people,
+and it passes: expected recall is not more than twice the actual. That test is
+weak, because nearly all of them are tiny and tiny people are missed at both
+sites. Split by size, the larger people fall short. Those 99 boxes come from 93
+frames of one flight, at most two in a frame, so they are probably very few
+people seen many times.
+False alarms on one table may add to the shortfall by raising the score
+a detection needs; that is not measured here.
+
+The interval, the ratios by size and the 16 px split were added after the
+results were seen.
+
+**The drawn frames** (20 per site, seed 7, sample seed 324): the boxes are on
+people. At Carnation every false alarm drawn (score 0.3 or more) is the same
+table with chairs, confirmed in the colour frames. One shape under a tent may
+be an unlabelled person; the colour camera does not show it.
+
+**Limits:** one detector and two sites. Size is held within broad ranges, not
+fixed. The two sites are scored by two different models, each trained without
+its own test site. Carnation is a single flight.
+
+**Reviewed** by a reviewer who did not produce it: size, contrast, matching and
+recall recomputed with separate code, and the main numbers agree.
+
+**Reproduce:** the six runs were made at commit `3b055d7`, for `<fold>` in
+`210529_Carnation` and `210924_FHL` and `<seed>` in 7, 8 and 9:
+`uv run aerial-search train-baseline thermal --fold <fold> --percent 100 --device cpu --seed <seed>`.
+The analysis is newer, so run `tools/contrast_recall.py` and
+`tools/contrast_controls.py` from the current `main`
+(`docs/knowledge/recipes.md`). Scores by size are in each run's
+`detection_metrics.json`.
 
 ## Owner
 

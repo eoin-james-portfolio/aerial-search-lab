@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-22",
-  "last_experiment": "2026-10-04",
-  "now": "Milestone 03 is live: finding out why the tool misses almost everyone at one test site.",
-  "next": "Six test runs on the laptop, then the reason with pictures. Nothing blocks it.",
+  "last_experiment": "2026-12-22",
+  "now": "Milestone 03 has its answer, checked by an independent reviewer: the people missed at Carnation are tiny and faint.",
+  "next": "A draft post with pictures, and a small trial for milestone 04 once the free GPU has enough memory for real footage.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -18,7 +18,7 @@
      "outcome": "To show: pictures of hits and misses, the reason with evidence, and a draft post. Best guess so far: people there are tiny, and as warm as the ground around them.",
      "steps": [
        {"name": "Picture tool: boxes on real frames", "done": true},
-       {"name": "Find the reason, with six test runs", "done": false},
+       {"name": "Find the reason, with six test runs", "done": true},
        {"name": "Showcase: draft post and current README", "done": false}]},
     {"id": "04", "name": "See more detail", "start": "2027-01-11", "end": "2027-01-22", "status": "next",
      "question": "Does letting the tool see more detail find more people?",
@@ -44,6 +44,9 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-22", "kind": "blocked", "text": "The heat-camera runs ran out of memory on the free GPU with real footage. A fix is being built; the colour-camera run worked."},
+    {"date": "2026-12-22", "kind": "unblocked", "text": "The private copy of the real footage is on Kaggle and matches the original files."},
+    {"date": "2026-12-22", "kind": "finding", "text": "Milestone 03 answer: Carnation's people are tiny and faint, and at another site people like that are mostly missed too. A strong link, not proof. A few larger people are still missed more than expected."},
     {"date": "2026-12-22", "kind": "finding", "text": "The picture tool works. At Carnation the people drawn are 5 to 12 pixels across and pale grey on grey ground; at the FHL site most are larger and bright."},
     {"date": "2026-12-22", "kind": "decision", "text": "Milestone 04 approved. It starts once milestone 03's evidence is finished and a fresh reviewer has checked it."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "The project's own code runs on free GPUs at Kaggle and Modal: a full training takes about 44 seconds. Tested on generated pictures; a private copy of the real footage is being uploaded to Kaggle."},
