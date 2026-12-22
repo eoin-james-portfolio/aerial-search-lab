@@ -221,6 +221,31 @@ uv run python tools/pairing_contact_sheets.py data/raw/wisard-full \
   tabulates completed runs per fold with the mean and spread, and refuses
   scratch or unfinished ones. See `docs/detection-head-design.md`.
 
+## Run on a free GPU (Kaggle, #327)
+
+- **What it does.** `tools/kaggle_push.py` starts a private Kaggle job on two
+  T4s: RGB runs on one, thermal on the other. The job (`tools/kaggle_job.py`)
+  clones this repo at a commit on `main`, installs from `uv.lock`, copies the
+  private dataset to local disk, and makes normal, quotable runs.
+- **Needs:** `kaggle auth login`, and the private dataset
+  `wisard-labelled-subset` on that account. Free hours: `kaggle quota` (30 a
+  week).
+- **Start** (one fold and one seed is four runs, 25 to 35 minutes):
+
+```
+uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
+  --folds 210529_Carnation --seeds 7
+```
+
+- **Follow and fetch:** `kaggle kernels status <user>/aerial-search-lab-<name>`,
+  then `kaggle kernels output <user>/aerial-search-lab-<name> -p <dir>`.
+  `report.json` holds each run's exit code and time; `runs.tar.gz` the runs.
+- **Limits.** At most two jobs at once. The dataset copy matters: every normal
+  run hashes all the footage, and the mounted dataset is slow. Peak memory at
+  batch 8 is about 14.1 of 14.6 GB for thermal. Resuming after Kaggle ends a
+  session is not tested. The 48 runs of milestone 04 cost 5.7 quota hours.
+- **To run something else,** change `ARMS` and the command in the job file.
+
 ## Run on the cloud GPU (SageMaker, #113)
 
 - **Cloud run (SageMaker, #113).** For a run too long for the laptop. The
