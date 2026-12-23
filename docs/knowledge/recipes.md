@@ -250,6 +250,12 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
   and used about 0.4 quota hours.
 - **To run something else,** add a plan to `PLANS` in the job file and name it with
   `--plan`; the default repeats milestone 04.
+- **Self-training (milestone 05).** `--plan milestone-05-trial` makes, per fold,
+  seed and camera, a labeller run and then arm C with `train-baseline
+  --labels-from <labeller run directory>`. The labeller must have the same fold,
+  camera, percent, seed, tiling, manifests and commit, and be completed.
+  `--cameras rgb` or `--cameras thermal` starts one camera, so each can take its
+  own folds.
 
 ## Run on the cloud GPU (SageMaker, #113)
 

@@ -3,8 +3,9 @@
     uv run python tools/kaggle_push.py <commit> <name> --folds 210529_Carnation --seeds 7
 
 Needs the `kaggle` command signed in, and the private dataset. One fold and one
-seed is four runs, or two for `milestone-05-room-1pct` and `milestone-05-labels`. `--cap` stops new runs after that many seconds; `--dry-run`
-writes the job without starting it.
+seed is four runs, or two for `milestone-05-room-1pct` and `milestone-05-labels`;
+`milestone-05-trial` is two per camera. `--cap` stops new runs after that many
+seconds; `--dry-run` writes the job without starting it.
 """
 
 import argparse
@@ -15,7 +16,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "wisard-labelled-subset"
 LONGEST_RUN = 2400  # seconds: a run begun at the cap must finish and be archived
-EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": ""}'
+EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": "", "cameras": []}'
 
 
 def main() -> None:
@@ -31,9 +32,12 @@ def main() -> None:
             "milestone-05-room",
             "milestone-05-room-1pct",
             "milestone-05-labels",
+            "milestone-05-trial",
         ),
         default="milestone-04",
     )
+    cameras = ["rgb", "thermal"]
+    parser.add_argument("--cameras", nargs="+", choices=cameras, default=cameras)
     parser.add_argument("--cap", type=int, default=2700)
     parser.add_argument("--user", default="eoinmcjames")
     parser.add_argument("--dry-run", action="store_true")
@@ -49,6 +53,7 @@ def main() -> None:
         "seeds": args.seeds,
         "cap": args.cap,
         "plan": args.plan,
+        "cameras": args.cameras,
     }
     title = f"aerial-search-lab-{args.name}"
     out = REPO_ROOT / "outputs/kaggle" / args.name
