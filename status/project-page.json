@@ -6,7 +6,7 @@
     "slug": "2f5c2343-3c36-4e30-b05d-92e86c81bb71"
   },
   "summary": "Software that finds people in drone footage for search and rescue, taught with as few hand-labelled pictures as possible.",
-  "now": "Milestone 5: a small trial of the detector teaching itself from footage nobody has labelled. The first of three repeats is running.",
+  "now": "Milestone 5: a small trial of the detector teaching itself from unlabelled footage. The first of three repeats gained in colour, not in heat. Too early to decide.",
   "next": "The other two repeats, from 26 December. Each camera that passes goes on to the full comparison at four sites.",
   "about": {
     "why": "A rescue team can film for hours, but nobody has time to draw boxes around thousands of people to teach a detector. If unlabelled footage can do most of the teaching, new teams could skip that work.",
@@ -259,7 +259,7 @@
       "name": "Learning from unlabelled footage",
       "now": "Not tested",
       "target": "half the labels, same score",
-      "note": "First trial running",
+      "note": "First of 3 repeats in",
       "state": "untested",
       "draft": true
     }
@@ -765,7 +765,7 @@
           ]
         }
       ],
-      "takeaway": "The small trial has started. Go or stop needs all three repeats, after 26 December.",
+      "takeaway": "First of three repeats: colour gained, heat did not. Go or stop needs all three.",
       "went_wrong": "The first plan, with a tenth of the labels, stopped: having every label barely did better. The test moved to 1% of the labels.",
       "story": [
         {
@@ -825,6 +825,14 @@
         },
         {
           "type": "heading",
+          "text": "The first of three repeats"
+        },
+        {
+          "type": "text",
+          "text": "Colour at FHL rose from 22 to 31 people found in every 100. Heat at MtErie went from 52 to 50. Neither decides anything: in colour, labels alone reached 30 in another repeat, and about half the gain in detection score was there before any self-made box was used."
+        },
+        {
+          "type": "heading",
           "text": "What could go wrong next"
         },
         {
@@ -869,6 +877,11 @@
             "change": "The detector labels footage by itself (8 runs)",
             "result": "17% / 24%",
             "outcome": "People it put a box on. Most boxes are right"
+          },
+          {
+            "change": "Taught with its own boxes (1 of 3 repeats)",
+            "result": "31% / 50%",
+            "outcome": "One site each. Labels alone: 22% / 52%"
           }
         ]
       }
@@ -998,6 +1011,12 @@
     }
   ],
   "log": [
+    {
+      "date": "2026-12-23",
+      "kind": "result",
+      "text": "First of three self-teaching repeats: colour went from 22 to 31 people found in every 100, heat from 52 to 50.",
+      "milestone": 5
+    },
     {
       "date": "2026-12-23",
       "kind": "decision",
