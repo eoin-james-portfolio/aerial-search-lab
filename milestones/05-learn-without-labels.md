@@ -19,10 +19,10 @@
 | Step | Output | Status |
 |---|---|---|
 | 1. Is there room? | Score with a tenth of the labels against all of them | **done: too little**, both cameras stop |
-| 1b. Is there room at 1% of the labels? | The same check with 30 to 70 labelled pictures | in progress |
-| 2. Are the self-made boxes good? | Share that are right, and share of people they miss | on hold, see Result |
-| 3. Small trial with each camera | Go or stop | on hold, see Result |
-| 4. Full comparison | The gain at each site | on hold, see Result |
+| 1b. Is there room at 1% of the labels? | The same check with 30 to 70 labelled pictures | **done: yes**, both cameras go on |
+| 2. Are the self-made boxes good? | Share that are right, and share of people they miss | in progress, at 1% |
+| 3. Small trial with each camera | Go or stop | waits on where it runs, see Log |
+| 4. Full comparison | The gain at each site | planned |
 
 ---
 
@@ -127,6 +127,20 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-23 · **Step 1b result: both cameras go on.** All labels beat 1% of them
+  by 0.188 (RGB) and 0.092 (thermal) mean `ap_iou25`, over the 0.05 line set before
+  the runs. A fresh reviewer rescored all 48 outputs from their predictions and
+  found no difference.
+  **Step 2 fixed before any run (#387):** arm A at 1% (300 steps), every fold, seed
+  7 only, because this step is a diagnosis. It labels every training frame outside
+  the 1%. A box is right at IoU 0.25 or more with a person not already matched.
+  The score cutoff is the lowest one at which 90% of the kept boxes are right on the
+  100 validation frames that pick the step, with at least 20 boxes kept. If no cutoff
+  reaches 90%, the best one is used and the miss is reported.
+  **Open, for the owner:** the step 3 trial is set for RGB Carnation, where all the
+  labels gain only 0.006, so it would fail its 0.02 line whatever self-training
+  does. Suggested: run both trials on MtErie, which has the most room on both cameras.
+  Next: the step 2 runs. Blocked: step 3, on that choice.
 - 2026-12-23 · The owner chose the 1% test. **Step 1b fixed before any run:** arm
   B at 1% of labels, everything else as in step 1 (tiled, 600 steps, batch 8,
   every fold, seeds 7, 8 and 9), 24 runs. Arm D is not run again. **Same rule:** a
@@ -206,8 +220,38 @@ scores close to all of them.
 - **The luck of the sample.** Every seed used the same 10% of frames.
 
 **Reproduce:** `tools/kaggle_push.py <commit> <name> --plan milestone-05-room
---folds <fold> --seeds <seed>`, one job per fold and seed. 46 runs are at `6647c43`;
-the FHL runs RGB 100% seed 8 and thermal 10% seed 9 are at `a82a8c8`.
+--folds <fold> --seeds <seed>`, one job per fold and seed. The saved outputs are at
+`6647c43`, except the 8 FHL runs of seeds 8 and 9, which are at `a82a8c8`.
+
+**Step 1b: there is room at 1% of labels, so both cameras go on.** 24 new runs at
+`714066f`, against step 1's arm D; same steps, seeds and table format.
+
+| Camera, test fold | B: 1% | D: 100% | Gain |
+|---|---|---|---|
+| RGB MtErie | 0.385 / 0.161 | 0.688 / 0.347 | +0.303 ± 0.029 / +0.186 |
+| RGB Carnation | 0.499 / 0.315 | 0.505 / 0.358 | +0.006 ± 0.006 / +0.043 |
+| RGB FHL | 0.198 / 0.120 | 0.344 / 0.230 | +0.146 ± 0.014 / +0.110 |
+| RGB Baker | 0.433 / 0.280 | 0.730 / 0.667 | +0.298 ± 0.041 / +0.386 |
+| **RGB mean** | 0.379 / 0.219 | 0.567 / 0.400 | **+0.188** / +0.181 |
+| Thermal MtErie | 0.464 / 0.252 | 0.692 / 0.449 | +0.228 ± 0.015 / +0.197 |
+| Thermal Carnation | 0.110 / 0.034 | 0.091 / 0.036 | −0.019 ± 0.021 / +0.002 |
+| Thermal FHL | 0.324 / 0.268 | 0.389 / 0.297 | +0.065 ± 0.049 / +0.029 |
+| Thermal Baker | 0.647 / 0.578 | 0.743 / 0.686 | +0.096 ± 0.046 / +0.109 |
+| **Thermal mean** | 0.386 / 0.283 | 0.479 / 0.367 | **+0.092** / +0.084 |
+
+**What it does not show:**
+
+- **That self-training works.** It was not run.
+- **Room everywhere.** Carnation has none on either camera, so the claim (0.05 in 3
+  of 4 folds) needs all three other folds. For thermal FHL that is 77% of the gap
+  to all labels, so the thermal claim is barely reachable.
+- **A certain gain.** The 95% interval over the four folds is −0.037 to 0.413 for RGB
+  and −0.070 to 0.255 for thermal. Without MtErie the thermal gain is 0.047.
+- **The luck of the sample.** Every seed used the same 1% of frames. Thermal Baker
+  scores higher at 1% (0.647) than at 10% (0.601).
+- **A cost of only 30 to 70 labelled frames.** The step is picked on 100 more.
+
+**Reproduce:** as step 1, with `--plan milestone-05-room-1pct`.
 
 ## Owner
 
