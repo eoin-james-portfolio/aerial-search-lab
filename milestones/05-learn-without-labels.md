@@ -20,7 +20,7 @@
 |---|---|---|
 | 1. Is there room? | Score with a tenth of the labels against all of them | **done: too little**, both cameras stop |
 | 1b. Is there room at 1% of the labels? | The same check with 30 to 70 labelled pictures | **done: yes**, both cameras go on |
-| 2. Are the self-made boxes good? | Share that are right, and share of people they miss | in progress, at 1% |
+| 2. Are the self-made boxes good? | Share that are right, and share of people they miss | **done: right but few**, tiny people mostly missed |
 | 3. Small trial with each camera | Go or stop | waits on where it runs, see Log |
 | 4. Full comparison | The gain at each site | planned |
 
@@ -127,6 +127,20 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-23 · **Step 2 result: the self-made boxes are mostly right, but few.** At
+  the chosen cutoffs 88 to 99% are right in 7 of 8 runs, and they cover 13 to 29% of
+  the people; thermal Baker is 60% right. Under 32 px they cover 1 to 2% in RGB. A
+  fresh reviewer recalculated all 8 runs and found no difference and no leakage.
+  **Trial folds, open for the owner:** the entry below suggested MtErie for both.
+  That is withdrawn for RGB: no person in RGB MtErie is under 32 px, so the harm
+  line could not be checked. Suggested now: **RGB FHL** (gain from all labels
+  0.146; 2,975 of 7,466 people under 32 px) and **thermal MtErie** (0.228; 1,334 of
+  1,824). Picked after seeing the room, so the trial is a go or stop, not evidence
+  for the claim.
+  **To fix before step 3 runs:** how a missed person is kept from being taught as
+  background, since leaving out doubtful guesses covers only some of them; and
+  second boxes on one person, common among the wrong ones.
+  Next: build the step 3 training. Blocked: its runs, on the choice of folds.
 - 2026-12-23 · **Step 1b result: both cameras go on.** All labels beat 1% of them
   by 0.188 (RGB) and 0.092 (thermal) mean `ap_iou25`, over the 0.05 line set before
   the runs. A fresh reviewer rescored all 48 outputs from their predictions and
@@ -252,6 +266,39 @@ scores close to all of them.
 - **A cost of only 30 to 70 labelled frames.** The step is picked on 100 more.
 
 **Reproduce:** as step 1, with `--plan milestone-05-room-1pct`.
+
+**Step 2: the self-made boxes are mostly right, but miss most people.** 8 runs at
+`41dc7fa`, seed 7, on every training frame outside the 1%, with the fold named
+here held out. Right means IoU 0.25 or more with a person not already matched.
+
+| Camera, held-out fold | Cutoff | Boxes kept | Right | People covered | Under 32 px |
+|---|---|---|---|---|---|
+| RGB MtErie | 0.890 | 3,496 | 88.0% | 18.6% | 1.5% |
+| RGB Carnation | 0.940 * | 2,578 | 88.8% | 17.9% | 0.6% |
+| RGB FHL | 0.985 | 1,500 | 90.5% | 12.6% | 1.5% |
+| RGB Baker | 0.918 * | 2,831 | 91.9% | 18.8% | 2.0% |
+| Thermal MtErie | 0.985 | 3,196 | 90.1% | 22.2% | 9.7% |
+| Thermal Carnation | 0.908 | 3,759 | 92.7% | 26.7% | 8.0% |
+| Thermal FHL | 0.993 | 1,926 | 98.8% | 28.5% | 2.1% |
+| Thermal Baker | 0.536 * | 3,566 | 59.5% | 19.8% | 17.8% |
+
+\* No cutoff reached 90% right on the validation frames, so the best one was used.
+
+**The wrong boxes:** the most confident ones were looked at, up to four per clip.
+Many are a second or partial box on a real person, and some are people WiSARD does
+not label. The clear mistakes include dogs, a round object on grass, and one
+stump-like object picked in frame after frame.
+
+**What it does not show:**
+
+- **That self-training works.** It was not run.
+- **A firm cutoff.** Each rests on 20 to 41 validation boxes from 1 to 3 clips.
+- **Even coverage.** With FHL held out, the clips without a label gave one box on
+  each camera. Frames are consecutive, so the variety is less than the box count.
+- **The luck of the sample.** One seed and one 1% sample.
+
+**Reproduce:** as step 1, with `--plan milestone-05-labels` and seed 7, then
+`tools/self_label_quality.py <run_dir>...`.
 
 ## Owner
 
