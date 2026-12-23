@@ -66,6 +66,9 @@ ARCHITECTURES = (
 # baseline the same pixels the head's features were computed from.
 CACHE_INPUT = {"rgb": (672, 384), "thermal": (560, 448)}
 INPUTS = ("cache", "native", "tiled")
+# Written beside the test predictions by a `label_unlabelled` run.
+VALIDATION_PREDICTIONS = "validation_predictions.jsonl"
+UNLABELLED_PREDICTIONS = "unlabelled_predictions.jsonl"
 # Tiled input (#96): overlapping tiles of the source frame at native resolution,
 # each tile the size of the camera's cache input so the model is unchanged.
 # The overlap (pixels between neighbouring tiles) is chosen so that most people
@@ -601,6 +604,7 @@ def run_baseline(
     limit_test_frames: int = 0,
     checkpoint_dir: Path | None = None,
     checkpoint_every: int = CHECKPOINT_EVERY,
+    label_unlabelled: bool = False,
 ) -> dict[str, Any]:
     """One run: fine-tune at `percent`, select on validation, score on test.
 
@@ -609,6 +613,10 @@ def run_baseline(
     test split alone, so a pilot trains on the full label share. Writes `run.json`, `detection_metrics.json`
     (test), `training.json` and the test predictions file into the run
     directory.
+
+    `label_unlabelled` (below 100%) also writes the final weights' boxes on the
+    validation frames and on the training frames whose labels `percent` leaves
+    out. Those frames reach the model without their boxes.
 
     Checkpoints and the test predictions as they are made go to
     `checkpoint_dir` (default: `checkpoints/` in the run directory). If it
@@ -626,6 +634,8 @@ def run_baseline(
         raise ValueError("limit_test_frames needs a scratch run")
     if limit_frames and limit_test_frames:
         raise ValueError("give limit_frames or limit_test_frames, not both")
+    if label_unlabelled and percent == 100:
+        raise ValueError("label_unlabelled needs a percent below 100")
     if device.type not in ("cpu", "cuda"):
         if not scratch:
             raise ValueError(
@@ -635,6 +645,15 @@ def run_baseline(
         warnings.warn(f"{device.type} is unreliable for this baseline", stacklevel=2)
     recipe = replace(recipe, device=device.type)
     paths, records = select_records(manifests, fold, camera, percent)
+    if label_unlabelled:
+        full_paths, full = select_records(manifests, fold, camera, 100)
+        labelled = {r["image"] for r in records["train"]}
+        if labelled - {r["image"] for r in full["train"]}:
+            raise ValueError(f"{paths['train']} has frames not in the 100% manifest")
+        paths["unlabelled"] = full_paths["train"]
+        records["unlabelled"] = [
+            {**r, "boxes": []} for r in full["train"] if r["image"] not in labelled
+        ]
     if limit_frames:
         records = {r: subsample(rs, limit_frames) for r, rs in records.items()}
     if limit_test_frames:
@@ -655,6 +674,8 @@ def run_baseline(
     }
     if limit_test_frames:
         config["limit_test_frames"] = limit_test_frames
+    if label_unlabelled:
+        config["label_unlabelled"] = True
     commit = run_module.code_state(scratch=scratch, repo=repo)["commit"]
     identity = checkpoint_identity(
         config,
@@ -765,6 +786,27 @@ def run_baseline(
                 shutil.copyfile(checkpoints.predictions, predictions)
             report = score_file(predictions, records["test"])
             report.write_json(directory)
+            if label_unlabelled:
+                rest = records["unlabelled"]
+                pool: Frames | TiledFrames = (
+                    Frames(rest, data_root, size)
+                    if spec is None
+                    else TiledFrames(rest, data_root, spec)
+                )
+                for name, frames in (
+                    (VALIDATION_PREDICTIONS, val),
+                    (UNLABELLED_PREDICTIONS, pool),
+                ):
+                    extra = PredictionLog(directory / name)
+                    extra.bind(checkpoints.model_id)
+                    predict_to_file(
+                        model,
+                        frames,
+                        device,
+                        extra,
+                        workers=recipe.workers,
+                        frame_top_k=recipe.frame_cap,
+                    )
             history["validation_frames"] = len(val)
             if isinstance(train, TiledTrainSet):
                 history["train_tiles"] = len(train)
