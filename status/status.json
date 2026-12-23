@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-23",
   "last_experiment": "2026-12-23",
-  "now": "The tool has drawn its own boxes on unlabelled footage. Most are right, but it skips most people, above all the tiny ones.",
-  "next": "A small trial of the tool teaching itself, once the owner has picked where it runs.",
+  "now": "The first trial of the tool teaching itself is running: colour at FHL, heat at MtErie.",
+  "next": "Two more repeats once the free GPU hours refresh on 26 December, then go or stop for each camera.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -42,8 +42,6 @@
      "steps": []}
   ],
   "decisions": [
-    {"title": "Where to run the first self-teaching trial", "why": "The colour trial is planned at Carnation. Even with every label the tool barely improves there, so self-teaching would fail that trial whatever it does. FHL suits colour: there is room to improve, and it has many tiny people, the ones most at risk. MtErie suits heat for the same reasons. MtErie was suggested for colour too, but it has no tiny people there.",
-     "options": ["Colour at FHL and heat at MtErie", "Keep Carnation for colour and FHL for heat"], "pick": "Colour at FHL and heat at MtErie", "unlocks": "The first test of the tool teaching itself", "default": "Colour at FHL and heat at MtErie; the full comparison still covers all four sites", "by": "2026-12-26"},
     {"title": "Three versions, and a finish line for version 2", "why": "Version 1 proves the idea, version 2 makes it good, version 3 makes it run on or beside a drone. The draft finish line is 80% of people found, 60% at the worst site. False alarms matter as much: with fewer allowed, the colour camera finds 24%, not 50%.",
      "options": ["Approve the outline, and leave the numbers as a draft", "Approve both", "Change them"],
      "pick": "Approve the outline, and leave the numbers as a draft until a rescue team has been asked", "unlocks": "A clear end for each version", "default": "Both stay a draft", "by": "2027-01-08"},
@@ -57,6 +55,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-23", "kind": "decision", "text": "The first self-teaching trial runs at FHL for the colour camera and MtErie for the heat camera. The first of three repeats has started in this week's leftover free GPU hours."},
     {"date": "2026-12-23", "kind": "finding", "text": "The self-teaching code is built, and a separate reviewer checked it on real footage. The trial can start once the free GPU hours refresh on 26 December."},
     {"date": "2026-12-23", "kind": "finding", "text": "The boxes the tool draws for itself are mostly right: about 9 in 10, except one heat-camera run at 6 in 10. But they cover only 13 to 28% of the people, and with the colour camera about 1 in 70 of the tiny ones. Some mistakes are dogs, as the owner expected. A separate reviewer recalculated every number and agreed."},
     {"date": "2026-12-23", "kind": "finding", "text": "With only 1% of the labels there is room to improve: having all of them scores 0.19 higher with the colour camera and 0.09 higher with the heat camera, against a line of 0.05. Both cameras go on. Carnation is the exception, with no room on either. A separate reviewer recalculated every score and agreed."},
