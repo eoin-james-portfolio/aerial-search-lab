@@ -61,6 +61,12 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
         # Not offered to the cloud job: its cost estimate assumes zoom 1.
         base.add_argument("--tile-zoom", type=int, default=1)
         base.add_argument(
+            "--label-unlabelled",
+            action="store_true",
+            help="after the test pass, also predict the validation frames and the "
+            "training frames --percent leaves unlabelled",
+        )
+        base.add_argument(
             "--data-root", type=Path, default=Path("data/raw/wisard-full")
         )
     base.add_argument(
@@ -217,6 +223,7 @@ def main(argv: list[str]) -> None:
                 limit_test_frames=args.limit_test_frames,
                 checkpoint_dir=args.checkpoint_dir,
                 checkpoint_every=args.checkpoint_every,
+                label_unlabelled=args.label_unlabelled,
             )
         except (run.ProvenanceError, ValueError) as error:
             raise SystemExit(f"refusing to start: {error}") from error

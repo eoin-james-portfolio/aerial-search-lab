@@ -113,6 +113,13 @@ PLANS = {
         camera: {"1pct-600steps": f"--percent 1 {flags} --steps 600"}
         for camera, flags in TILED.items()
     },
+    # Step 2: arm A at 1%, also boxing the unlabelled training frames.
+    "milestone-05-labels": {
+        camera: {
+            "1pct-300steps-labels": f"--percent 1 {flags} --steps 300 --label-unlabelled"
+        }
+        for camera, flags in TILED.items()
+    },
 }
 PLAN = JOB["plan"]
 
