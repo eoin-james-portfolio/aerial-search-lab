@@ -127,6 +127,20 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-23 · **Trial, seed 7 of 3: the pipeline works on a GPU; no go or stop yet
+  (#396).** Runs at `d3b1d19`, clean. Both labellers are the same models as step 2's.
+
+  | Seed 7, `ap_iou25` / `ap_iou50` | Labeller (A, 300 steps) | Labels only (B, 600) | Self-made labels (C, 600) | C minus B, `ap_iou25` |
+  |---|---|---|---|---|
+  | RGB FHL | 0.206 / 0.134 | 0.165 / 0.105 | 0.252 / 0.178 | +0.087 |
+  | Thermal MtErie | 0.452 / 0.238 | 0.471 / 0.270 | 0.459 / 0.233 | -0.012 |
+
+  Recall under 32 px at one false alarm per image, B then C: RGB 4.4% and 7.2%,
+  thermal 46.6% and 44.5%. In RGB the labeller also beats B, so about half of the gain
+  over B (0.041 of 0.087) is there before any self-made label is used; B's seed 7 is
+  also below its three-seed mean of 0.198. Not yet recomputed independently.
+  Next: seeds 8 and 9 after the 2026-12-26 refresh, then the check and the 0.02 line.
+  Blocked: free GPU hours until then.
 - 2026-12-23 · **Trial folds approved by the owner: RGB FHL and thermal MtErie**,
   in place of RGB Carnation and thermal FHL. Written before any trial score was read.
   Seed 7 runs now in the free hours left this week (#396); seeds 8 and 9 follow the
