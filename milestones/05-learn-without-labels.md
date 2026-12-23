@@ -120,6 +120,12 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-23 · Step 1: 46 of 48 runs completed. Two FHL runs (RGB, 100%, seed 8;
+  thermal, 10%, seed 9) stopped on a NaN loss. Cause: a batch in which no tile
+  shows a person and the model proposes nothing, so the second stage's loss is
+  0/0. Fixed (#381); only that case changes, so the 46 runs stand. The first
+  Carnation job hit its 85 minute limit with an empty log; the same job then ran
+  normally. Next: the two FHL jobs again, then the comparison. Blocked: nothing.
 - 2026-12-22 · **Owner's expectation, before any result was read:** "I think the
   main reason this will work is because we already have a pre-trained image
   model. [...] It has pre-trained on the shapes, so it knows kind of the rough

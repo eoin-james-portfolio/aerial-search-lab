@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "last_experiment": "2026-12-22",
   "now": "Milestone 05 has started: can the tool teach itself from footage nobody labelled?",
   "next": "A first check on whether more labels would help at all. If not, milestone 05 stops early.",
@@ -55,6 +55,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-23", "kind": "finding", "text": "46 of the 48 runs for milestone 05's first check are done. Two crashed because of a flaw in the training code on batches of pictures with nobody in them. It is fixed and the two are being run again."},
     {"date": "2026-12-22", "kind": "decision", "text": "The owner's guess for milestone 05 is on record: good results, because the tool starts from a pretrained model, but not perfect ones, and not first time."},
     {"date": "2026-12-22", "kind": "unblocked", "text": "The Kaggle sign-in works again and the first milestone 05 runs have started."},
     {"date": "2026-12-22", "kind": "finding", "text": "New page, docs/options.md: the possible choices for each part of the tool, small to large, and why the first set was picked."},

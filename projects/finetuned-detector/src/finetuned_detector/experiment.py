@@ -21,7 +21,7 @@ import warnings
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import torch
@@ -281,6 +281,32 @@ def nondeterministic_inference():
         torch.use_deterministic_algorithms(enabled, warn_only=warn_only)
 
 
+def total_loss(model, images, targets) -> torch.Tensor:
+    """The sum of the detector's training losses on one batch.
+
+    When no image has a box and the RPN proposes nothing above its score
+    threshold, Faster R-CNN's second stage has no samples and its losses are
+    0/0. They count as 0 then, so the step uses the RPN losses alone. Broken
+    weights can also leave no samples, so the weights must be finite. A NaN or
+    infinity from any other cause is kept, so a diverged run still stops.
+    """
+    samples: list[int] = []
+    hook = None
+    if hasattr(model, "roi_heads"):  # Faster R-CNN; the others have one stage
+        hook = model.roi_heads.box_predictor.register_forward_pre_hook(
+            lambda _, args: samples.append(len(args[0]))
+        )
+    try:
+        losses = model(images, targets)
+    finally:
+        if hook is not None:
+            hook.remove()
+    if samples == [0] and all(p.isfinite().all() for p in model.parameters()):
+        for name in ("loss_classifier", "loss_box_reg"):
+            losses[name] = losses[name].nan_to_num(nan=0.0)
+    return cast(torch.Tensor, sum(losses.values()))
+
+
 def train_baseline(
     model,
     frames: Frames | TiledTrainSet,
@@ -349,7 +375,7 @@ def train_baseline(
         model.train()
         images = [im.to(device) for im in images]
         targets = [{k: v.to(device) for k, v in t.items()} for t in targets]
-        loss = sum(model(images, targets).values())
+        loss = total_loss(model, images, targets)
         if not torch.isfinite(loss):
             raise FloatingPointError(f"loss {loss.item()} at step {number}")
         optimiser.zero_grad()

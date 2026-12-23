@@ -325,3 +325,46 @@ def test_the_caveat_names_the_validation_frames_the_baseline_used(tmp_path):
     fake_table_run(tmp_path / "base", "rgb", "A", 1, 0.3, 0.1, "baseline")
     text = ht.compare_caveat({"baseline": ht.collect(tmp_path / "base")})
     assert "baseline picked its step on 100 evenly spaced" in text
+
+
+def detector_and_batch(rpn_bias: float, people: int):
+    arch = "fasterrcnn_mobilenet_v3_large_fpn"
+    torch.manual_seed(0)
+    model = be.build_model(arch, pretrained=False, anchor_sizes=be.ANCHORS[arch])
+    model.train()
+    torch.nn.init.constant_(model.rpn.head.cls_logits.bias, rpn_bias)
+    targets = [
+        {
+            "boxes": torch.tensor([[10.0, 10.0, 30.0, 40.0]] * n).reshape(-1, 4),
+            "labels": torch.ones(n, dtype=torch.int64),
+        }
+        for n in (people, 0)
+    ]
+    return model, [torch.rand(3, 128, 160) for _ in targets], targets
+
+
+NO_PROPOSALS = -20.0  # every proposal falls below the RPN's score threshold
+
+
+def test_a_batch_with_no_people_and_no_proposals_gives_a_finite_step():
+    model, images, targets = detector_and_batch(NO_PROPOSALS, people=0)
+    assert model(images, targets)["loss_classifier"].isnan()
+    loss = be.total_loss(model, images, targets)
+    assert torch.isfinite(loss)
+    loss.backward()
+    grads = [p.grad for p in model.parameters() if p.grad is not None]
+    assert grads
+    assert all(torch.isfinite(g).all() for g in grads)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf")])
+@pytest.mark.parametrize(
+    "part", ["rpn.head.bbox_pred", "roi_heads.box_predictor.cls_score"]
+)
+@pytest.mark.parametrize(
+    ("rpn_bias", "people"), [(0.0, 0), (NO_PROPOSALS, 0), (NO_PROPOSALS, 1)]
+)
+def test_a_diverged_model_still_gives_a_non_finite_loss(value, part, rpn_bias, people):
+    model, images, targets = detector_and_batch(rpn_bias, people)
+    torch.nn.init.constant_(model.get_submodule(part).weight, value)
+    assert not torch.isfinite(be.total_loss(model, images, targets))
