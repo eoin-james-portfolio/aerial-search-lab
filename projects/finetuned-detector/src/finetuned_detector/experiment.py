@@ -66,7 +66,6 @@ ARCHITECTURES = (
 # baseline the same pixels the head's features were computed from.
 CACHE_INPUT = {"rgb": (672, 384), "thermal": (560, 448)}
 INPUTS = ("cache", "native", "tiled")
-# Written beside the test predictions by a `label_unlabelled` run.
 VALIDATION_PREDICTIONS = "validation_predictions.jsonl"
 UNLABELLED_PREDICTIONS = "unlabelled_predictions.jsonl"
 # Tiled input (#96): overlapping tiles of the source frame at native resolution,

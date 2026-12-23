@@ -3,8 +3,7 @@
     uv run python tools/kaggle_push.py <commit> <name> --folds 210529_Carnation --seeds 7
 
 Needs the `kaggle` command signed in, and the private dataset. One fold and one
-seed is four runs, or two for `milestone-05-room-1pct` and `milestone-05-labels`
-(which also boxes the unlabelled frames). `--cap` stops new runs after that many seconds; `--dry-run`
+seed is four runs, or two for `milestone-05-room-1pct` and `milestone-05-labels`. `--cap` stops new runs after that many seconds; `--dry-run`
 writes the job without starting it.
 """
 
