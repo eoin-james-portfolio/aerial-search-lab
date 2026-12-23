@@ -10,6 +10,7 @@ import pytest
 import torch
 from aerial_search.evaluation import predictions
 from finetuned_detector import experiment as be
+from finetuned_detector import self_training
 from PIL import Image
 
 TOOL = Path(__file__).resolve().parents[3] / "tools" / "self_label_quality.py"
@@ -117,7 +118,7 @@ def test_a_labelling_run_boxes_only_the_unlabelled_frames_without_their_labels(
 
     # The tool needs no test split, and hidden training labels move no cutoff.
     (view / "test.jsonl").unlink()
-    monkeypatch.setattr(quality, "MIN_BOXES", 1)
+    monkeypatch.setattr(self_training, "MIN_BOXES", 1)
     result = quality.assess(on, manifests)
     assert result["unlabelled"]["people"] == 3
     text = "".join(json.dumps({**r, "boxes": []}) + "\n" for r in full)
