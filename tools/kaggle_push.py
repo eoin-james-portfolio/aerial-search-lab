@@ -3,7 +3,7 @@
     uv run python tools/kaggle_push.py <commit> <name> --folds 210529_Carnation --seeds 7
 
 Needs the `kaggle` command signed in, and the private dataset. One fold and one
-seed is four runs. `--cap` stops new runs after that many seconds; `--dry-run`
+seed is four runs, or two for `milestone-05-room-1pct`. `--cap` stops new runs after that many seconds; `--dry-run`
 writes the job without starting it.
 """
 
@@ -25,7 +25,9 @@ def main() -> None:
     parser.add_argument("--folds", nargs="+", required=True)
     parser.add_argument("--seeds", nargs="+", type=int, required=True)
     parser.add_argument(
-        "--plan", choices=("milestone-04", "milestone-05-room"), default="milestone-04"
+        "--plan",
+        choices=("milestone-04", "milestone-05-room", "milestone-05-room-1pct"),
+        default="milestone-04",
     )
     parser.add_argument("--cap", type=int, default=2700)
     parser.add_argument("--user", default="eoinmcjames")

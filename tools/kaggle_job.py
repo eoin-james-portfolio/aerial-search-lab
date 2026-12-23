@@ -108,6 +108,11 @@ PLANS = {
         }
         for camera, flags in TILED.items()
     },
+    # The same check at 1% of labels; arm D's 100% runs are reused.
+    "milestone-05-room-1pct": {
+        camera: {"1pct-600steps": f"--percent 1 {flags} --steps 600"}
+        for camera, flags in TILED.items()
+    },
 }
 PLAN = JOB["plan"]
 
