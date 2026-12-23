@@ -19,6 +19,7 @@
 | Step | Output | Status |
 |---|---|---|
 | 1. Is there room? | Score with a tenth of the labels against all of them | **done: too little**, both cameras stop |
+| 1b. Is there room at 1% of the labels? | The same check with 30 to 70 labelled pictures | in progress |
 | 2. Are the self-made boxes good? | Share that are right, and share of people they miss | on hold, see Result |
 | 3. Small trial with each camera | Go or stop | on hold, see Result |
 | 4. Full comparison | The gain at each site | on hold, see Result |
@@ -28,6 +29,12 @@
 The rest is the technical detail.
 
 ## Claim
+
+**Amended 2026-12-23, before any run at 1%.** Step 1 stopped the plan at 10% of
+labels (see Result). From step 1b on, read **1% for 10%** in the claim, in arms A,
+B and C, and in the stop lines, and "step 1" as "step 1b" in Kill. Arm A at 1% (300
+steps) is the detector that makes the labels. Arm D and every number in the lines
+stay the same. The text below is the original, kept for the record.
 
 At 10% of labels, one round of self-training lifts tiled `ap_iou25` by at least
 0.05 over the same detector trained on labels only for the same number of
@@ -120,6 +127,16 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-23 · The owner chose the 1% test. **Step 1b fixed before any run:** arm
+  B at 1% of labels, everything else as in step 1 (tiled, 600 steps, batch 8,
+  every fold, seeds 7, 8 and 9), 24 runs. Arm D is not run again. **Same rule:** a
+  camera stops if D beats B by under 0.05 mean `ap_iou25`; otherwise it goes on to
+  step 2 at 1%. The claim, its 0.05 line and the other stop lines carry over to 1%.
+  Known before the runs: 1% is 30 to 70 frames, in blocks of 10, from 2 to 6 of
+  the 4 to 8 training clips, so some flights have no label at all. The step is still
+  picked on 100 labelled validation frames, which the 1% does not count. More room
+  is likely, from milestone 02, so passing says only that the test is worth running.
+  Next: the runs. Blocked: nothing.
 - 2026-12-23 · **Step 1 result: both cameras stop.** All labels beat a tenth of
   them by 0.034 (RGB) and 0.033 (thermal) mean `ap_iou25`, under the 0.05 line set
   before the runs. A fresh reviewer rescored every completed output from its

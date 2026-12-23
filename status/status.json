@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-23",
   "last_experiment": "2026-12-23",
-  "now": "Milestone 05's first check is in: having all the labels is only slightly better than having a tenth of them, so the plan stops there.",
-  "next": "The owner chooses what to try next. The suggestion is the same idea with far fewer labels.",
+  "now": "Milestone 05 is trying a tougher test: the same check, with only 1% of the labels.",
+  "next": "If there is room this time, look at how good the tool's own labels are.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -42,7 +42,6 @@
      "steps": []}
   ],
   "decisions": [
-    {"title": "What to try next in milestone 05", "why": "With a tenth of the labels the tool had already seen part of every flight, and training was too short to use the rest. So this test left too little room for self-made labels to help.", "options": ["Try 1% of the labels, 30 to 70 pictures: closest to a real team, about 5 free GPU hours", "Train for longer with the same labels: a fairer test of more labels, but the most GPU time", "Close milestone 05 as a no and move to 06, the bigger model"], "pick": "Try 1% of the labels", "unlocks": "The next runs", "default": "Nothing runs until there is an answer, because this changes the milestone", "by": "2026-12-26"},
     {"title": "Three versions, and a finish line for version 2", "why": "Version 1 proves the idea, version 2 makes it good, version 3 makes it run on or beside a drone. The draft finish line is 80% of people found, 60% at the worst site. False alarms matter as much: with fewer allowed, the colour camera finds 24%, not 50%.",
      "options": ["Approve the outline, and leave the numbers as a draft", "Approve both", "Change them"],
      "pick": "Approve the outline, and leave the numbers as a draft until a rescue team has been asked", "unlocks": "A clear end for each version", "default": "Both stay a draft", "by": "2027-01-08"},
@@ -56,6 +55,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-23", "kind": "decision", "text": "The owner chose the tougher test for milestone 05: the same check with 1% of the labels, 30 to 70 pictures. The line to carry on is still 0.05."},
     {"date": "2026-12-23", "kind": "finding", "text": "Milestone 05's first check: all the labels beat a tenth of them by only 0.03 with each camera, on a score from 0 to 1. The line to carry on was 0.05. A separate reviewer recalculated every score and agreed. The self-teaching idea itself has not been tested yet."},
     {"date": "2026-12-23", "kind": "finding", "text": "46 of the 48 runs for milestone 05's first check are done. Two crashed because of a flaw in the training code on batches of pictures with nobody in them. It is fixed and the two are being run again."},
     {"date": "2026-12-22", "kind": "decision", "text": "The owner's guess for milestone 05 is on record: good results, because the tool starts from a pretrained model, but not perfect ones, and not first time."},
