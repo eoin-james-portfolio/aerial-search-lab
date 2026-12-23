@@ -15,11 +15,7 @@ def test_the_status_file_matches_the_milestone_table():
         (REPO_ROOT / "project.md").read_text(),
         re.M,
     )
-    page = [
-        (m["id"], m["status"])
-        for m in STATUS["milestones"]
-        if m["status"] != "proposed"
-    ]
+    page = [(m["id"], m["status"]) for m in STATUS["milestones"]]
     assert page == rows
 
 

@@ -1,0 +1,1066 @@
+{
+  "name": "Aerial search lab",
+  "updated": "2026-12-23",
+  "artifact": {
+    "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN",
+    "slug": "2f5c2343-3c36-4e30-b05d-92e86c81bb71"
+  },
+  "summary": "Software that finds people in drone footage for search and rescue, taught with as few hand-labelled pictures as possible.",
+  "now": "Milestone 5: a small trial of the detector teaching itself from footage nobody has labelled. The first of three repeats is running.",
+  "next": "The other two repeats, from 26 December. Each camera that passes goes on to the full comparison at four sites.",
+  "about": {
+    "why": "A rescue team can film for hours, but nobody has time to draw boxes around thousands of people to teach a detector. If unlabelled footage can do most of the teaching, new teams could skip that work.",
+    "how": [
+      {
+        "type": "pics",
+        "items": [
+          {
+            "image": "how-1.jpg",
+            "alt": "Drone view of a rocky clearing in a forest",
+            "title": "The drone films",
+            "caption": "In colour and in heat."
+          },
+          {
+            "image": "how-2.jpg",
+            "alt": "The same view with a grid over it",
+            "title": "The picture is cut into pieces",
+            "caption": "So that small people are not shrunk away."
+          },
+          {
+            "image": "how-3.jpg",
+            "alt": "The same view with four people boxed",
+            "title": "People are boxed",
+            "caption": "By a detector, a model called Faster R-CNN."
+          }
+        ],
+        "note": "One frame, picked for clarity. Three extra boxes are not drawn."
+      }
+    ],
+    "done": [
+      "All 7 milestones are finished or stopped, and written up",
+      "Every goal has a final number for both cameras",
+      "A yes or no: can unlabelled footage halve the labels needed?"
+    ],
+    "hard": [
+      "People only a few pixels wide",
+      "Heat pictures where the ground is as warm as a person",
+      "Self-teaching can repeat its own mistakes"
+    ],
+    "out": [
+      "A finished rescue product",
+      "Real flights, until it works on recorded footage"
+    ],
+    "limits": [
+      "Free GPU time needs no approval",
+      "Milestone 6 may ask for up to €30",
+      "Ends by 30 April 2027 at the latest"
+    ]
+  },
+  "requests": [
+    {
+      "title": "Approve the goals, the end point and the plan?",
+      "why": "Everything on Home marked draft is a suggestion: four goals, what finishes the project, and milestones 6 and 7.",
+      "options": [
+        {
+          "option": "Approve as version 1",
+          "means": "The project has an agreed end. The 80%, 60% and 50% targets stay guesses, and missing them is allowed."
+        },
+        {
+          "option": "Approve all but the targets",
+          "means": "The plan is set. The numbers wait for a rescue team's view."
+        },
+        {
+          "option": "Change something",
+          "means": "Say which goal, target or milestone is wrong."
+        }
+      ],
+      "pick": "Approve as version 1",
+      "because": "The project ends by answering its question, not by hitting a guessed number.",
+      "default": "All of it stays a draft. Milestone 5 goes on.",
+      "by": "2027-01-05"
+    },
+    {
+      "title": "Rewrite the first public post in your own words?",
+      "why": "It explains why the heat camera fails at one site, with pictures. The draft is ready, and it would be the project's first public result.",
+      "options": [
+        {
+          "option": "Rewrite it, then it goes public",
+          "means": "The draft can stay mostly as it is."
+        },
+        {
+          "option": "Keep it private",
+          "means": "Nothing is lost; it can go out later."
+        }
+      ],
+      "pick": "Rewrite it, then it goes public",
+      "because": "The finding is checked and easy to follow.",
+      "default": "It stays private.",
+      "by": "2027-01-08"
+    },
+    {
+      "title": "Close milestones 3 and 4 without your three lines?",
+      "why": "The portfolio rules keep a milestone open until the owner writes what happened, why, and what next. Neither has those lines yet.",
+      "options": [
+        {
+          "option": "Close them as they are",
+          "means": "An exception to the portfolio rule, for these two only."
+        },
+        {
+          "option": "Write the lines first",
+          "means": "Three short lines each. Good practice for explaining the results."
+        }
+      ],
+      "pick": "Close them as they are",
+      "because": "The write-ups are complete, and later milestones do not depend on the lines.",
+      "default": "They stay marked as waiting for the lines.",
+      "by": "2027-01-08"
+    }
+  ],
+  "goals": [
+    {
+      "name": "Finding people",
+      "now": "48%",
+      "target": "80%",
+      "state": "moving",
+      "at": 48,
+      "target_at": 80,
+      "draft": true,
+      "parts": [
+        {
+          "label": "Colour",
+          "now": "53%",
+          "at": 53
+        },
+        {
+          "label": "Heat",
+          "now": "48%",
+          "at": 48
+        }
+      ],
+      "source": "outputs/milestone-05-room/*-10pct-600steps-seed{7,8,9}/detection_metrics.json, recall at 1 false alarm per picture",
+      "history": [
+        {
+          "after": "Start",
+          "at": [
+            19,
+            28
+          ]
+        },
+        {
+          "after": "M4",
+          "at": [
+            50,
+            41
+          ]
+        },
+        {
+          "after": "M5 so far",
+          "at": [
+            53,
+            48
+          ]
+        }
+      ],
+      "note": "1 false alarm per picture"
+    },
+    {
+      "name": "Finding people at the hardest site",
+      "now": "10%",
+      "target": "60%",
+      "note": "Heat fails at Carnation",
+      "state": "problem",
+      "at": 10,
+      "target_at": 60,
+      "draft": true,
+      "parts": [
+        {
+          "label": "Colour",
+          "now": "38%",
+          "at": 38
+        },
+        {
+          "label": "Heat",
+          "now": "10%",
+          "at": 10
+        }
+      ],
+      "source": "outputs/milestone-05-room/*-10pct-600steps-seed{7,8,9}/detection_metrics.json, same measure, lowest site: colour FHL, heat Carnation",
+      "history": [
+        {
+          "after": "Start",
+          "at": [
+            16,
+            2
+          ]
+        },
+        {
+          "after": "M4",
+          "at": [
+            37,
+            4
+          ]
+        },
+        {
+          "after": "M5 so far",
+          "at": [
+            38,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Finding people with few false alarms",
+      "now": "19%",
+      "target": "50%",
+      "note": "1 false alarm per 10 pictures",
+      "state": "moving",
+      "at": 19,
+      "target_at": 50,
+      "draft": true,
+      "parts": [
+        {
+          "label": "Colour",
+          "now": "25%",
+          "at": 25
+        },
+        {
+          "label": "Heat",
+          "now": "19%",
+          "at": 19
+        }
+      ],
+      "source": "outputs/milestone-05-room/*-10pct-600steps-seed{7,8,9}/detection_metrics.json, recall at 0.1 false alarms per picture",
+      "history": [
+        {
+          "after": "Start",
+          "at": [
+            7,
+            10
+          ]
+        },
+        {
+          "after": "M4",
+          "at": [
+            24,
+            13
+          ]
+        },
+        {
+          "after": "M5 so far",
+          "at": [
+            25,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Learning from unlabelled footage",
+      "now": "Not tested",
+      "target": "half the labels, same score",
+      "note": "First trial running",
+      "state": "untested",
+      "draft": true
+    }
+  ],
+  "milestones": [
+    {
+      "name": "Build a fair test",
+      "start": "2026-09-29",
+      "end": "2026-10-01",
+      "state": "done",
+      "goal": "Finding people",
+      "headline": "The test data was wrong, and is now fixed",
+      "line": "Some colour and heat pictures were matched to the wrong moment, and the tests were not on unseen sites.",
+      "blocks": [
+        {
+          "type": "pics",
+          "items": [
+            {
+              "image": "pair-colour.jpg",
+              "alt": "Four people on a rocky clearing, in colour",
+              "title": "Colour camera",
+              "caption": "MtErie site, first frame."
+            },
+            {
+              "image": "pair-heat.jpg",
+              "alt": "The same clearing in the heat camera",
+              "title": "Heat camera",
+              "caption": "The same moment, now matched correctly.",
+              "tone": "done"
+            }
+          ]
+        }
+      ],
+      "takeaway": "Scores can be believed: every test uses a site and day the tool never saw.",
+      "went_wrong": "Two sets of matched pictures were wrong. About 6% of people in heat pictures and 1% in colour have no label. Some flights are still shared between training and tuning, never with the test.",
+      "story": [
+        {
+          "type": "heading",
+          "text": "The problem"
+        },
+        {
+          "type": "text",
+          "text": "A score only means something if the test is fair. The two cameras have to show the same moment, the test site has to be new to the tool, and the labels have to be right."
+        },
+        {
+          "type": "heading",
+          "text": "What was wrong"
+        },
+        {
+          "type": "text",
+          "text": "One set of picture pairs matched frames by their position in a list. It held 16,459 pairs, and 1,620 of them came from a flight whose two cameras ran at different rates. A second set could not read some frame numbers and lost most of seven flights."
+        },
+        {
+          "type": "text",
+          "text": "The test split was either empty or a single flight picked at random."
+        },
+        {
+          "type": "heading",
+          "text": "What was done"
+        },
+        {
+          "type": "text",
+          "text": "Pairs are now matched by frame number and checked against the camera's motion and by eye: 14,834 pairs from 17 recordings. Four tests were set up, each holding out one site and day."
+        },
+        {
+          "type": "text",
+          "text": "A run now refuses to start unless its code and data match what was recorded, so any number can be traced."
+        },
+        {
+          "type": "heading",
+          "text": "What it means"
+        },
+        {
+          "type": "text",
+          "text": "No model was trained here, on purpose. Later scores rest on this work."
+        }
+      ],
+      "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/docs/milestones/trusted-ground.md"
+    },
+    {
+      "name": "Set a score to beat",
+      "start": "2026-10-02",
+      "end": "2026-10-04",
+      "state": "done",
+      "goal": "Finding people",
+      "headline": "The ordinary detector beat the big model",
+      "line": "With a tenth of the labels, a small detector trained on drone pictures beat a large pretrained model used as it comes.",
+      "blocks": [
+        {
+          "type": "bars",
+          "title": "People found, of every 100",
+          "note": "At one false alarm per picture, average of four sites.",
+          "max": 100,
+          "items": [
+            {
+              "label": "Colour: big model",
+              "value": 15,
+              "tone": "before",
+              "text": "15"
+            },
+            {
+              "label": "Colour: detector",
+              "value": 20,
+              "tone": "now",
+              "text": "20"
+            },
+            {
+              "label": "Heat: big model",
+              "value": 17,
+              "tone": "before",
+              "text": "17"
+            },
+            {
+              "label": "Heat: detector",
+              "value": 26,
+              "tone": "now",
+              "text": "26"
+            }
+          ]
+        }
+      ],
+      "takeaway": "Both are poor. The detector is the one to improve, starting with sharper pictures.",
+      "went_wrong": "Each model was trained once, so small gaps could be luck. Two training bugs passed every test and were caught in review.",
+      "story": [
+        {
+          "type": "heading",
+          "text": "The problem"
+        },
+        {
+          "type": "text",
+          "text": "A new idea can only be judged against a fair starting score. Two starting points were compared: SigLIP 2, a large model trained on ordinary photographs and left unchanged, and Faster R-CNN, a small detector trained further on the drone pictures."
+        },
+        {
+          "type": "heading",
+          "text": "What was seen"
+        },
+        {
+          "type": "text",
+          "text": "Both saw the same pictures at the same size. With 1%, 5% and 10% of the labels the detector scored higher with both cameras. With every label the two were about level."
+        },
+        {
+          "type": "heading",
+          "text": "The clue for later"
+        },
+        {
+          "type": "text",
+          "text": "One extra run let the detector see full-size pictures at MtErie. It found 81 of every 100 people instead of 24, both with every label. One run is not proof, but it pointed at picture size as the main limit."
+        },
+        {
+          "type": "heading",
+          "text": "What it means"
+        },
+        {
+          "type": "text",
+          "text": "The big model is not ruled out. It was never allowed to adapt to drone footage; milestone 6 tests that."
+        }
+      ],
+      "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/docs/milestones/off-the-shelf-bar.md",
+      "tries": {
+        "measure": "people found of every 100, colour camera / heat camera",
+        "rows": [
+          {
+            "change": "Big model unchanged, 10% of labels",
+            "result": "15% / 17%",
+            "outcome": "Dropped for now"
+          },
+          {
+            "change": "Small detector, 10% of labels",
+            "result": "20% / 26%",
+            "outcome": "The starting point"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Map where it fails",
+      "start": "2026-12-21",
+      "end": "2026-12-22",
+      "state": "done",
+      "goal": "Finding people at the hardest site",
+      "headline": "Tiny, faint people are the ones it misses",
+      "line": "The heat camera finds almost nobody at the Carnation site. People there are far away and barely warmer than the ground.",
+      "blocks": [
+        {
+          "type": "pics",
+          "items": [
+            {
+              "image": "fhl-heat.jpg",
+              "alt": "A bright person on dark ground, boxed in green",
+              "title": "FHL site: found",
+              "caption": "Larger and brighter. 29% found at this site.",
+              "tone": "done"
+            },
+            {
+              "image": "carnation-heat.jpg",
+              "alt": "A faint person on bright speckled ground, boxed in red",
+              "title": "Carnation site: missed",
+              "caption": "Tiny and faint. 1% found at this site.",
+              "tone": "bad"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": "FHL's larger people: found, of every 100",
+          "note": "With every label, at one false alarm per picture. Frames picked for clarity, same scale.",
+          "max": 100,
+          "items": [
+            {
+              "label": "Brightest quarter",
+              "value": 63,
+              "tone": "done",
+              "text": "63"
+            },
+            {
+              "label": "Faintest quarter",
+              "value": 24,
+              "tone": "bad",
+              "text": "24"
+            }
+          ]
+        }
+      ],
+      "takeaway": "A strong link, not proof. The goal did not move here; the next step was to show the tool more detail.",
+      "went_wrong": "Carnation's few larger people are missed more often than size and faintness predict. That part is unexplained.",
+      "story": [
+        {
+          "type": "heading",
+          "text": "The problem"
+        },
+        {
+          "type": "text",
+          "text": "With every label, the heat camera found some people at three test sites and almost nobody at the fourth. A rescue team has to know when that will happen."
+        },
+        {
+          "type": "heading",
+          "text": "Two suspects"
+        },
+        {
+          "type": "text",
+          "text": "94% of the people at Carnation are under 16 pixels. Size alone was not enough, because larger people there were missed too. The second suspect was faintness: sunlit ground can be as warm as a person."
+        },
+        {
+          "type": "heading",
+          "text": "The check"
+        },
+        {
+          "type": "text",
+          "text": "FHL has enough people of every kind to test this. Among its larger people, the brightest quarter was found 63 times in 100 and the faintest quarter 24. The line was set before the runs: under half as often. It was passed, which shows a link and not a proven cause."
+        },
+        {
+          "type": "text",
+          "text": "Where Carnation's people could be matched to FHL people of the same size and faintness, they were missed about as often. A third of them had no match and were not tested."
+        },
+        {
+          "type": "heading",
+          "text": "How sure"
+        },
+        {
+          "type": "text",
+          "text": "Neighbouring video frames are alike, so the effect is likely rather than certain. It is strong for people of 16 to 24 pixels and weak above that. A separate reviewer recomputed the numbers and agreed."
+        }
+      ],
+      "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/milestones/03-show-what-we-have.md",
+      "tries": {
+        "measure": "people found by the heat camera, at the Carnation site / the FHL site",
+        "rows": [
+          {
+            "change": "Heat camera, all labels, two sites (6 runs)",
+            "result": "1% / 29%",
+            "outcome": "Carnation / FHL. Shows where it fails"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Find smaller people",
+      "start": "2026-12-22",
+      "end": "2026-12-22",
+      "state": "done",
+      "goal": "Finding people",
+      "headline": "Showing it more detail finds far more people",
+      "line": "Pictures are now cut into full-size pieces instead of being shrunk. One frame, before and after:",
+      "blocks": [
+        {
+          "type": "pics",
+          "items": [
+            {
+              "image": "baker-before.jpg",
+              "alt": "Four labelled people in snow, one boxed green",
+              "title": "Before: 1 of 4",
+              "caption": "Red: missed. 1 stray box on a found person not drawn.",
+              "tone": "before"
+            },
+            {
+              "image": "baker-after.jpg",
+              "alt": "The same frame, three boxed green",
+              "title": "After: 3 of 4",
+              "caption": "Green: found. 1 duplicate box not drawn.",
+              "tone": "now"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": "People found, of every 100",
+          "max": 100,
+          "items": [
+            {
+              "label": "Colour before",
+              "value": 19,
+              "tone": "before",
+              "text": "19"
+            },
+            {
+              "label": "Colour after",
+              "value": 50,
+              "tone": "now",
+              "text": "50"
+            },
+            {
+              "label": "Heat before",
+              "value": 28,
+              "tone": "before",
+              "text": "28"
+            },
+            {
+              "label": "Heat after",
+              "value": 41,
+              "tone": "now",
+              "text": "41"
+            }
+          ],
+          "note": "With a tenth of the labels, at one false alarm per picture."
+        }
+      ],
+      "takeaway": "Kept. People under 16 pixels are still almost never found in colour.",
+      "went_wrong": "The heat camera only just passed: three sites of four, one by a hair. It gained nothing at Baker, and nobody knows why.",
+      "story": [
+        {
+          "type": "heading",
+          "text": "The problem"
+        },
+        {
+          "type": "text",
+          "text": "Every picture was shrunk before the tool looked at it, so a distant person became a few dots."
+        },
+        {
+          "type": "heading",
+          "text": "What was tried"
+        },
+        {
+          "type": "text",
+          "text": "Each picture is cut into overlapping pieces at full size, each piece is searched, and the answers are joined. Heat pictures are small already, so their pieces are also enlarged two times."
+        },
+        {
+          "type": "text",
+          "text": "A small trial on each camera came first, with a stop line set beforehand. Both passed, so the full comparison ran: 48 runs, four sites, three repeats."
+        },
+        {
+          "type": "heading",
+          "text": "What was seen"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Site",
+            "Colour before",
+            "Colour after",
+            "Heat before",
+            "Heat after"
+          ],
+          "rows": [
+            [
+              "MtErie",
+              "20%",
+              "60%",
+              "34%",
+              "69%"
+            ],
+            [
+              "Carnation",
+              "21%",
+              "46%",
+              "2%",
+              "4%"
+            ],
+            [
+              "FHL",
+              "16%",
+              "37%",
+              "24%",
+              "39%"
+            ],
+            [
+              "Baker",
+              "21%",
+              "58%",
+              "51%",
+              "50%"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Colour gained at every site. Heat at Carnation stayed unusable; longer training later took it from 4% to 10%. The starting detector was run again on the GPU, three times, so its scores differ slightly from milestone 2."
+        },
+        {
+          "type": "heading",
+          "text": "What it costs"
+        },
+        {
+          "type": "text",
+          "text": "One 4K picture is now 72 looks instead of one. That matters later, if the tool has to keep up with a live drone."
+        },
+        {
+          "type": "heading",
+          "text": "How sure"
+        },
+        {
+          "type": "text",
+          "text": "A separate reviewer recomputed all 48 runs from the saved predictions and found no difference. The frame above was chosen because it is close to the site's average, before and after."
+        }
+      ],
+      "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/milestones/04-see-more-detail.md",
+      "tries": {
+        "measure": "people found of every 100, colour camera / heat camera",
+        "rows": [
+          {
+            "change": "Heat runs on the free GPU, first try",
+            "result": "Failed",
+            "outcome": "Out of memory. Fixed",
+            "failed": true
+          },
+          {
+            "change": "Shrunk pictures, repeated on the GPU (24 runs)",
+            "result": "19% / 28%",
+            "outcome": "The score to compare with"
+          },
+          {
+            "change": "Full-size pieces, heat enlarged 2 times (24 runs)",
+            "result": "50% / 41%",
+            "outcome": "Kept"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Learn from its own labels",
+      "start": "2026-12-22",
+      "end": "2027-01-05",
+      "state": "live",
+      "goal": "Learning from unlabelled footage",
+      "steps": [
+        {
+          "name": "Is there anything to gain with a tenth of the labels? Too little",
+          "done": true
+        },
+        {
+          "name": "Is there anything to gain with 1% of the labels? Yes",
+          "done": true
+        },
+        {
+          "name": "Check the boxes it draws for itself",
+          "done": true
+        },
+        {
+          "name": "Small trial with each camera",
+          "done": false
+        },
+        {
+          "name": "Full comparison at four sites",
+          "done": false
+        }
+      ],
+      "headline": "The detector's own labels are mostly right, but few",
+      "line": "It labelled unseen footage by itself. In colour, 9 in 10 of its boxes are right, but they cover only 17 of every 100 people.",
+      "blocks": [
+        {
+          "type": "pics",
+          "items": [
+            {
+              "image": "self-right.jpg",
+              "alt": "A sitting person seen from behind, boxed in green",
+              "title": "Right",
+              "caption": "A person.",
+              "tone": "done"
+            },
+            {
+              "image": "self-missed.jpg",
+              "alt": "A small person on dry grass, boxed in red",
+              "title": "Missed",
+              "caption": "Too small.",
+              "tone": "bad"
+            },
+            {
+              "image": "self-wrong.jpg",
+              "alt": "A twig in snow, boxed in red",
+              "title": "Wrong",
+              "caption": "A twig. Clear examples picked.",
+              "tone": "bad"
+            }
+          ]
+        }
+      ],
+      "takeaway": "The small trial has started. Go or stop needs all three repeats, after 26 December.",
+      "went_wrong": "The first plan, with a tenth of the labels, stopped: having every label barely did better. The test moved to 1% of the labels.",
+      "story": [
+        {
+          "type": "heading",
+          "text": "The idea"
+        },
+        {
+          "type": "text",
+          "text": "The tool learns from a few labelled pictures, draws boxes on the rest, then learns again from both. If that works, footage nobody labelled becomes useful."
+        },
+        {
+          "type": "heading",
+          "text": "First, is there anything to gain?"
+        },
+        {
+          "type": "text",
+          "text": "If having every label barely helps, self-made labels cannot help either. The line was a gain of 0.05 in detection score, on a scale from 0 to 1. With a tenth of the labels the gain was 0.03, so that plan stopped. With 1% of the labels, 30 to 70 pictures, it was 0.19 for colour and 0.09 for heat, so the work went on."
+        },
+        {
+          "type": "heading",
+          "text": "A side benefit"
+        },
+        {
+          "type": "text",
+          "text": "These runs trained for twice as long as before. With a tenth of the labels that took colour from 50 to 53 people found in every 100, and heat from 41 to 48."
+        },
+        {
+          "type": "heading",
+          "text": "Then, are its own boxes any good?"
+        },
+        {
+          "type": "bars",
+          "title": "Of every 100 people, boxed by the tool itself",
+          "max": 100,
+          "items": [
+            {
+              "label": "Colour",
+              "value": 17,
+              "tone": "now",
+              "text": "17"
+            },
+            {
+              "label": "Heat",
+              "value": 24,
+              "tone": "now",
+              "text": "24"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "In seven of eight runs, 88 to 99% of the boxes were right. Heat with Baker held out was 60% right. In colour, only 1 or 2 of every 100 people under 32 pixels got a box."
+        },
+        {
+          "type": "text",
+          "text": "Two runs crashed on pictures with nobody in them. The training code was fixed and the runs repeated."
+        },
+        {
+          "type": "heading",
+          "text": "What could go wrong next"
+        },
+        {
+          "type": "text",
+          "text": "People it misses could be taught as background. Doubtful places are therefore left out of training, but that does not catch them all: in the colour run tested on FHL, 14% of the small people in the training pictures would still be taught as background."
+        },
+        {
+          "type": "heading",
+          "text": "The numbers in the end conditions"
+        },
+        {
+          "type": "text",
+          "text": "A fold is a test on one site the tool never trained on; there are four. The score is a detection score from 0 to 1. The lines were set when the plan was for 10% of the labels, and kept when it moved to 1%, before any run at 1%."
+        }
+      ],
+      "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/milestones/05-learn-without-labels.md",
+      "tries": {
+        "measure": "people found of every 100, colour camera / heat camera",
+        "rows": [
+          {
+            "change": "First try at one site (2 runs)",
+            "result": "Failed",
+            "outcome": "Crashed on pictures with nobody in them. Fixed and repeated",
+            "failed": true
+          },
+          {
+            "change": "Trained with a tenth of the labels (24 runs)",
+            "result": "53% / 48%",
+            "outcome": "The best so far with few labels"
+          },
+          {
+            "change": "Trained with every label (24 runs)",
+            "result": "58% / 50%",
+            "outcome": "Barely better than a tenth, so that plan stopped"
+          },
+          {
+            "change": "Trained with 1% of the labels (24 runs)",
+            "result": "38% / 41%",
+            "outcome": "Clearly worse than every label, so self-teaching has room to help"
+          },
+          {
+            "change": "The detector labels footage by itself (8 runs)",
+            "result": "17% / 24%",
+            "outcome": "People it put a box on. Most boxes are right"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cut false alarms",
+      "start": "2027-01-06",
+      "end": "2027-01-26",
+      "state": "planned",
+      "goal": "Finding people with few false alarms",
+      "line": "In milestone 2 the big model lost, but it was used unchanged. Adapted, it may tell people from rocks better. That is a guess.",
+      "blocks": [
+        {
+          "type": "bars",
+          "title": "People found, of every 100",
+          "note": "At one false alarm per ten pictures, with a tenth of the labels. Dashed line: the draft target of 50.",
+          "max": 100,
+          "target": 50,
+          "items": [
+            {
+              "label": "Colour: big model, unchanged",
+              "value": 3,
+              "tone": "before",
+              "text": "3"
+            },
+            {
+              "label": "Colour: detector now",
+              "value": 25,
+              "tone": "now",
+              "text": "25"
+            },
+            {
+              "label": "Heat: big model, unchanged",
+              "value": 4,
+              "tone": "before",
+              "text": "4"
+            },
+            {
+              "label": "Heat: detector now",
+              "value": 19,
+              "tone": "now",
+              "text": "19"
+            }
+          ]
+        }
+      ],
+      "story": [
+        {
+          "type": "heading",
+          "text": "The plan"
+        },
+        {
+          "type": "text",
+          "text": "SigLIP 2 is adapted with LoRA, a light way to retrain part of a large model, on the same labels. It is then compared side by side with the best detector so far."
+        },
+        {
+          "type": "text",
+          "text": "The first plan covered the colour camera only. Both cameras and the stricter false-alarm level are proposed, because no other milestone aims at false alarms."
+        },
+        {
+          "type": "text",
+          "text": "The unchanged big model was trained once, and the detector three times. The detector in the chart has trained longer than milestone 4's, so its numbers are higher."
+        },
+        {
+          "type": "heading",
+          "text": "What it needs"
+        },
+        {
+          "type": "text",
+          "text": "About three weeks and up to EUR 30 of GPU time, asked for before it is spent."
+        }
+      ]
+    },
+    {
+      "name": "Need half the labels",
+      "start": "2027-01-27",
+      "end": "2027-02-23",
+      "state": "planned",
+      "goal": "Learning from unlabelled footage",
+      "line": "More labels find more people, but the gain shrinks. The aim is to get there with fewer.",
+      "blocks": [
+        {
+          "type": "bars",
+          "title": "Colour: people found, of every 100",
+          "note": "By share of the labels used, same length of training.",
+          "max": 100,
+          "items": [
+            {
+              "label": "1% of labels",
+              "value": 38,
+              "tone": "before",
+              "text": "38"
+            },
+            {
+              "label": "10% of labels",
+              "value": 53,
+              "tone": "before",
+              "text": "53"
+            },
+            {
+              "label": "All labels",
+              "value": 58,
+              "tone": "before",
+              "text": "58"
+            }
+          ]
+        }
+      ],
+      "story": [
+        {
+          "type": "heading",
+          "text": "The plan"
+        },
+        {
+          "type": "text",
+          "text": "The tool first learns from unlabelled footage, then from 5% of the labels. It passes if it matches the score with 10% and beats 5% of the labels alone."
+        },
+        {
+          "type": "heading",
+          "text": "Why it might fail"
+        },
+        {
+          "type": "text",
+          "text": "With 10% of the labels the detector already scores close to having them all. If 5% alone matches 10%, there is nothing left for unlabelled footage to add, so that is checked first."
+        }
+      ]
+    }
+  ],
+  "log": [
+    {
+      "date": "2026-12-23",
+      "kind": "decision",
+      "text": "The self-teaching trial uses FHL for colour and MtErie for heat, where there is room to improve.",
+      "milestone": 5
+    },
+    {
+      "date": "2026-12-23",
+      "kind": "result",
+      "text": "The detector labelled footage by itself. Most of its boxes are right, but it skips most people.",
+      "milestone": 5
+    },
+    {
+      "date": "2026-12-23",
+      "kind": "decision",
+      "text": "The self-teaching test moved from 10% of the labels to 1%, because at 10% there was too little to gain.",
+      "milestone": 5
+    },
+    {
+      "date": "2026-12-23",
+      "kind": "problem",
+      "text": "Two runs crashed on pictures with nobody in them. Fixed and repeated.",
+      "milestone": 5
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "milestone",
+      "text": "Cutting pictures into pieces took the colour camera from 19 to 50 people found in every 100.",
+      "milestone": 4
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "milestone",
+      "text": "The heat camera's weak spot was explained: tiny people, barely warmer than the ground.",
+      "milestone": 3
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "decision",
+      "text": "The post about that finding goes public once the owner has rewritten it.",
+      "milestone": 3
+    },
+    {
+      "date": "2026-12-21",
+      "kind": "decision",
+      "text": "The plan restarted, with one milestone at a time and a stop line for each."
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "problem",
+      "text": "Cloud GPU access was refused and there was no other way to train."
+    },
+    {
+      "date": "2026-10-04",
+      "kind": "milestone",
+      "text": "A small ordinary detector beat the large pretrained model, and became the one to improve.",
+      "milestone": 2
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "milestone",
+      "text": "The data and the scoring were checked and fixed.",
+      "milestone": 1
+    }
+  ]
+}
