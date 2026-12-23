@@ -127,6 +127,18 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-23 · **Step 3 rules fixed before any run (#392).** Only the folds are open.
+  Each seed trains its own labeller (arm A), then arm C from the COCO weights: 600
+  steps, half of each batch labelled. Doubtful guesses (score 0.05 up to the cutoff)
+  add no loss. No added augmentation in B or C, so B is step 1b's runs.
+  **C against B is still the test.** C sees 2,400 labelled tiles and B 4,800, so C
+  against its own labeller, which saw the same 2,400, is reported too. If C fails, a
+  run with 8 labelled and 8 self-labelled tiles per batch is a diagnosis only.
+  A fresh reviewer ran the code on the step 2 outputs: no leak. In RGB FHL, 14% of the
+  people under 32 px on the tiles used are neither kept nor left out, so they are
+  taught as background (thermal MtErie 7%). One Baker clip gives 85% of the RGB
+  tiles and 69% of the thermal ones, so a pass says little about varied footage.
+  Next: the trial, once Kaggle's hours refresh on 2026-12-26. Blocked: the folds.
 - 2026-12-23 · **Step 2 result: the self-made boxes are mostly right, but few.** At
   the chosen cutoffs 88 to 99% are right in 7 of 8 runs, and they cover 13 to 29% of
   the people; thermal Baker is 60% right. Under 32 px they cover 1 to 2% in RGB. A

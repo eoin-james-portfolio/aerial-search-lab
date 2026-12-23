@@ -53,6 +53,13 @@ from finetuned_detector.frames import (
     TiledTrainSet,
     _collate,
 )
+from finetuned_detector.self_training import (
+    UNLABELLED_PREDICTIONS,
+    VALIDATION_PREDICTIONS,
+    SelfTrainSet,
+    ignore_doubtful,
+    read_labeller,
+)
 
 ARCHITECTURES = (
     "fasterrcnn_mobilenet_v3_large_fpn",
@@ -66,8 +73,6 @@ ARCHITECTURES = (
 # baseline the same pixels the head's features were computed from.
 CACHE_INPUT = {"rgb": (672, 384), "thermal": (560, 448)}
 INPUTS = ("cache", "native", "tiled")
-VALIDATION_PREDICTIONS = "validation_predictions.jsonl"
-UNLABELLED_PREDICTIONS = "unlabelled_predictions.jsonl"
 # Tiled input (#96): overlapping tiles of the source frame at native resolution,
 # each tile the size of the camera's cache input so the model is unchanged.
 # The overlap (pixels between neighbouring tiles) is chosen so that most people
@@ -349,11 +354,14 @@ def train_baseline(
         optimiser, lambda s: _lr_factor(s + 1, recipe)
     )
     start = state["step"] if state is not None else 0
+    sampler = (
+        frames.batches(recipe.batch_size, recipe.steps, seed, start)
+        if isinstance(frames, SelfTrainSet)
+        else BatchSteps(len(frames), recipe.batch_size, recipe.steps, seed, start)
+    )
     loader = DataLoader(
         frames,
-        batch_sampler=BatchSteps(
-            len(frames), recipe.batch_size, recipe.steps, seed, start
-        ),
+        batch_sampler=sampler,
         num_workers=recipe.workers,
         collate_fn=_collate,
         persistent_workers=recipe.workers > 0,
@@ -604,6 +612,7 @@ def run_baseline(
     checkpoint_dir: Path | None = None,
     checkpoint_every: int = CHECKPOINT_EVERY,
     label_unlabelled: bool = False,
+    labels_from: Path | None = None,
 ) -> dict[str, Any]:
     """One run: fine-tune at `percent`, select on validation, score on test.
 
@@ -616,6 +625,9 @@ def run_baseline(
     `label_unlabelled` (below 100%) also writes the final weights' boxes on the
     validation frames and on the training frames whose labels `percent` leaves
     out. Those frames reach the model without their boxes.
+
+    `labels_from` is such a run's directory: training then also uses its boxes
+    on those frames (`self_training`), half of each batch.
 
     Checkpoints and the test predictions as they are made go to
     `checkpoint_dir` (default: `checkpoints/` in the run directory). If it
@@ -633,8 +645,13 @@ def run_baseline(
         raise ValueError("limit_test_frames needs a scratch run")
     if limit_frames and limit_test_frames:
         raise ValueError("give limit_frames or limit_test_frames, not both")
-    if label_unlabelled and percent == 100:
-        raise ValueError("label_unlabelled needs a percent below 100")
+    uses_unlabelled = label_unlabelled or labels_from is not None
+    if uses_unlabelled and percent == 100:
+        raise ValueError("unlabelled frames need a percent below 100")
+    if labels_from is not None and not (
+        recipe.input == "tiled" and recipe.arch.startswith("fasterrcnn")
+    ):
+        raise ValueError("labels_from needs tiled input and Faster R-CNN")
     if device.type not in ("cpu", "cuda"):
         if not scratch:
             raise ValueError(
@@ -644,7 +661,7 @@ def run_baseline(
         warnings.warn(f"{device.type} is unreliable for this baseline", stacklevel=2)
     recipe = replace(recipe, device=device.type)
     paths, records = select_records(manifests, fold, camera, percent)
-    if label_unlabelled:
+    if uses_unlabelled:
         full_paths, full = select_records(manifests, fold, camera, 100)
         labelled = {r["image"] for r in records["train"]}
         if labelled - {r["image"] for r in full["train"]}:
@@ -676,15 +693,27 @@ def run_baseline(
     if label_unlabelled:
         config["label_unlabelled"] = True
     commit = run_module.code_state(scratch=scratch, repo=repo)["commit"]
+    hashes = {
+        role: hashlib.sha256(path.read_bytes()).hexdigest()
+        for role, path in paths.items()
+    }
+    found: list = []  # the labeller's boxes per unlabelled frame
+    used: dict[str, Any] = {}  # and the record of them
+    if labels_from is not None:
+        shared = ("camera", "fold", "percent", "tiling", "limit_frames")
+        student = {key: config[key] for key in shared}
+        student |= {"seed": seed, "commit": commit, "scratch": scratch}
+        student["inputs"] = {path.name: hashes[role] for role, path in paths.items()}
+        found, used = read_labeller(
+            labels_from, student, records["validation"], records["unlabelled"]
+        )
+        config["labels_from"] = dict(used)  # a resume needs the same boxes
     identity = checkpoint_identity(
         config,
         seed,
         commit,
         scratch=scratch,
-        inputs={
-            role: hashlib.sha256(path.read_bytes()).hexdigest()
-            for role, path in paths.items()
-        },
+        inputs=hashes,
     )
     # Before the run is opened: run.json records the flags at that point.
     use_deterministic_gpu(device)
@@ -746,6 +775,14 @@ def run_baseline(
                 train = TiledTrainSet(records["train"], data_root, spec, seed)
                 val = TiledFrames(val_records, data_root, spec)
                 test = TiledFrames(records["test"], data_root, spec)
+            fitted = train
+            if labels_from is not None:
+                assert isinstance(train, TiledTrainSet)
+                ignore_doubtful(model)
+                fitted = SelfTrainSet(train, records["unlabelled"], found)
+                used["labeller"] = str(labels_from)
+                used["tiles"] = len(fitted) - len(train)
+                run_module.update_run(directory, self_labels=used)
 
             def validate() -> float:
                 report = evaluate(
@@ -759,7 +796,7 @@ def run_baseline(
 
             history = train_baseline(
                 model,
-                train,
+                fitted,
                 recipe,
                 device=device,
                 validate=validate,
@@ -807,6 +844,8 @@ def run_baseline(
                         frame_top_k=recipe.frame_cap,
                     )
             history["validation_frames"] = len(val)
+            if labels_from is not None:
+                history["self_labels"] = used
             if isinstance(train, TiledTrainSet):
                 history["train_tiles"] = len(train)
                 history["train_tile_candidates"] = train.n_candidates

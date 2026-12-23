@@ -67,6 +67,12 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
             "training frames --percent leaves unlabelled",
         )
         base.add_argument(
+            "--labels-from",
+            type=Path,
+            help="a --label-unlabelled run's directory: also train on its boxes, "
+            "half of each batch",
+        )
+        base.add_argument(
             "--data-root", type=Path, default=Path("data/raw/wisard-full")
         )
     base.add_argument(
@@ -224,6 +230,7 @@ def main(argv: list[str]) -> None:
                 checkpoint_dir=args.checkpoint_dir,
                 checkpoint_every=args.checkpoint_every,
                 label_unlabelled=args.label_unlabelled,
+                labels_from=args.labels_from,
             )
         except (run.ProvenanceError, ValueError) as error:
             raise SystemExit(f"refusing to start: {error}") from error

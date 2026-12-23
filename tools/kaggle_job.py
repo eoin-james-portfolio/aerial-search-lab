@@ -1,7 +1,8 @@
 """A comparison from PLANS, run inside a private Kaggle job.
 
 `tools/kaggle_push.py` fills in JOB and starts it; it does not run on a laptop.
-Two T4s: RGB on one, thermal on the other, one run at a time on each. Only
+Two T4s: RGB on one, thermal on the other, one run at a time on each; a job
+for one camera uses one of them. Only
 scores and predictions leave the job, never footage.
 """
 
@@ -16,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": ""}
+JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": "", "cameras": []}
 COMMIT, FOLDS, SEEDS, CAP = JOB["commit"], JOB["folds"], JOB["seeds"], JOB["cap"]
 T0 = time.time()
 W, REPO = Path("/kaggle/working"), Path("/tmp/repo")
@@ -120,6 +121,16 @@ PLANS = {
         }
         for camera, flags in TILED.items()
     },
+    # Step 3, the trial: the labeller, then arm C on the boxes it drew, in the
+    # same job. Arm B is step 1b's.
+    "milestone-05-trial": {
+        camera: {
+            "labeller": f"--percent 1 {flags} --steps 300 --label-unlabelled",
+            "arm-c": f"--percent 1 {flags} --steps 600 --batch-size 8"
+            " --labels-from {labeller}",
+        }
+        for camera, flags in TILED.items()
+    },
 }
 PLAN = JOB["plan"]
 
@@ -128,6 +139,8 @@ def camera_runs(gpu, camera):
     """One camera per GPU, one run at a time."""
     for seed in SEEDS:
         for fold in FOLDS:
+            # Arm C reads the labeller's run directory of this fold and seed.
+            labeller = REPO / "outputs" / PLAN / f"{camera}-{fold}-labeller-seed{seed}"
             for arm, flags in PLANS[PLAN][camera].items():
                 label = f"{camera}-{fold}-{arm}-seed{seed}"
                 if time.time() - T0 > CAP:
@@ -136,14 +149,17 @@ def camera_runs(gpu, camera):
                     continue
                 command = (
                     f"/tmp/repo/.venv/bin/aerial-search train-baseline {camera}"
-                    f" --fold {fold} {flags} --device cuda --seed {seed}"
+                    f" --fold {fold} {flags.format(labeller=labeller)}"
+                    f" --device cuda --seed {seed}"
                     f" --workers 2 --run-name {PLAN}/{label}"
                 )
                 sh(label, command, REPO, {"CUDA_VISIBLE_DEVICES": str(gpu)})
 
 
 threads = [
-    threading.Thread(target=camera_runs, args=a) for a in ((0, "rgb"), (1, "thermal"))
+    threading.Thread(target=camera_runs, args=(gpu, camera))
+    for gpu, camera in enumerate(("rgb", "thermal"))
+    if camera in JOB["cameras"]
 ]
 for x in threads:
     x.start()

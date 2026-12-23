@@ -6,17 +6,24 @@ the cutoff are taught as people; doubtful ones are left out of the loss.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Sequence
+from pathlib import Path
 
 import numpy as np
 import torch
 from aerial_search import runner
 from aerial_search.data import tiling
+from aerial_search.data.records import record_boxes, subsample
 from aerial_search.evaluation.detection import PRIMARY_IOU
+from aerial_search.evaluation.predictions import complete_predictions, read_model_id
 from torchvision.ops import box_iou
 
 from finetuned_detector.frames import TiledTrainSet
 
+VALIDATION_PREDICTIONS = "validation_predictions.jsonl"
+UNLABELLED_PREDICTIONS = "unlabelled_predictions.jsonl"
 TARGET = 0.9  # share of kept validation boxes that must be right
 MIN_BOXES = 20
 DOUBT_FLOOR = 0.05  # boxes scoring less than this are not considered at all
@@ -77,6 +84,65 @@ def split_boxes(boxes, scores, cutoff: float) -> tuple[np.ndarray, np.ndarray, i
         elif scores[i] >= DOUBT_FLOOR:
             doubtful.append(i)
     return boxes[kept], boxes[doubtful], demoted
+
+
+def read_labeller(
+    run_dir: Path,
+    student: dict,
+    validation: Sequence[dict],
+    unlabelled: Sequence[dict],
+) -> tuple[list[tuple[np.ndarray, np.ndarray]], dict]:
+    """Each unlabelled frame's (kept, doubtful) boxes, and a record of them.
+
+    `student` holds what the labeller run must share with the run that uses it.
+    The cutoff comes from the labeller's validation predictions. Of the
+    unlabelled frames only the names are read, never their boxes."""
+    run = json.loads((run_dir / "run.json").read_text())
+    config = run["config"]
+    theirs = {key: run.get(key) for key in ("status", "seed", "commit", "scratch")}
+    theirs |= {
+        key: config.get(key)
+        for key in ("camera", "fold", "percent", "tiling", "limit_frames")
+    }
+    theirs["inputs"] = {Path(i["path"]).name: i["sha256"] for i in run["inputs"]}
+    theirs["label_unlabelled"] = config.get("label_unlabelled")
+    mine = {**student, "status": "completed", "label_unlabelled": True}
+    mine = json.loads(json.dumps(mine))  # tuples as run.json holds them
+    differ = sorted(key for key in mine if theirs.get(key) != mine[key])
+    if differ:
+        raise ValueError(f"{run_dir} cannot label for this run: {differ} differ")
+
+    def load(name: str, records: Sequence[dict]):
+        path = run_dir / name
+        if read_model_id(path) != run.get("model_id"):
+            raise ValueError(f"{path} is not from the labeller's model")
+        found = complete_predictions(path, records)
+        return (
+            [found[str(r["image"])] for r in records],
+            hashlib.sha256(path.read_bytes()).hexdigest(),
+        )
+
+    validation = subsample(validation, config["recipe"]["val_frames"])
+    predicted, validation_sha = load(VALIDATION_PREDICTIONS, validation)
+    right = [
+        match_frame(p.boxes, p.scores, record_boxes(r)) >= 0
+        for p, r in zip(predicted, validation, strict=True)
+    ]
+    cutoff, met = choose_cutoff(
+        np.concatenate([p.scores for p in predicted]), np.concatenate(right)
+    )
+    predicted, sha = load(UNLABELLED_PREDICTIONS, unlabelled)
+    split = [split_boxes(p.boxes, p.scores, cutoff) for p in predicted]
+    summary = {
+        "predictions_sha256": sha,
+        "validation_predictions_sha256": validation_sha,
+        "cutoff": cutoff,
+        "target_met": met,
+        "kept": sum(len(kept) for kept, _, _ in split),
+        "doubtful": sum(len(doubtful) for _, doubtful, _ in split),
+        "demoted": sum(demoted for _, _, demoted in split),
+    }
+    return [(kept, doubtful) for kept, doubtful, _ in split], summary
 
 
 def ignore_doubtful(model) -> None:
