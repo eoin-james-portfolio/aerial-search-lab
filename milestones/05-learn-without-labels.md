@@ -18,10 +18,10 @@
 
 | Step | Output | Status |
 |---|---|---|
-| 1. Is there room? | Score with a tenth of the labels against all of them | in progress |
-| 2. Are the self-made boxes good? | Share that are right, and share of people they miss | waiting |
-| 3. Small trial with each camera | Go or stop | waiting |
-| 4. Full comparison | The gain at each site | waiting |
+| 1. Is there room? | Score with a tenth of the labels against all of them | **done: too little**, both cameras stop |
+| 2. Are the self-made boxes good? | Share that are right, and share of people they miss | on hold, see Result |
+| 3. Small trial with each camera | Go or stop | on hold, see Result |
+| 4. Full comparison | The gain at each site | on hold, see Result |
 
 ---
 
@@ -120,6 +120,13 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-23 · **Step 1 result: both cameras stop.** All labels beat a tenth of
+  them by 0.034 (RGB) and 0.033 (thermal) mean `ap_iou25`, under the 0.05 line set
+  before the runs. A fresh reviewer rescored every completed output from its
+  predictions and found no difference. The two FHL jobs were repeated after #381;
+  the six runs in them that had finished before gave the same predictions. Next:
+  the owner chooses between a new test at 1% of labels, longer training, or
+  milestone 06. Blocked: on that decision.
 - 2026-12-23 · Step 1: 46 of 48 runs completed. Two FHL runs (RGB, 100%, seed 8;
   thermal, 10%, seed 9) stopped on a NaN loss. Cause: a batch in which no tile
   shows a person and the model proposes nothing, so the second stage's loss is
@@ -148,7 +155,42 @@ Newest first.
 
 ## Result
 
-None yet.
+**Step 1: too little room, so the plan above stops for both cameras.** 48 runs,
+600 steps, mean of seeds 7, 8 and 9, `ap_iou25` / `ap_iou50`; ± is the standard
+deviation of the `ap_iou25` gain over seeds.
+
+| Camera, test fold | B: 10% | D: 100% | Gain |
+|---|---|---|---|
+| RGB MtErie | 0.642 / 0.319 | 0.688 / 0.347 | +0.045 ± 0.036 / +0.028 |
+| RGB Carnation | 0.519 / 0.345 | 0.505 / 0.358 | −0.014 ± 0.028 / +0.013 |
+| RGB FHL | 0.310 / 0.202 | 0.344 / 0.230 | +0.034 ± 0.027 / +0.028 |
+| RGB Baker | 0.662 / 0.589 | 0.730 / 0.667 | +0.068 ± 0.034 / +0.077 |
+| **RGB mean** | 0.533 / 0.364 | 0.567 / 0.400 | **+0.034** / +0.037 |
+| Thermal MtErie | 0.685 / 0.446 | 0.692 / 0.449 | +0.007 ± 0.026 / +0.004 |
+| Thermal Carnation | 0.100 / 0.034 | 0.091 / 0.036 | −0.008 ± 0.023 / +0.002 |
+| Thermal FHL | 0.400 / 0.318 | 0.389 / 0.297 | −0.011 ± 0.046 / −0.021 |
+| Thermal Baker | 0.601 / 0.524 | 0.743 / 0.686 | +0.142 ± 0.050 / +0.162 |
+| **Thermal mean** | 0.446 / 0.330 | 0.479 / 0.367 | **+0.033** / +0.037 |
+
+**What it shows:** at 600 steps, a tenth of the labels spread over every flight
+scores close to all of them.
+
+**What it does not show:**
+
+- **That labels do not help.** 600 steps see 4,800 tiles. Arm D has 21,538 to
+  57,866, so it used 8 to 22% of them, only about 1 to 2.2 times as many different
+  tiles as arm B, not 10 times.
+- **That self-training fails.** It was not run.
+- **A gain clearly under 0.05.** The 95% interval over the four folds is −0.021 to
+  0.088 for RGB and −0.085 to 0.150 for thermal. The line was a stopping rule, not
+  a proof.
+- **An even thermal gain.** It all comes from Baker; the other three folds average
+  −0.004.
+- **The luck of the sample.** Every seed used the same 10% of frames.
+
+**Reproduce:** `tools/kaggle_push.py <commit> <name> --plan milestone-05-room
+--folds <fold> --seeds <seed>`, one job per fold and seed. 46 runs are at `6647c43`;
+the FHL runs RGB 100% seed 8 and thermal 10% seed 9 are at `a82a8c8`.
 
 ## Owner
 
