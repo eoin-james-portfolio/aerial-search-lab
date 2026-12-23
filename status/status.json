@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-23",
   "last_experiment": "2026-12-23",
-  "now": "The first trial of the tool teaching itself is running: colour at FHL, heat at MtErie.",
-  "next": "Two more repeats once the free GPU hours refresh on 26 December, then go or stop for each camera.",
+  "now": "The first of three repeats of the self-teaching trial is in: promising with the colour camera, no gain with the heat camera. Too early to decide.",
+  "next": "The other two repeats once the free GPU hours refresh on 26 December, then go or stop for each camera.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -55,6 +55,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-23", "kind": "finding", "text": "First of three repeats of the self-teaching trial. Colour at FHL scored 0.25, against 0.16 without self-teaching. Heat at MtErie scored 0.46, against 0.47. The line is a gain of 0.02 averaged over all three repeats, so nothing is decided yet. The scores have not had their separate check."},
     {"date": "2026-12-23", "kind": "decision", "text": "The first self-teaching trial runs at FHL for the colour camera and MtErie for the heat camera. The first of three repeats has started in this week's leftover free GPU hours."},
     {"date": "2026-12-23", "kind": "finding", "text": "The self-teaching code is built, and a separate reviewer checked it on real footage. The trial can start once the free GPU hours refresh on 26 December."},
     {"date": "2026-12-23", "kind": "finding", "text": "The boxes the tool draws for itself are mostly right: about 9 in 10, except one heat-camera run at 6 in 10. But they cover only 13 to 28% of the people, and with the colour camera about 1 in 70 of the tiny ones. Some mistakes are dogs, as the owner expected. A separate reviewer recalculated every number and agreed."},
