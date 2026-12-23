@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-23",
   "last_experiment": "2026-12-23",
-  "now": "Milestone 05 is trying a tougher test: the same check, with only 1% of the labels.",
-  "next": "If there is room this time, look at how good the tool's own labels are.",
+  "now": "Milestone 05 passed its tougher check. Next is a look at the boxes the tool draws for itself.",
+  "next": "A small trial of the tool teaching itself, once the owner has picked where it runs.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -31,7 +31,7 @@
     {"id": "05", "name": "Learn without labels", "start": "2026-12-22", "end": "2027-01-05", "status": "live",
      "question": "Can the tool teach itself from footage nobody labelled?",
      "outcome": "To show: yes or no, with the gain in score. First test of the project's main idea.",
-     "steps": [{"name": "Is there room? A tenth of the labels against all of them", "done": true}, {"name": "Check the boxes the tool draws for itself", "done": false}, {"name": "Small trial with each camera", "done": false}, {"name": "Full comparison at four sites", "done": false}]},
+     "steps": [{"name": "Is there room? A tenth of the labels against all of them", "done": true}, {"name": "Is there room with 1% of the labels?", "done": true}, {"name": "Check the boxes the tool draws for itself", "done": false}, {"name": "Small trial with each camera", "done": false}, {"name": "Full comparison at four sites", "done": false}]},
     {"id": "06", "name": "Adapt a bigger model", "start": "2027-02-08", "end": "2027-02-26", "status": "planned",
      "question": "Does a large pretrained model win once it is adapted to drone footage?",
      "outcome": "To show: a side-by-side against milestone 04. Up to EUR 30.",
@@ -42,6 +42,8 @@
      "steps": []}
   ],
   "decisions": [
+    {"title": "Where to run the first self-teaching trial", "why": "The colour trial is planned at Carnation. Even with every label the tool barely improves there, so self-teaching would fail that trial whatever it does. MtErie has the most room to improve with both cameras.",
+     "options": ["Move both trials to MtErie", "Keep Carnation for colour and FHL for heat"], "pick": "Move both trials to MtErie", "unlocks": "The first test of the tool teaching itself", "default": "Both trials move to MtErie; the full comparison still covers all four sites", "by": "2026-12-26"},
     {"title": "Three versions, and a finish line for version 2", "why": "Version 1 proves the idea, version 2 makes it good, version 3 makes it run on or beside a drone. The draft finish line is 80% of people found, 60% at the worst site. False alarms matter as much: with fewer allowed, the colour camera finds 24%, not 50%.",
      "options": ["Approve the outline, and leave the numbers as a draft", "Approve both", "Change them"],
      "pick": "Approve the outline, and leave the numbers as a draft until a rescue team has been asked", "unlocks": "A clear end for each version", "default": "Both stay a draft", "by": "2027-01-08"},
@@ -55,6 +57,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-23", "kind": "finding", "text": "With only 1% of the labels there is room to improve: having all of them scores 0.19 higher with the colour camera and 0.09 higher with the heat camera, against a line of 0.05. Both cameras go on. Carnation is the exception, with no room on either. A separate reviewer recalculated every score and agreed."},
     {"date": "2026-12-23", "kind": "decision", "text": "The owner chose the tougher test for milestone 05: the same check with 1% of the labels, 30 to 70 pictures. The line to carry on is still 0.05."},
     {"date": "2026-12-23", "kind": "finding", "text": "Milestone 05's first check: all the labels beat a tenth of them by only 0.03 with each camera, on a score from 0 to 1. The line to carry on was 0.05. A separate reviewer recalculated every score and agreed. The self-teaching idea itself has not been tested yet."},
     {"date": "2026-12-23", "kind": "finding", "text": "46 of the 48 runs for milestone 05's first check are done. Two crashed because of a flaw in the training code on batches of pictures with nobody in them. It is fixed and the two are being run again."},
