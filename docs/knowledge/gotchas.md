@@ -71,3 +71,11 @@ Traps in this repo, and things that look wrong but are right.
   AP 0 (an untrained tiny detector), so only their validation AP and
   best-step selection are meaningful; the head and stem runs also pin a
   non-zero test AP.
+
+## A batch with no people can give a NaN loss
+
+- Faster R-CNN MobileNetV3 drops proposals scoring under 0.05. If no image in the
+  batch has a box either, the second stage has no samples and its loss is 0/0.
+- `total_loss` in `finetuned_detector/experiment.py` counts it as 0 in that case
+  only. Any other NaN or infinity still stops the run.
+- Evidence: #381.
