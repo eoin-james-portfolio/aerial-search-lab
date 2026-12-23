@@ -21,7 +21,7 @@
 | 1. Is there room? | Score with a tenth of the labels against all of them | **done: too little**, both cameras stop |
 | 1b. Is there room at 1% of the labels? | The same check with 30 to 70 labelled pictures | **done: yes**, both cameras go on |
 | 2. Are the self-made boxes good? | Share that are right, and share of people they miss | **done: right but few**, tiny people mostly missed |
-| 3. Small trial with each camera | Go or stop | waits on where it runs, see Log |
+| 3. Small trial with each camera | Go or stop | in progress: RGB at FHL, thermal at MtErie |
 | 4. Full comparison | The gain at each site | planned |
 
 ---
@@ -98,8 +98,8 @@ learns the wrong thing. Each risk therefore has its own check.
 
 - **No room:** if D beats B by under 0.05 on the mean of the folds, that camera
   stops at step 1.
-- **Trial:** if C gains under 0.02 over B on the trial fold (RGB Carnation,
-  thermal FHL, 3 seeds), that camera stops.
+- **Trial:** if C gains under 0.02 over B on the trial fold (RGB FHL, thermal
+  MtErie, 3 seeds; RGB Carnation and thermal FHL until 2026-12-23), that camera stops.
 - **Harm:** if recall of people under 32 px falls in the trial, one change is
   allowed (the threshold or the ignored regions), then stop.
 
@@ -127,6 +127,11 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-23 · **Trial folds approved by the owner: RGB FHL and thermal MtErie**,
+  in place of RGB Carnation and thermal FHL. Written before any trial score was read.
+  Seed 7 runs now in the free hours left this week (#396); seeds 8 and 9 follow the
+  refresh on 2026-12-26. The 0.02 line is read on all three seeds, not on seed 7.
+  Next: score seed 7 as a check of the pipeline. Blocked: nothing.
 - 2026-12-23 · **Step 3 rules fixed before any run (#392).** Only the folds are open.
   Each seed trains its own labeller (arm A), then arm C from the COCO weights: 600
   steps, half of each batch labelled. Doubtful guesses (score 0.05 up to the cutoff)
