@@ -221,7 +221,7 @@ uv run python tools/pairing_contact_sheets.py data/raw/wisard-full \
   tabulates completed runs per fold with the mean and spread, and refuses
   scratch or unfinished ones. See `docs/detection-head-design.md`.
 
-## Run on a free GPU (Kaggle, #327)
+## Run on Kaggle (#327; its hours are now left to Kaggle projects)
 
 - **What it does.** `tools/kaggle_push.py` starts a private Kaggle job on two
   T4s: RGB runs on one, thermal on the other. The job (`tools/kaggle_job.py`)
@@ -261,7 +261,7 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
   the verdict with its numbers. It reads `outputs/milestone-05-trial` and arm B in
   `outputs/milestone-05-room-1pct`, and needs seeds 7, 8 and 9.
 
-## Run on a GPU when Kaggle's hours are used up (Modal, #417)
+## Run on a GPU (Modal, the default, #417)
 
 - **What it does.** `tools/modal_job.py` runs the same job file as Kaggle on one
   Modal T4, one job per seed and two at a time. It costs money beyond the

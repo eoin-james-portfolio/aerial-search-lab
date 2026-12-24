@@ -1,4 +1,4 @@
-"""Run `kaggle_job.py` on Modal, for when Kaggle's free GPU hours have run out.
+"""Run `kaggle_job.py` on Modal, the default GPU service of this repo.
 
     modal run tools/modal_job.py --commit <sha> --plans milestone-05-trial \
         --camera thermal --fold 210417_MtErie --seeds 8,9

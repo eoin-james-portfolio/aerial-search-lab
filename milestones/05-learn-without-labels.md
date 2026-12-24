@@ -134,6 +134,7 @@ Newest first.
   (seed 7 Kaggle, seeds 8 and 9 Modal); the reading with Kaggle's arm B is reported
   beside it; the two services' arm B runs are compared, and a gap over 0.02
   `ap_iou25` on a seed is reported as a machine effect.
+  Later GPU runs also use Modal; Kaggle's hours are left to Kaggle projects.
   Next: the runs, then the script's verdict. Blocked: nothing.
 - 2026-12-24 · **The go or stop is now a script, `tools/self_training_verdict.py`,
   written before seeds 8 and 9 run (#396).** It re-scores every run from its saved
