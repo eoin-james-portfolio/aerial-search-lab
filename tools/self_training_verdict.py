@@ -14,24 +14,41 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from aerial_search.evaluation.predictions import run_test_frames, score_file
+from aerial_search.evaluation.predictions import (
+    read_model_id,
+    run_test_frames,
+    score_file,
+)
 
 SEEDS = (7, 8, 9)
 MIN_GAIN = 0.02  # mean ap_iou25, C minus B
+LABELLER_STEPS = 300
 SMALL = ("very_tiny", "tiny", "small")  # the scorer's buckets under 32 px
 FPPI = "1.0"  # false alarms per image at which small-person recall is read
 CLEAN = {"status": "completed", "scratch": False, "dirty": "", "commit_on_main": True}
-SHARED = ("method", "camera", "fold", "percent", "recipe", "tiling", "limit_frames")
+SHARED = (
+    "method",
+    "camera",
+    "fold",
+    "percent",
+    "recipe",
+    "tiling",
+    "weights",
+    "limit_frames",
+)
 
 
 def small_recall(metrics: dict) -> float:
-    """Recall of people under 32 px, pooled over the size buckets."""
+    """Recall of people under 32 px: those found in each size bucket, over all.
+
+    The scorer matches each bucket on its own, so this can differ slightly from
+    one bucket of 0 to 32 px."""
     buckets = [metrics["by_size"][name] for name in SMALL]
     buckets = [b for b in buckets if b["n_ground_truth"]]
     people = sum(b["n_ground_truth"] for b in buckets)
     if not people:
         raise ValueError("no person under 32 px, so the harm line cannot be read")
-    found = sum(b["recall_at_fppi"][FPPI] * b["n_ground_truth"] for b in buckets)
+    found = sum(round(b["recall_at_fppi"][FPPI] * b["n_ground_truth"]) for b in buckets)
     return found / people
 
 
@@ -44,28 +61,35 @@ def load(run_dir: Path, camera: str, fold: str, seed: int, manifests: Path) -> d
     if wrong or (config["camera"], config["fold"]) != (camera, fold):
         raise ValueError(f"{run_dir} is not a clean run of this trial: {wrong}")
     saved = json.loads((run_dir / "detection_metrics.json").read_text())
-    frames = run_test_frames(run_dir, run, manifests)
-    report = score_file(run_dir / "test_predictions.jsonl", frames)
+    predictions = run_dir / "test_predictions.jsonl"
+    if read_model_id(predictions) != run["model_id"]:
+        raise ValueError(f"{predictions} is not from this run's model")
+    report = score_file(predictions, run_test_frames(run_dir, run, manifests))
     if json.loads(json.dumps(report.to_dict())) != saved:
         raise ValueError(f"{run_dir}: the re-score differs from the saved metrics")
     return {"run": run, "metrics": saved}
 
 
-def check_pair(b: dict, c: dict, labeller_dir: Path) -> None:
-    """B and C may differ only in C's self-made labels, drawn by its labeller."""
-    mine, theirs = c["run"]["config"], b["run"]["config"]
-    differ = [key for key in SHARED if mine[key] != theirs[key]]
-    if differ:
-        raise ValueError(f"arms B and C differ in {differ}")
-    hashes = {Path(i["path"]).name: i["sha256"] for i in c["run"]["inputs"]}
-    for item in b["run"]["inputs"]:
-        if hashes.get(Path(item["path"]).name) != item["sha256"]:
-            raise ValueError(f"arms B and C read a different {item['path']}")
-    if theirs.get("labels_from") or not mine.get("labels_from"):
-        raise ValueError("only arm C may train on self-made labels")
-    drawn = (labeller_dir / "unlabelled_predictions.jsonl").read_bytes()
-    if hashlib.sha256(drawn).hexdigest() != mine["labels_from"]["predictions_sha256"]:
-        raise ValueError(f"arm C did not learn from {labeller_dir}")
+def check_arms(labeller: dict, b: dict, c: dict, drawn: Path) -> None:
+    """The arms may differ only in the labeller's steps and in C's self-made
+    labels, which must be the ones in `drawn`, the labeller's own file."""
+    config = c["config"]
+    shorter = {**config, "recipe": {**config["recipe"], "steps": LABELLER_STEPS}}
+    hashes = {Path(i["path"]).name: i["sha256"] for i in c["inputs"]}
+    for name, run, wanted in (("B", b, config), ("the labeller", labeller, shorter)):
+        differ = [key for key in SHARED if run["config"][key] != wanted[key]]
+        differ += [
+            i["path"]
+            for i in run["inputs"]
+            if hashes.get(Path(i["path"]).name) != i["sha256"]
+        ]
+        if differ:
+            raise ValueError(f"arm C and {name} differ in {differ}")
+        if run["config"].get("labels_from"):
+            raise ValueError("only arm C may train on self-made labels")
+    sha = hashlib.sha256(drawn.read_bytes()).hexdigest()
+    if (config.get("labels_from") or {}).get("predictions_sha256") != sha:
+        raise ValueError(f"arm C did not learn from {drawn}")
 
 
 def decide(gains: list[float], small_changes: list[float]) -> str:
@@ -87,7 +111,8 @@ def judge(camera: str, fold: str, trial: Path, baseline: Path, manifests: Path) 
             "c": trial / f"{camera}-{fold}-arm-c-seed{seed}",
         }
         runs = {k: load(d, camera, fold, seed, manifests) for k, d in dirs.items()}
-        check_pair(runs["b"], runs["c"], labeller_dir)
+        records = [runs[name]["run"] for name in ("labeller", "b", "c")]
+        check_arms(*records, labeller_dir / "unlabelled_predictions.jsonl")
         row: dict = {"seed": seed}
         for name, r in runs.items():
             overall = r["metrics"]["overall"]

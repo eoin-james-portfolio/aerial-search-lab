@@ -135,6 +135,11 @@ Newest first.
   32 px at 1 false alarm per image, C minus B, mean of three seeds; any fall means
   `change`. A gain under 0.02 is a stop whatever the recall. Seed 7 had been seen when
   this was chosen: its recall rose in RGB and fell in thermal.
+  A fresh reviewer altered real runs 17 ways and broke the rule 18 ways;
+  the gaps found in the input checks and tests are closed.
+  Also seen on seed 7: each run keeps its best of six checkpoints on 100 validation
+  frames, and RGB arm B kept step 100 of 600. In thermal, arm C trails arm B on
+  validation at every checkpoint (0.458 against 0.539 at step 600).
   Next: seeds 8 and 9 after the 2026-12-26 refresh. Blocked: free GPU hours until then.
 - 2026-12-23 · **Trial, seed 7 of 3: the pipeline works on a GPU; no go or stop yet
   (#396).** Runs at `d3b1d19`, clean. Both labellers are the same models as step 2's.
