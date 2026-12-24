@@ -1,0 +1,340 @@
+{
+  "name": "Aerial search lab",
+  "updated": "2026-12-24",
+  "artifact": {
+    "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN",
+    "slug": "2f5c2343-3c36-4e30-b05d-92e86c81bb71"
+  },
+  "summary": "Software that finds people in drone footage for search and rescue, taught with as few hand-labelled pictures as possible.",
+  "now": "Milestone 5: a small trial of the detector teaching itself from unlabelled footage. The first of three repeats gained in colour, not in heat. Too early to decide.",
+  "next": "The other two repeats, from 26 December. Each camera that passes goes on to the full comparison at four sites.",
+  "about": {
+    "why": "A rescue team can film for hours, but nobody has time to draw boxes around thousands of people to teach a detector. If unlabelled footage can do most of the teaching, new teams could skip that work.",
+    "how": [
+      {
+        "type": "pics",
+        "items": [
+          {
+            "image": "how-1.jpg",
+            "alt": "Drone view of a rocky clearing in a forest",
+            "title": "The drone films",
+            "caption": "In colour and in heat."
+          },
+          {
+            "image": "how-2.jpg",
+            "alt": "The same view with a grid over it",
+            "title": "The picture is cut into pieces",
+            "caption": "So that small people are not shrunk away."
+          },
+          {
+            "image": "how-3.jpg",
+            "alt": "The same view with four people boxed",
+            "title": "People are boxed",
+            "caption": "By a detector, a model called Faster R-CNN."
+          }
+        ],
+        "note": "One frame, picked for clarity. Three extra boxes are not drawn."
+      }
+    ],
+    "done": [
+      "All 7 milestones are finished or stopped, and written up",
+      "Every goal has a final number for both cameras",
+      "A yes or no: can unlabelled footage halve the labels needed?"
+    ],
+    "hard": [
+      "People only a few pixels wide",
+      "Heat pictures where the ground is as warm as a person",
+      "Self-teaching can repeat its own mistakes"
+    ],
+    "out": [
+      "A finished rescue product",
+      "Real flights, until it works on recorded footage"
+    ],
+    "limits": [
+      "Free GPU time needs no approval",
+      "Milestone 6 may ask for up to €30",
+      "Ends by 30 April 2027 at the latest"
+    ]
+  },
+  "requests": [
+    {
+      "title": "Approve the goals, the end point and the plan?",
+      "why": "Everything on Home marked draft is a suggestion: four goals, what finishes the project, and milestones 6 and 7.",
+      "options": [
+        {
+          "option": "Approve as version 1",
+          "means": "The project has an agreed end. The 80%, 60% and 50% targets stay guesses, and missing them is allowed."
+        },
+        {
+          "option": "Approve all but the targets",
+          "means": "The plan is set. The numbers wait for a rescue team's view."
+        },
+        {
+          "option": "Change something",
+          "means": "Say which goal, target or milestone is wrong."
+        }
+      ],
+      "pick": "Approve as version 1",
+      "because": "The project ends by answering its question, not by hitting a guessed number.",
+      "default": "All of it stays a draft. Milestone 5 goes on.",
+      "by": "2027-01-05"
+    },
+    {
+      "title": "Rewrite the first public post in your own words?",
+      "why": "It explains why the heat camera fails at one site, with pictures. The draft is ready, and it would be the project's first public result.",
+      "options": [
+        {
+          "option": "Rewrite it, then it goes public",
+          "means": "The draft can stay mostly as it is."
+        },
+        {
+          "option": "Keep it private",
+          "means": "Nothing is lost; it can go out later."
+        }
+      ],
+      "pick": "Rewrite it, then it goes public",
+      "because": "The finding is checked and easy to follow.",
+      "default": "It stays private.",
+      "by": "2027-01-08"
+    },
+    {
+      "title": "Close milestones 3 and 4 without your three lines?",
+      "why": "The portfolio rules keep a milestone open until the owner writes what happened, why, and what next. Neither has those lines yet.",
+      "options": [
+        {
+          "option": "Close them as they are",
+          "means": "An exception to the portfolio rule, for these two only."
+        },
+        {
+          "option": "Write the lines first",
+          "means": "Three short lines each. Good practice for explaining the results."
+        }
+      ],
+      "pick": "Close them as they are",
+      "because": "The write-ups are complete, and later milestones do not depend on the lines.",
+      "default": "They stay marked as waiting for the lines.",
+      "by": "2027-01-08"
+    }
+  ],
+  "goals": [
+    {
+      "name": "Finding people",
+      "now": "48%",
+      "target": "80%",
+      "state": "moving",
+      "at": 48,
+      "target_at": 80,
+      "draft": true,
+      "parts": [
+        {
+          "label": "Colour",
+          "now": "53%",
+          "at": 53
+        },
+        {
+          "label": "Heat",
+          "now": "48%",
+          "at": 48
+        }
+      ],
+      "source": "outputs/milestone-05-room/*-10pct-600steps-seed{7,8,9}/detection_metrics.json, recall at 1 false alarm per picture",
+      "history": [
+        {
+          "after": "Start",
+          "at": [
+            19,
+            28
+          ]
+        },
+        {
+          "after": "M4",
+          "at": [
+            50,
+            41
+          ]
+        },
+        {
+          "after": "M5 so far",
+          "at": [
+            53,
+            48
+          ]
+        }
+      ],
+      "note": "1 false alarm per picture"
+    },
+    {
+      "name": "Finding people at the hardest site",
+      "now": "10%",
+      "target": "60%",
+      "note": "Heat fails at Carnation",
+      "state": "problem",
+      "at": 10,
+      "target_at": 60,
+      "draft": true,
+      "parts": [
+        {
+          "label": "Colour",
+          "now": "38%",
+          "at": 38
+        },
+        {
+          "label": "Heat",
+          "now": "10%",
+          "at": 10
+        }
+      ],
+      "source": "outputs/milestone-05-room/*-10pct-600steps-seed{7,8,9}/detection_metrics.json, same measure, lowest site: colour FHL, heat Carnation",
+      "history": [
+        {
+          "after": "Start",
+          "at": [
+            16,
+            2
+          ]
+        },
+        {
+          "after": "M4",
+          "at": [
+            37,
+            4
+          ]
+        },
+        {
+          "after": "M5 so far",
+          "at": [
+            38,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Finding people with few false alarms",
+      "now": "19%",
+      "target": "50%",
+      "note": "1 false alarm per 10 pictures",
+      "state": "moving",
+      "at": 19,
+      "target_at": 50,
+      "draft": true,
+      "parts": [
+        {
+          "label": "Colour",
+          "now": "25%",
+          "at": 25
+        },
+        {
+          "label": "Heat",
+          "now": "19%",
+          "at": 19
+        }
+      ],
+      "source": "outputs/milestone-05-room/*-10pct-600steps-seed{7,8,9}/detection_metrics.json, recall at 0.1 false alarms per picture",
+      "history": [
+        {
+          "after": "Start",
+          "at": [
+            7,
+            10
+          ]
+        },
+        {
+          "after": "M4",
+          "at": [
+            24,
+            13
+          ]
+        },
+        {
+          "after": "M5 so far",
+          "at": [
+            25,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Learning from unlabelled footage",
+      "now": "Not tested",
+      "target": "half the labels, same score",
+      "note": "First of 3 repeats in",
+      "state": "untested",
+      "draft": true
+    }
+  ],
+  "milestones": [],
+  "log": [
+    {
+      "date": "2026-12-23",
+      "kind": "result",
+      "text": "First of three self-teaching repeats: colour went from 22 to 31 people found in every 100, heat from 52 to 50.",
+      "milestone": 5
+    },
+    {
+      "date": "2026-12-23",
+      "kind": "decision",
+      "text": "The self-teaching trial uses FHL for colour and MtErie for heat, where there is room to improve.",
+      "milestone": 5
+    },
+    {
+      "date": "2026-12-23",
+      "kind": "result",
+      "text": "The detector labelled footage by itself. Most of its boxes are right, but it skips most people.",
+      "milestone": 5
+    },
+    {
+      "date": "2026-12-23",
+      "kind": "decision",
+      "text": "The self-teaching test moved from 10% of the labels to 1%, because at 10% there was too little to gain.",
+      "milestone": 5
+    },
+    {
+      "date": "2026-12-23",
+      "kind": "problem",
+      "text": "Two runs crashed on pictures with nobody in them. Fixed and repeated.",
+      "milestone": 5
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "milestone",
+      "text": "Cutting pictures into pieces took the colour camera from 19 to 50 people found in every 100.",
+      "milestone": 4
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "milestone",
+      "text": "The heat camera's weak spot was explained: tiny people, barely warmer than the ground.",
+      "milestone": 3
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "decision",
+      "text": "The post about that finding goes public once the owner has rewritten it.",
+      "milestone": 3
+    },
+    {
+      "date": "2026-12-21",
+      "kind": "decision",
+      "text": "The plan restarted, with one milestone at a time and a stop line for each."
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "problem",
+      "text": "Cloud GPU access was refused and there was no other way to train."
+    },
+    {
+      "date": "2026-10-04",
+      "kind": "milestone",
+      "text": "A small ordinary detector beat the large pretrained model, and became the one to improve.",
+      "milestone": 2
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "milestone",
+      "text": "The data and the scoring were checked and fixed.",
+      "milestone": 1
+    }
+  ]
+}
