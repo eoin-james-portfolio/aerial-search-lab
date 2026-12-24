@@ -99,14 +99,14 @@ to 1.
 |---|---|---|---|---|---|---|---|
 | 01 | Build a fair test | Can the data and the scoring be trusted? | Finding people | One set of picture pairs, made by committed code and checked by eye. No flight in two splits. Scoring tested against hand-computed answers. A starting model chosen, and a write-up. | Missing: no stop condition was set | 2026-09-29 to 10-01 | done |
 | 02 | Set a score to beat | How well does a simple approach find people with few labels? | Finding people | A frozen large model and a fine-tuned detector scored on all four folds, both cameras, with 1, 5, 10 and 100% of the labels. The heat-camera input test done, and a write-up. | Missing: no stop condition was set | 2026-10-02 to 10-04 | done |
-| 03 | Map where it fails | Where does it miss people, and why? | Finding people at the hardest site | The reason is known and backed by pictures and numbers. Ruling out the first guess also counts. | Three working days on the question give no clear answer | 2026-12-21 to 12-22 | done |
-| 04 | Find smaller people | Does showing it more detail find more people? | Finding people | A clear yes or no on all four sites, repeated three times. Yes is a score gain of at least 0.10 in colour, or 0.05 in heat, in at least 3 of 4 folds. | The small trial gains under 0.04 in colour, or under 0.03 in heat | 2026-12-22 | done |
+| 03 | Map where it fails | Where does it miss people, and why? | Finding people at the hardest site | The reason is known and backed by pictures and numbers. Ruling out the first guess also counts. | Three working days on the question give no clear answer | 2026-12-21 to 12-22 | parked |
+| 04 | Find smaller people | Does showing it more detail find more people? | Finding people | A clear yes or no on all four sites, repeated three times. Yes is a score gain of at least 0.10 in colour, or 0.05 in heat, in at least 3 of 4 folds. | The small trial gains under 0.04 in colour, or under 0.03 in heat | 2026-12-22 | parked |
 | 05 | Learn from its own labels | Can the tool teach itself from footage nobody labelled? | Learning from unlabelled footage | A yes or no per camera. Yes: with 1% of the labels, a score gain of at least 0.05 over equal training on labels alone, in at least 3 of 4 folds, over three repeats. | Per camera: having all labels gains under 0.05 over few, the trial gains under 0.02, or it finds fewer people under 32 pixels after one change | 2026-12-22 to 2027-01-05 | live |
 | 06 | Cut false alarms | Does a larger model, adapted to drone footage, find more people at the same few false alarms? | Finding people with few false alarms | Compared with the best detector so far (04's pieces, 05's longer training) at 1% and 10% of the labels, four folds, three repeats, at one false alarm per picture and one per ten. A win is a score lead of at least one standard deviation over folds, in at least 3 of 4. | Three weeks or EUR 30 are spent without a win | 2027-01-06 to 01-26 | proposed |
 | 07 | Need half the labels | Can unlabelled footage halve the labels needed? | Learning from unlabelled footage | 5% of the labels plus unlabelled footage is compared with 10% and with 5% of the labels alone, four folds, three repeats. Matching 10% and beating 5% alone is a yes. | 5% of the labels alone already matches 10%, or a small trial at 1% of the labels, where there is most to gain, shows none | 2027-01-27 to 02-23 | proposed |
 
 - **Approved so far:** 01 to 05. **Next action:** finish 05's small trial, colour
-  at FHL and heat at MtErie (#396). The first of three repeats has started; the
+  at FHL and heat at MtErie (#396). The first of three repeats is scored; the
   other two wait for free GPU hours on 2026-12-26.
 - **Names and dates:** renamed on 2026-12-23 so that each name says what the
   milestone delivers; numbers and records are unchanged. 06 and 07 are drafts,
@@ -132,9 +132,9 @@ to 1.
   04's, because the longer training scored higher. It does not depend on 05's
   answer; 07 follows it so that the better of the two models is used.
 - **After each one:** the owner decides to go on, change course or stop. A clear
-  "no" is a result and gets written up. Proposed: the owner's three closing lines
-  follow a milestone and do not keep it open. 03 and 04 have none yet, and count as
-  `done` here only if that is approved.
+  "no" is a result and gets written up. 03 and 04 are `parked`: their
+  work is finished and checked, and the owner's three closing lines, which the
+  portfolio rules ask for, are still to come.
 - **Order:** 03 and 04 make the score fair, 05 is the cheapest test of the main
   idea, and 06 and 07 need rented or free graphics processors (GPUs).
 - **Technical names:** 04 tiling, and enlarging thermal frames; 05

@@ -1,6 +1,6 @@
 {
   "name": "Aerial search lab",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "artifact": {
     "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN",
     "slug": "2f5c2343-3c36-4e30-b05d-92e86c81bb71"
@@ -438,7 +438,22 @@
       "name": "Map where it fails",
       "start": "2026-12-21",
       "end": "2026-12-22",
-      "state": "done",
+      "state": "parked",
+      "waiting_for": "the owner's three closing lines",
+      "steps": [
+        {
+          "name": "Draw hits and misses on real pictures",
+          "done": true
+        },
+        {
+          "name": "Find the reason, with six test runs",
+          "done": true
+        },
+        {
+          "name": "Closing lines",
+          "done": false
+        }
+      ],
       "goal": "Finding people at the hardest site",
       "headline": "Tiny, faint people are the ones it misses",
       "line": "The heat camera finds almost nobody at the Carnation site. People there are far away and barely warmer than the ground.",
@@ -483,7 +498,7 @@
           ]
         }
       ],
-      "takeaway": "A strong link, not proof. The goal did not move here; the next step was to show the tool more detail.",
+      "takeaway": "A strong link, not proof. The goal did not move here; next came showing it more detail.",
       "went_wrong": "Carnation's few larger people are missed more often than size and faintness predict. That part is unexplained.",
       "story": [
         {
@@ -539,10 +554,25 @@
       "name": "Find smaller people",
       "start": "2026-12-22",
       "end": "2026-12-22",
-      "state": "done",
+      "state": "parked",
+      "waiting_for": "the owner's three closing lines",
+      "steps": [
+        {
+          "name": "Small trial",
+          "done": true
+        },
+        {
+          "name": "Full comparison",
+          "done": true
+        },
+        {
+          "name": "Closing lines",
+          "done": false
+        }
+      ],
       "goal": "Finding people",
       "headline": "Showing it more detail finds far more people",
-      "line": "Pictures are now cut into full-size pieces instead of being shrunk. One frame, before and after:",
+      "line": "Pictures are cut into full-size pieces, not shrunk. One frame, before and after:",
       "blocks": [
         {
           "type": "pics",
@@ -596,8 +626,8 @@
           "note": "With a tenth of the labels, at one false alarm per picture."
         }
       ],
-      "takeaway": "Kept. People under 16 pixels are still almost never found in colour.",
-      "went_wrong": "The heat camera only just passed: three sites of four, one by a hair. It gained nothing at Baker, and nobody knows why.",
+      "takeaway": "Kept. Colour still misses almost everyone under 16 pixels.",
+      "went_wrong": "Heat only just passed: three sites of four, one barely. No gain at Baker, reason unknown.",
       "story": [
         {
           "type": "heading",
