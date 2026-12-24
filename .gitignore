@@ -21,3 +21,6 @@ CLAUDE.local.md
 
 # Agent factory working copy (#301)
 .factory/
+
+# Footage pictures stay out of this public repository until publishing is approved
+status/img/
