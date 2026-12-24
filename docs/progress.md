@@ -33,7 +33,7 @@ Links: [#327](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/3
 
 `project.md` replaces the old roadmap: seven milestones, one live at a time, each
 with a question, a baseline and a result that would end it. A
-[status page](../status/) shows them on a timeline.
+[project page source](../status/project-page.json) holds their state.
 Links: [#321](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/321), [project.md](../project.md).
 
 ## 2026-10-24 · Frozen-head training can be sent to a small CPU cloud job

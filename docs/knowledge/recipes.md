@@ -58,7 +58,7 @@ gh issue view <n> --json title,body,labels,comments --jq \
    (.comments[] | "--- comment " + .createdAt, .body)'
 ```
 
-- Standing issue: "Meta" (#329) for tooling and process work. Decisions waiting on the owner are in `status/status.json`.
+- Standing issue: "Meta" (#329) for tooling and process work. Decisions waiting on the owner are in `status/project-page.json`.
 - Issues closed in the December 2026 reset carry `pre-reset-2026-12`; the old board (project 1) is closed and kept as history.
 
 ## Add an approach

@@ -11,8 +11,8 @@ money and decisions.
 |---|---|---|
 | **The path** | Milestones in plain words. Each answers one question, and each one makes the next possible | `project.md`, `milestones/` |
 | **The line** | A timeline read from left to right, with today marked and steps filling in | `status/` |
-| **The explainer** | One page per milestone: the problem, the milestone in brief, the work and what it found | Private page, linked from the status page |
-| **The asks** | What is needed from the owner, each with a reason, options, a suggestion, a default and a date | "Decisions waiting" on the status page |
+| **The explainer** | One page per milestone: the problem, the milestone in brief, the work and what it found | Private page, linked from `project.md` |
+| **The asks** | What is needed from the owner, each with a reason, options, a suggestion, a default and a date | "Needs you" on the project page |
 | **The freedom** | What the agents do without asking, and what always waits | Below |
 
 ## The loop
@@ -21,7 +21,7 @@ money and decisions.
    question, why it matters, what it will show, and what would stop it. The
    owner approves it.
 2. **Work freely.** The agents build, test and review.
-3. **Move the line.** The status page changes when a step finishes, a result
+3. **Move the line.** The project page changes when a step finishes, a result
    lands, a date moves, something blocks, or a decision opens or closes.
 4. **Explain it.** The explainer is ready before the milestone closes.
 5. **Decide.** The owner reads it and writes three lines: what happened, why,
@@ -67,10 +67,9 @@ reader can misread, or suggest wording that is not true.
 ## Keeping the line honest
 
 - `shared/aerial_search/tests/test_status.py` fails when a milestone Log is
-  newer than the status page, or a finished milestone has no explainer.
-- The page itself shows a warning when it is more than seven days old.
+  newer than the project page, or the page and `project.md` disagree.
 - The live page is a copy. After each merge that changes `status/`, it is
-  updated from `main` (`CLAUDE.md`, "Status page").
+  updated from `main` (`CLAUDE.md`, "Project page").
 
 ## The review after each milestone
 

@@ -43,21 +43,21 @@ as results come in.
 
 ## Goals
 
-For version 1. Proposed 2026-12-23, not yet approved. "Found" counts labelled
+For version 1. Agreed 2026-12-24. The targets are guesses. "Found" counts labelled
 people at a site the tool never trained on, with a tenth of the labels, as the
 mean of the four test sites unless the goal says otherwise. Each goal is judged on
 its weaker camera. Current values are in `status/project-page.json`.
 
 | Goal | Target | Why this target | Measured how | Status |
 |---|---|---|---|---|
-| Finding people | 80% | A guess; no published requirement was found (`docs/good-enough.md`) | People found at one false alarm per picture, each camera, three repeats | draft |
-| Finding people at the hardest site | 60% | A guess; an average hides a site where the tool fails | The same test, lowest of the four sites | draft |
-| Finding people with few false alarms | 50% | A guess; about today's level, with a tenth of the false alarms | The same test at one false alarm per ten pictures | draft |
-| Learning from unlabelled footage | half the labels, same score | Labels are the scarce part, so this is the project's main idea | 5% of the labels plus unlabelled footage against 10% of the labels, three repeats | draft |
+| Finding people | 80% | A guess; no published requirement was found (`docs/good-enough.md`) | People found at one false alarm per picture, each camera, three repeats | agreed 2026-12-24 |
+| Finding people at the hardest site | 60% | A guess; an average hides a site where the tool fails | The same test, lowest of the four sites | agreed 2026-12-24 |
+| Finding people with few false alarms | 50% | A guess; about today's level, with a tenth of the false alarms | The same test at one false alarm per ten pictures | agreed 2026-12-24 |
+| Learning from unlabelled footage | half the labels, same score | Labels are the scarce part, so this is the project's main idea | 5% of the labels plus unlabelled footage against 10% of the labels, three repeats | agreed 2026-12-24 |
 
 ## Done
 
-For version 1. Draft, not yet approved.
+For version 1. Agreed 2026-12-24.
 
 **Finished when**
 
@@ -102,21 +102,21 @@ to 1.
 | 03 | Map where it fails | Where does it miss people, and why? | Finding people at the hardest site | The reason is known and backed by pictures and numbers. Ruling out the first guess also counts. | Three working days on the question give no clear answer | 2026-12-21 to 12-22 | parked |
 | 04 | Find smaller people | Does showing it more detail find more people? | Finding people | A clear yes or no on all four sites, repeated three times. Yes is a score gain of at least 0.10 in colour, or 0.05 in heat, in at least 3 of 4 folds. | The small trial gains under 0.04 in colour, or under 0.03 in heat | 2026-12-22 | parked |
 | 05 | Learn from its own labels | Can the tool teach itself from footage nobody labelled? | Learning from unlabelled footage | A yes or no per camera. Yes: with 1% of the labels, a score gain of at least 0.05 over equal training on labels alone, in at least 3 of 4 folds, over three repeats. | Per camera: having all labels gains under 0.05 over few, the trial gains under 0.02, or it finds fewer people under 32 pixels after one change | 2026-12-22 to 2027-01-05 | live |
-| 06 | Cut false alarms | Does a larger model, adapted to drone footage, find more people at the same few false alarms? | Finding people with few false alarms | Compared with the best detector so far (04's pieces, 05's longer training) at 1% and 10% of the labels, four folds, three repeats, at one false alarm per picture and one per ten. A win is a score lead of at least one standard deviation over folds, in at least 3 of 4. | Three weeks or EUR 30 are spent without a win | 2027-01-06 to 01-26 | proposed |
-| 07 | Need half the labels | Can unlabelled footage halve the labels needed? | Learning from unlabelled footage | 5% of the labels plus unlabelled footage is compared with 10% and with 5% of the labels alone, four folds, three repeats. Matching 10% and beating 5% alone is a yes. | 5% of the labels alone already matches 10%, or a small trial at 1% of the labels, where there is most to gain, shows none | 2027-01-27 to 02-23 | proposed |
+| 06 | Cut false alarms | Does a larger model, adapted to drone footage, find more people at the same few false alarms? | Finding people with few false alarms | Compared with the best detector so far (04's pieces, 05's longer training) at 1% and 10% of the labels, four folds, three repeats, at one false alarm per picture and one per ten. A win is a score lead of at least one standard deviation over folds, in at least 3 of 4. | Three weeks or EUR 30 are spent without a win | 2027-01-06 to 01-26 | approved |
+| 07 | Need half the labels | Can unlabelled footage halve the labels needed? | Learning from unlabelled footage | 5% of the labels plus unlabelled footage is compared with 10% and with 5% of the labels alone, four folds, three repeats. Matching 10% and beating 5% alone is a yes. | 5% of the labels alone already matches 10%, or a small trial at 1% of the labels, where there is most to gain, shows none | 2027-01-27 to 02-23 | approved |
 
-- **Approved so far:** 01 to 05. **Next action:** finish 05's small trial, colour
+- **Approved:** all seven, 06 and 07 on 2026-12-24. **Next action:** finish 05's small trial, colour
   at FHL and heat at MtErie (#396). The first of three repeats is scored; the
   other two wait for free GPU hours on 2026-12-26.
 - **Names and dates:** renamed on 2026-12-23 so that each name says what the
-  milestone delivers; numbers and records are unchanged. 06 and 07 are drafts,
+  milestone delivers; numbers and records are unchanged. 06 and 07 were
   moved up to follow 05 without a gap.
-- **07, proposed change:** the comparison with 5% of the labels alone is added.
+- **07, change from the plan review:** the comparison with 5% of the labels alone is added.
   Milestone 05 found that 10% of the labels scores close to all of them, so 5%
   could match 10% without any unlabelled footage, and the test would prove nothing.
 - **Where the conditions come from:** 01 and 02 from their epics (#13, #14); 03 to
   05 from the milestone files, which hold them in full; 06 and 07 from the plan
-  review on #321, still drafts.
+  review on #321, with the changes below.
 - **01, one exception:** a site filmed in a single flight has validation frames
   from the same flight as its training frames, at least 250 frames apart
   (`docs/site-folds-review.md`). The test site is never shared.
@@ -124,7 +124,7 @@ to 1.
 - **05 was amended** on 2026-12-23, before any run at 1%: the plan at 10% of the
   labels had stopped for lack of room, and the owner chose 1%. The lines did not
   change. "One change" means the score cutoff or the ignored regions.
-- **06, proposed change:** the plan review covered the colour camera and one false
+- **06, change from the plan review:** the plan review covered the colour camera and one false
   alarm level. Both cameras and the stricter level are added because no milestone
   aimed at few false alarms, and the heat camera is the weaker one. That an adapted
   large model gives fewer false alarms is a guess to test.
@@ -143,7 +143,9 @@ to 1.
   [02](docs/milestones/off-the-shelf-bar.md),
   [03](milestones/03-show-what-we-have.md),
   [04](milestones/04-see-more-detail.md),
-  [05](milestones/05-learn-without-labels.md).
+  [05](milestones/05-learn-without-labels.md). Illustrated explainers, private to
+  the owner: [03](https://claude.ai/artifact/1MRPEwMocDkhXkMgP1CEpv),
+  [04](https://claude.ai/artifact/GhLyua8aKJLdNHGFudKsd2).
 - **Parked:** using both cameras together, a whole flight end to end, video
   models, running on the drone. Each returns only as a question with a stop
   line. The review behind this plan is on #321.
@@ -153,16 +155,17 @@ to 1.
 - **No approval needed:** code, tests, reviews, laptop runs (Apple M4, 24 GB)
   under 30 minutes, and free GPU hours, inside an approved milestone.
 - **Always the owner's call:** spending, deleting, publishing, and starting a
-  milestone that is not `approved`. None is approved in advance: 06 and 07 wait.
+  milestone that is not `approved`. 06 and 07 are approved to
+  run in turn; their spending is not.
 - **GPU:** Kaggle first, Modal as the fallback (decided 2026-12-18). The AWS
   SageMaker GPU quota is 0, so the SageMaker launcher is parked.
 - **Budget:** nothing is approved. Milestone 06 may ask for up to EUR 30. A request
   states what the laptop showed, what the run adds, and its cost. Limits per run
   and month are in `CLAUDE.md`.
 
-## Versions (draft, not yet approved)
+## Versions
 
-An outline. Only version 1 is planned in milestones; version 2 is planned when
+Version 1 was agreed on 2026-12-24. Versions 2 and 3 are a draft outline. Only version 1 is planned in milestones; version 2 is planned when
 version 1's results are in.
 
 | Version | The question | Finished when |
@@ -182,14 +185,14 @@ The way the owner and the agents work together is called Stepping Stones:
 - **Start of a session:** read this file, then the live milestone's file and
   its Log. That is the whole state; nothing lives only in a conversation.
 - **End of a session:** add a dated line to the milestone's Log: what was
-  done, what is next, what is blocked. Update `status/status.json`.
+  done, what is next, what is blocked. Update the project page.
 - **The board** is the org board "Portfolio" (project 15), as the domain
   rules set it out: issue types, org labels, one Milestone issue per
   milestone file with its work as sub-issues. Here: one experiment and one
   support task in progress at a time.
-- **Status and decisions** live in `status/status.json`, drawn as a timeline by
-  `status/index.html`. Decisions waiting on the owner are listed there, each
-  with what it unlocks, a default and a date.
+- **Status and decisions** live in `status/project-page.json`, which the project
+  page is drawn from. Decisions waiting on the owner are listed there, each
+  with options, a default and a date.
 - **Tooling and process work** goes on the one "Meta" issue. While a milestone
   is live it never takes the experiment's place, and no tooling pilot runs
   here.

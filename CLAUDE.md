@@ -6,17 +6,13 @@ A lab of approaches that detect people in drone RGB and thermal footage with few
 
 ## Start and end of a session
 - Start: `project.md`, then the live milestone's file in `milestones/` and its Log. That is the whole state.
-- End: add a dated line to that Log (done, next, blocked) and update `status/status.json`. Tooling ideas go on "Meta" (#329). Every new issue goes on the org board: `gh project item-add 15 --owner eoin-james-portfolio --url <issue-url>`.
+- End: add a dated line to that Log (done, next, blocked) and update the project page. Tooling ideas go on "Meta" (#329). Every new issue goes on the org board: `gh project item-add 15 --owner eoin-james-portfolio --url <issue-url>`.
 
 ## Project page
 Goals, milestones and what done means are in `project.md`; the page's facts are in `status/project-page.json`. Use the `portfolio-project-management:run-project` skill to pick up the work, and when a step finishes, a result lands, a run fails, a date moves, the owner is needed, or a milestone ends.
-
-## Status page
-- How the project is run with its owner, what an explainer page holds, and the review after each milestone: `docs/stepping-stones.md`.
-- `status/status.json` holds the state in plain words: now, next, timeline, decisions waiting on the owner, what changed. `status/index.html` draws it at https://claude.ai/artifact/WdKj7HrQn1ktsyEKbXvNUM (private to the owner).
-- Update it in the same PR when a step finishes, a result lands, a date moves, something blocks, or a decision opens or closes. After the merge, publish both files to artifact `efeb5650-e8cd-493f-9304-59dc066f748e` and read any comments left on the page.
-- A decision states why it matters, what it unlocks, the options, a suggestion, the default and a date. Something that more access, money or hardware would speed up is a decision too.
-- Asked "how are things going?": refresh the file, then answer in this order: what changed since the last update, where the live milestone stands against its end date, what is needed from the owner, what comes next. Link the page.
+- The page is https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN (private to the owner). Change the JSON in the same PR as the work; after the merge, update the page and read any comments left on it.
+- How the project is run with its owner, and the review after each milestone: `docs/stepping-stones.md`.
+- Asked "how are things going?": answer in this order: what changed, where the live milestone stands against its end date, what is needed from the owner, what comes next. Link the page.
 
 ## Run
 - Set up: `uv sync --dev` (a fresh worktree has no environment)

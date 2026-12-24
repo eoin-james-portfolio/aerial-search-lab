@@ -58,28 +58,6 @@
   },
   "requests": [
     {
-      "title": "Approve the goals, the end point and the plan?",
-      "why": "Everything on Home marked draft is a suggestion: four goals, what finishes the project, and milestones 6 and 7.",
-      "options": [
-        {
-          "option": "Approve as version 1",
-          "means": "The project has an agreed end. The 80%, 60% and 50% targets stay guesses, and missing them is allowed."
-        },
-        {
-          "option": "Approve all but the targets",
-          "means": "The plan is set. The numbers wait for a rescue team's view."
-        },
-        {
-          "option": "Change something",
-          "means": "Say which goal, target or milestone is wrong."
-        }
-      ],
-      "pick": "Approve as version 1",
-      "because": "The project ends by answering its question, not by hitting a guessed number.",
-      "default": "All of it stays a draft. Milestone 5 goes on.",
-      "by": "2027-01-05"
-    },
-    {
       "title": "Rewrite the first public post in your own words?",
       "why": "It explains why the heat camera fails at one site, with pictures. The draft is ready, and it would be the project's first public result.",
       "options": [
@@ -114,6 +92,24 @@
       "because": "The write-ups are complete, and later milestones do not depend on the lines.",
       "default": "They stay marked as waiting for the lines.",
       "by": "2027-01-08"
+    },
+    {
+      "title": "Keep versions 2 and 3 as the outline?",
+      "why": "Version 1 proves the idea. Version 2 would make it good enough to use, and version 3 would run it with a live drone. Only version 1 is agreed.",
+      "options": [
+        {
+          "option": "Approve the outline",
+          "means": "The direction is set. Finish lines wait until a rescue team has been asked."
+        },
+        {
+          "option": "Change it",
+          "means": "Say what version 2 or 3 should be instead."
+        }
+      ],
+      "pick": "Approve the outline",
+      "because": "Nothing in version 1 depends on it, and it says what comes after.",
+      "default": "It stays a draft.",
+      "by": "2027-01-08"
     }
   ],
   "goals": [
@@ -124,7 +120,6 @@
       "state": "moving",
       "at": 48,
       "target_at": 80,
-      "draft": true,
       "parts": [
         {
           "label": "Colour",
@@ -171,7 +166,6 @@
       "state": "problem",
       "at": 10,
       "target_at": 60,
-      "draft": true,
       "parts": [
         {
           "label": "Colour",
@@ -217,7 +211,6 @@
       "state": "moving",
       "at": 19,
       "target_at": 50,
-      "draft": true,
       "parts": [
         {
           "label": "Colour",
@@ -260,8 +253,7 @@
       "now": "Not tested",
       "target": "half the labels, same score",
       "note": "First of 3 repeats in",
-      "state": "untested",
-      "draft": true
+      "state": "untested"
     }
   ],
   "milestones": [
@@ -927,7 +919,7 @@
         {
           "type": "bars",
           "title": "People found, of every 100",
-          "note": "At one false alarm per ten pictures, with a tenth of the labels. Dashed line: the draft target of 50.",
+          "note": "At one false alarm per ten pictures, with a tenth of the labels. Dashed line: the target of 50.",
           "max": 100,
           "target": 50,
           "items": [
@@ -969,7 +961,7 @@
         },
         {
           "type": "text",
-          "text": "The first plan covered the colour camera only. Both cameras and the stricter false-alarm level are proposed, because no other milestone aims at false alarms."
+          "text": "The first plan covered the colour camera only. Both cameras and the stricter false-alarm level were added, because no other milestone aims at false alarms."
         },
         {
           "type": "text",
@@ -1041,6 +1033,11 @@
     }
   ],
   "log": [
+    {
+      "date": "2026-12-24",
+      "kind": "decision",
+      "text": "The goals, the end point and milestones 6 and 7 were agreed as version 1."
+    },
     {
       "date": "2026-12-23",
       "kind": "result",
