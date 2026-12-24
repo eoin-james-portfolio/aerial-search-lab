@@ -127,6 +127,15 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-24 · **The go or stop is now a script, `tools/self_training_verdict.py`,
+  written before seeds 8 and 9 run (#396).** It re-scores every run from its saved
+  predictions, refuses a missing seed, an unclean run or arms that differ in more than
+  the self-made labels, then applies the Kill lines to the mean of the three seeds.
+  **The harm line had no exact reading, so it is fixed here:** recall of people under
+  32 px at 1 false alarm per image, C minus B, mean of three seeds; any fall means
+  `change`. A gain under 0.02 is a stop whatever the recall. Seed 7 had been seen when
+  this was chosen: its recall rose in RGB and fell in thermal.
+  Next: seeds 8 and 9 after the 2026-12-26 refresh. Blocked: free GPU hours until then.
 - 2026-12-23 · **Trial, seed 7 of 3: the pipeline works on a GPU; no go or stop yet
   (#396).** Runs at `d3b1d19`, clean. Both labellers are the same models as step 2's.
 
