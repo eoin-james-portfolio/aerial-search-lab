@@ -1,0 +1,102 @@
+"""Run `kaggle_job.py` on Modal, for when Kaggle's free GPU hours have run out.
+
+    modal run tools/modal_job.py --commit <sha> --plans milestone-05-trial \
+        --camera thermal --fold 210417_MtErie --seeds 8,9
+
+One seed is one job on one Tesla T4, two at most at the same time. Several plans,
+separated by commas, run one after another in the same job. The job file is the
+one at <commit>, changed only in the GPU number: Kaggle's machine has two GPUs,
+this one has one. Results go to a private volume; a job already there is refused.
+"""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import modal  # ty: ignore[import-not-found]  (a user-level tool, not a repo dependency)
+
+EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": "", "cameras": []}'
+GPU_NUMBER = '{"CUDA_VISIBLE_DEVICES": str(gpu)}'
+CAP = 5400  # seconds after which a plan starts no new run
+LIMIT = 9000  # seconds after which Modal ends the whole job: the cost ceiling
+
+app = modal.App("aerial-search-lab-jobs")
+image = (
+    modal.Image.debian_slim(python_version="3.12").apt_install("git").pip_install("uv")
+)
+footage = modal.Volume.from_name("aerial-search-lab-wisard")
+results = modal.Volume.from_name("aerial-search-lab-results", create_if_missing=True)
+
+
+@app.function(
+    image=image,
+    gpu="T4",
+    cpu=4,
+    memory=16384,
+    timeout=LIMIT,
+    max_containers=2,
+    single_use_containers=True,
+    retries=0,
+    volumes={"/kaggle/input": footage.read_only(), "/results": results},
+)
+def run_job(name: str, sources: dict[str, str]) -> dict:
+    """Run each plan's job file; stop at the first plan with a failed run."""
+    out = Path("/results") / name
+    if out.exists():
+        return {"name": name, "refused": "already on the results volume"}
+    out.mkdir()
+    results.commit()
+    done: dict = {"name": name}
+    for plan, source in sources.items():
+        working = Path("/kaggle/working")
+        for old in (working, Path("/tmp/repo"), Path("/tmp/m")):
+            shutil.rmtree(old, ignore_errors=True)
+        working.mkdir(parents=True)
+        Path("/tmp/job.py").write_text(source)
+        job = subprocess.run(
+            ["python", "/tmp/job.py"], text=True, capture_output=True, check=False
+        )
+        shutil.copytree(working, out / plan)
+        (out / plan / "log.txt").write_text(job.stdout + job.stderr)
+        results.commit()
+        report = json.loads((out / plan / "report.json").read_text())
+        runs = {key: value for key, value in report.items() if "-seed" in key}
+        done[plan] = {"rc": job.returncode, "s": report.get("total_s"), "runs": runs}
+        failed = [r for r in runs.values() if not isinstance(r, dict) or r["rc"]]
+        if job.returncode or failed or not runs:
+            break
+    return done
+
+
+@app.local_entrypoint()
+def main(commit: str, plans: str, camera: str, fold: str, seeds: str) -> None:
+    if len(commit) != 40:
+        raise SystemExit("commit must be the full 40-character SHA")
+    base = subprocess.run(
+        ["git", "show", f"{commit}:tools/kaggle_job.py"],
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout
+    if base.count(EMPTY_JOB) != 1 or base.count(GPU_NUMBER) != 1:
+        raise SystemExit(
+            "kaggle_job.py at this commit does not hold the expected lines"
+        )
+    base = base.replace(GPU_NUMBER, '{"CUDA_VISIBLE_DEVICES": "0"}')
+    calls = []
+    for seed in seeds.split(","):
+        sources = {}
+        for plan in plans.split(","):
+            job = {
+                "commit": commit,
+                "folds": [fold],
+                "seeds": [int(seed)],
+                "cap": CAP,
+                "plan": plan,
+                "cameras": [camera],
+            }
+            sources[plan] = base.replace(EMPTY_JOB, f"JOB = {job!r}")
+        calls.append((f"{camera}-{fold}-s{seed}-{commit[:7]}", sources))
+    for outcome in run_job.starmap(calls, return_exceptions=True):
+        print(outcome, flush=True)

@@ -261,6 +261,28 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
   the verdict with its numbers. It reads `outputs/milestone-05-trial` and arm B in
   `outputs/milestone-05-room-1pct`, and needs seeds 7, 8 and 9.
 
+## Run on a GPU when Kaggle's hours are used up (Modal, #417)
+
+- **What it does.** `tools/modal_job.py` runs the same job file as Kaggle on one
+  Modal T4, one job per seed and two at a time. It costs money beyond the
+  workspace's monthly credit: check `modal billing report --for "this month"`
+  first. A job is ended after 2.5 hours.
+- **Needs:** the `modal` command signed in (`uv tool install modal`), and the
+  private volume `aerial-search-lab-wisard` holding the packed footage and
+  manifests that the Kaggle dataset was made from.
+- **Start** the trial and its arm B for two seeds:
+
+```
+modal run --detach tools/modal_job.py --commit $(git rev-parse origin/main) \
+  --plans milestone-05-trial,milestone-05-room-1pct \
+  --camera thermal --fold 210417_MtErie --seeds 8,9
+```
+
+- **Fetch:** `modal volume get aerial-search-lab-results <job name> <dir>`. Each plan
+  has its own `report.json`, `log.txt` and `runs.tar.gz`.
+- **Do not mix services inside a comparison.** Run every arm of a seed on the same
+  one.
+
 ## Run on the cloud GPU (SageMaker, #113)
 
 - **Cloud run (SageMaker, #113).** For a run too long for the laptop. The

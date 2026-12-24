@@ -127,6 +127,14 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-24 · **Seeds 8 and 9 move to Modal instead of waiting for Kaggle's hours
+  (#396, #417).** Same GPU type (Tesla T4), commit (`d3b1d19`), packages and footage
+  checksums. Arm B for these seeds was trained on Kaggle, so it runs again on Modal.
+  **Fixed before either seed ran:** the go or stop is read on pairs from one machine
+  (seed 7 Kaggle, seeds 8 and 9 Modal); the reading with Kaggle's arm B is reported
+  beside it; the two services' arm B runs are compared, and a gap over 0.02
+  `ap_iou25` on a seed is reported as a machine effect.
+  Next: the runs, then the script's verdict. Blocked: nothing.
 - 2026-12-24 · **The go or stop is now a script, `tools/self_training_verdict.py`,
   written before seeds 8 and 9 run (#396).** It re-scores every run from its saved
   predictions, refuses a missing seed, an unclean run or arms that differ in more than
