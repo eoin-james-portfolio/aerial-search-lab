@@ -8,6 +8,9 @@ A lab of approaches that detect people in drone RGB and thermal footage with few
 - Start: `project.md`, then the live milestone's file in `milestones/` and its Log. That is the whole state.
 - End: add a dated line to that Log (done, next, blocked) and update `status/status.json`. Tooling ideas go on "Meta" (#329). Every new issue goes on the org board: `gh project item-add 15 --owner eoin-james-portfolio --url <issue-url>`.
 
+## Project page
+Goals, milestones and what done means are in `project.md`; the page's facts are in `status/project-page.json`. Use the `portfolio-project-management:run-project` skill to pick up the work, and when a step finishes, a result lands, a run fails, a date moves, the owner is needed, or a milestone ends.
+
 ## Status page
 - How the project is run with its owner, what an explainer page holds, and the review after each milestone: `docs/stepping-stones.md`.
 - `status/status.json` holds the state in plain words: now, next, timeline, decisions waiting on the owner, what changed. `status/index.html` draws it at https://claude.ai/artifact/WdKj7HrQn1ktsyEKbXvNUM (private to the owner).

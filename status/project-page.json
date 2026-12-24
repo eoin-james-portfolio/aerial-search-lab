@@ -736,6 +736,308 @@
           }
         ]
       }
+    },
+    {
+      "name": "Learn from its own labels",
+      "start": "2026-12-22",
+      "end": "2027-01-05",
+      "state": "live",
+      "goal": "Learning from unlabelled footage",
+      "steps": [
+        {
+          "name": "Is there anything to gain with a tenth of the labels? Too little",
+          "done": true
+        },
+        {
+          "name": "Is there anything to gain with 1% of the labels? Yes",
+          "done": true
+        },
+        {
+          "name": "Check the boxes it draws for itself",
+          "done": true
+        },
+        {
+          "name": "Small trial with each camera",
+          "done": false
+        },
+        {
+          "name": "Full comparison at four sites",
+          "done": false
+        }
+      ],
+      "headline": "The detector's own labels are mostly right, but few",
+      "line": "It labelled unseen footage by itself. In colour, 9 in 10 of its boxes are right, but they cover only 17 of every 100 people.",
+      "blocks": [
+        {
+          "type": "pics",
+          "items": [
+            {
+              "image": "self-right.jpg",
+              "alt": "A sitting person seen from behind, boxed in green",
+              "title": "Right",
+              "caption": "A person.",
+              "tone": "done"
+            },
+            {
+              "image": "self-missed.jpg",
+              "alt": "A small person on dry grass, boxed in red",
+              "title": "Missed",
+              "caption": "Too small.",
+              "tone": "bad"
+            },
+            {
+              "image": "self-wrong.jpg",
+              "alt": "A twig in snow, boxed in red",
+              "title": "Wrong",
+              "caption": "A twig. Clear examples picked.",
+              "tone": "bad"
+            }
+          ]
+        }
+      ],
+      "takeaway": "First of three repeats: colour gained, heat did not. Go or stop needs all three.",
+      "went_wrong": "The first plan, with a tenth of the labels, stopped: having every label barely did better. The test moved to 1% of the labels.",
+      "story": [
+        {
+          "type": "heading",
+          "text": "The idea"
+        },
+        {
+          "type": "text",
+          "text": "The tool learns from a few labelled pictures, draws boxes on the rest, then learns again from both. If that works, footage nobody labelled becomes useful."
+        },
+        {
+          "type": "heading",
+          "text": "First, is there anything to gain?"
+        },
+        {
+          "type": "text",
+          "text": "If having every label barely helps, self-made labels cannot help either. The line was a gain of 0.05 in detection score, on a scale from 0 to 1. With a tenth of the labels the gain was 0.03, so that plan stopped. With 1% of the labels, 30 to 70 pictures, it was 0.19 for colour and 0.09 for heat, so the work went on."
+        },
+        {
+          "type": "heading",
+          "text": "A side benefit"
+        },
+        {
+          "type": "text",
+          "text": "These runs trained for twice as long as before. With a tenth of the labels that took colour from 50 to 53 people found in every 100, and heat from 41 to 48."
+        },
+        {
+          "type": "heading",
+          "text": "Then, are its own boxes any good?"
+        },
+        {
+          "type": "bars",
+          "title": "Of every 100 people, boxed by the tool itself",
+          "max": 100,
+          "items": [
+            {
+              "label": "Colour",
+              "value": 17,
+              "tone": "now",
+              "text": "17"
+            },
+            {
+              "label": "Heat",
+              "value": 24,
+              "tone": "now",
+              "text": "24"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "In seven of eight runs, 88 to 99% of the boxes were right. Heat with Baker held out was 60% right. In colour, only 1 or 2 of every 100 people under 32 pixels got a box."
+        },
+        {
+          "type": "text",
+          "text": "Two runs crashed on pictures with nobody in them. The training code was fixed and the runs repeated."
+        },
+        {
+          "type": "heading",
+          "text": "The first of three repeats"
+        },
+        {
+          "type": "text",
+          "text": "Colour at FHL rose from 22 to 31 people found in every 100. Heat at MtErie went from 52 to 50. Neither decides anything: in colour, labels alone reached 30 in another repeat, and about half the gain in detection score was there before any self-made box was used."
+        },
+        {
+          "type": "heading",
+          "text": "What could go wrong next"
+        },
+        {
+          "type": "text",
+          "text": "People it misses could be taught as background. Doubtful places are therefore left out of training, but that does not catch them all: in the colour run tested on FHL, 14% of the small people in the training pictures would still be taught as background."
+        },
+        {
+          "type": "heading",
+          "text": "The numbers in the end conditions"
+        },
+        {
+          "type": "text",
+          "text": "A fold is a test on one site the tool never trained on; there are four. The score is a detection score from 0 to 1. The lines were set when the plan was for 10% of the labels, and kept when it moved to 1%, before any run at 1%."
+        }
+      ],
+      "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/milestones/05-learn-without-labels.md",
+      "tries": {
+        "measure": "people found of every 100, colour camera / heat camera",
+        "rows": [
+          {
+            "change": "First try at one site (2 runs)",
+            "result": "Failed",
+            "outcome": "Crashed on pictures with nobody in them. Fixed and repeated",
+            "failed": true
+          },
+          {
+            "change": "Trained with a tenth of the labels (24 runs)",
+            "result": "53% / 48%",
+            "outcome": "The best so far with few labels"
+          },
+          {
+            "change": "Trained with every label (24 runs)",
+            "result": "58% / 50%",
+            "outcome": "Barely better than a tenth, so that plan stopped"
+          },
+          {
+            "change": "Trained with 1% of the labels (24 runs)",
+            "result": "38% / 41%",
+            "outcome": "Clearly worse than every label, so self-teaching has room to help"
+          },
+          {
+            "change": "The detector labels footage by itself (8 runs)",
+            "result": "17% / 24%",
+            "outcome": "People it put a box on. Most boxes are right"
+          },
+          {
+            "change": "Taught with its own boxes (1 of 3 repeats)",
+            "result": "31% / 50%",
+            "outcome": "One site each. Labels alone: 22% / 52%"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cut false alarms",
+      "start": "2027-01-06",
+      "end": "2027-01-26",
+      "state": "planned",
+      "goal": "Finding people with few false alarms",
+      "line": "In milestone 2 the big model lost, but it was used unchanged. Adapted, it may tell people from rocks better. That is a guess.",
+      "blocks": [
+        {
+          "type": "bars",
+          "title": "People found, of every 100",
+          "note": "At one false alarm per ten pictures, with a tenth of the labels. Dashed line: the draft target of 50.",
+          "max": 100,
+          "target": 50,
+          "items": [
+            {
+              "label": "Colour: big model, unchanged",
+              "value": 3,
+              "tone": "before",
+              "text": "3"
+            },
+            {
+              "label": "Colour: detector now",
+              "value": 25,
+              "tone": "now",
+              "text": "25"
+            },
+            {
+              "label": "Heat: big model, unchanged",
+              "value": 4,
+              "tone": "before",
+              "text": "4"
+            },
+            {
+              "label": "Heat: detector now",
+              "value": 19,
+              "tone": "now",
+              "text": "19"
+            }
+          ]
+        }
+      ],
+      "story": [
+        {
+          "type": "heading",
+          "text": "The plan"
+        },
+        {
+          "type": "text",
+          "text": "SigLIP 2 is adapted with LoRA, a light way to retrain part of a large model, on the same labels. It is then compared side by side with the best detector so far."
+        },
+        {
+          "type": "text",
+          "text": "The first plan covered the colour camera only. Both cameras and the stricter false-alarm level are proposed, because no other milestone aims at false alarms."
+        },
+        {
+          "type": "text",
+          "text": "The unchanged big model was trained once, and the detector three times. The detector in the chart has trained longer than milestone 4's, so its numbers are higher."
+        },
+        {
+          "type": "heading",
+          "text": "What it needs"
+        },
+        {
+          "type": "text",
+          "text": "About three weeks and up to EUR 30 of GPU time, asked for before it is spent."
+        }
+      ]
+    },
+    {
+      "name": "Need half the labels",
+      "start": "2027-01-27",
+      "end": "2027-02-23",
+      "state": "planned",
+      "goal": "Learning from unlabelled footage",
+      "line": "More labels find more people, but the gain shrinks. The aim is to get there with fewer.",
+      "blocks": [
+        {
+          "type": "bars",
+          "title": "Colour: people found, of every 100",
+          "note": "By share of the labels used, same length of training.",
+          "max": 100,
+          "items": [
+            {
+              "label": "1% of labels",
+              "value": 38,
+              "tone": "before",
+              "text": "38"
+            },
+            {
+              "label": "10% of labels",
+              "value": 53,
+              "tone": "before",
+              "text": "53"
+            },
+            {
+              "label": "All labels",
+              "value": 58,
+              "tone": "before",
+              "text": "58"
+            }
+          ]
+        }
+      ],
+      "story": [
+        {
+          "type": "heading",
+          "text": "The plan"
+        },
+        {
+          "type": "text",
+          "text": "The tool first learns from unlabelled footage, then from 5% of the labels. It passes if it matches the score with 10% and beats 5% of the labels alone."
+        },
+        {
+          "type": "heading",
+          "text": "Why it might fail"
+        },
+        {
+          "type": "text",
+          "text": "With 10% of the labels the detector already scores close to having them all. If 5% alone matches 10%, there is nothing left for unlabelled footage to add, so that is checked first."
+        }
+      ]
     }
   ],
   "log": [
