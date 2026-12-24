@@ -433,6 +433,309 @@
           }
         ]
       }
+    },
+    {
+      "name": "Map where it fails",
+      "start": "2026-12-21",
+      "end": "2026-12-22",
+      "state": "parked",
+      "waiting_for": "the owner's three closing lines",
+      "steps": [
+        {
+          "name": "Draw hits and misses on real pictures",
+          "done": true
+        },
+        {
+          "name": "Find the reason, with six test runs",
+          "done": true
+        },
+        {
+          "name": "Closing lines",
+          "done": false
+        }
+      ],
+      "goal": "Finding people at the hardest site",
+      "headline": "Tiny, faint people are the ones it misses",
+      "line": "The heat camera finds almost nobody at the Carnation site. People there are far away and barely warmer than the ground.",
+      "blocks": [
+        {
+          "type": "pics",
+          "items": [
+            {
+              "image": "fhl-heat.jpg",
+              "alt": "A bright person on dark ground, boxed in green",
+              "title": "FHL site: found",
+              "caption": "Larger and brighter. 29% found at this site.",
+              "tone": "done"
+            },
+            {
+              "image": "carnation-heat.jpg",
+              "alt": "A faint person on bright speckled ground, boxed in red",
+              "title": "Carnation site: missed",
+              "caption": "Tiny and faint. 1% found at this site.",
+              "tone": "bad"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": "FHL's larger people: found, of every 100",
+          "note": "With every label, at one false alarm per picture. Frames picked for clarity, same scale.",
+          "max": 100,
+          "items": [
+            {
+              "label": "Brightest quarter",
+              "value": 63,
+              "tone": "done",
+              "text": "63"
+            },
+            {
+              "label": "Faintest quarter",
+              "value": 24,
+              "tone": "bad",
+              "text": "24"
+            }
+          ]
+        }
+      ],
+      "takeaway": "A strong link, not proof. The goal did not move here; next came showing it more detail.",
+      "went_wrong": "Carnation's few larger people are missed more often than size and faintness predict. That part is unexplained.",
+      "story": [
+        {
+          "type": "heading",
+          "text": "The problem"
+        },
+        {
+          "type": "text",
+          "text": "With every label, the heat camera found some people at three test sites and almost nobody at the fourth. A rescue team has to know when that will happen."
+        },
+        {
+          "type": "heading",
+          "text": "Two suspects"
+        },
+        {
+          "type": "text",
+          "text": "94% of the people at Carnation are under 16 pixels. Size alone was not enough, because larger people there were missed too. The second suspect was faintness: sunlit ground can be as warm as a person."
+        },
+        {
+          "type": "heading",
+          "text": "The check"
+        },
+        {
+          "type": "text",
+          "text": "FHL has enough people of every kind to test this. Among its larger people, the brightest quarter was found 63 times in 100 and the faintest quarter 24. The line was set before the runs: under half as often. It was passed, which shows a link and not a proven cause."
+        },
+        {
+          "type": "text",
+          "text": "Where Carnation's people could be matched to FHL people of the same size and faintness, they were missed about as often. A third of them had no match and were not tested."
+        },
+        {
+          "type": "heading",
+          "text": "How sure"
+        },
+        {
+          "type": "text",
+          "text": "Neighbouring video frames are alike, so the effect is likely rather than certain. It is strong for people of 16 to 24 pixels and weak above that. A separate reviewer recomputed the numbers and agreed."
+        }
+      ],
+      "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/milestones/03-show-what-we-have.md",
+      "tries": {
+        "measure": "people found by the heat camera, at the Carnation site / the FHL site",
+        "rows": [
+          {
+            "change": "Heat camera, all labels, two sites (6 runs)",
+            "result": "1% / 29%",
+            "outcome": "Carnation / FHL. Shows where it fails"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Find smaller people",
+      "start": "2026-12-22",
+      "end": "2026-12-22",
+      "state": "parked",
+      "waiting_for": "the owner's three closing lines",
+      "steps": [
+        {
+          "name": "Small trial",
+          "done": true
+        },
+        {
+          "name": "Full comparison",
+          "done": true
+        },
+        {
+          "name": "Closing lines",
+          "done": false
+        }
+      ],
+      "goal": "Finding people",
+      "headline": "Showing it more detail finds far more people",
+      "line": "Pictures are cut into full-size pieces, not shrunk. One frame, before and after:",
+      "blocks": [
+        {
+          "type": "pics",
+          "items": [
+            {
+              "image": "baker-before.jpg",
+              "alt": "Four labelled people in snow, one boxed green",
+              "title": "Before: 1 of 4",
+              "caption": "Red: missed. 1 stray box on a found person not drawn.",
+              "tone": "before"
+            },
+            {
+              "image": "baker-after.jpg",
+              "alt": "The same frame, three boxed green",
+              "title": "After: 3 of 4",
+              "caption": "Green: found. 1 duplicate box not drawn.",
+              "tone": "now"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": "People found, of every 100",
+          "max": 100,
+          "items": [
+            {
+              "label": "Colour before",
+              "value": 19,
+              "tone": "before",
+              "text": "19"
+            },
+            {
+              "label": "Colour after",
+              "value": 50,
+              "tone": "now",
+              "text": "50"
+            },
+            {
+              "label": "Heat before",
+              "value": 28,
+              "tone": "before",
+              "text": "28"
+            },
+            {
+              "label": "Heat after",
+              "value": 41,
+              "tone": "now",
+              "text": "41"
+            }
+          ],
+          "note": "With a tenth of the labels, at one false alarm per picture."
+        }
+      ],
+      "takeaway": "Kept. Colour still misses almost everyone under 16 pixels.",
+      "went_wrong": "Heat only just passed: three sites of four, one barely. No gain at Baker, reason unknown.",
+      "story": [
+        {
+          "type": "heading",
+          "text": "The problem"
+        },
+        {
+          "type": "text",
+          "text": "Every picture was shrunk before the tool looked at it, so a distant person became a few dots."
+        },
+        {
+          "type": "heading",
+          "text": "What was tried"
+        },
+        {
+          "type": "text",
+          "text": "Each picture is cut into overlapping pieces at full size, each piece is searched, and the answers are joined. Heat pictures are small already, so their pieces are also enlarged two times."
+        },
+        {
+          "type": "text",
+          "text": "A small trial on each camera came first, with a stop line set beforehand. Both passed, so the full comparison ran: 48 runs, four sites, three repeats."
+        },
+        {
+          "type": "heading",
+          "text": "What was seen"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Site",
+            "Colour before",
+            "Colour after",
+            "Heat before",
+            "Heat after"
+          ],
+          "rows": [
+            [
+              "MtErie",
+              "20%",
+              "60%",
+              "34%",
+              "69%"
+            ],
+            [
+              "Carnation",
+              "21%",
+              "46%",
+              "2%",
+              "4%"
+            ],
+            [
+              "FHL",
+              "16%",
+              "37%",
+              "24%",
+              "39%"
+            ],
+            [
+              "Baker",
+              "21%",
+              "58%",
+              "51%",
+              "50%"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Colour gained at every site. Heat at Carnation stayed unusable; longer training later took it from 4% to 10%. The starting detector was run again on the GPU, three times, so its scores differ slightly from milestone 2."
+        },
+        {
+          "type": "heading",
+          "text": "What it costs"
+        },
+        {
+          "type": "text",
+          "text": "One 4K picture is now 72 looks instead of one. That matters later, if the tool has to keep up with a live drone."
+        },
+        {
+          "type": "heading",
+          "text": "How sure"
+        },
+        {
+          "type": "text",
+          "text": "A separate reviewer recomputed all 48 runs from the saved predictions and found no difference. The frame above was chosen because it is close to the site's average, before and after."
+        }
+      ],
+      "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/milestones/04-see-more-detail.md",
+      "tries": {
+        "measure": "people found of every 100, colour camera / heat camera",
+        "rows": [
+          {
+            "change": "Heat runs on the free GPU, first try",
+            "result": "Failed",
+            "outcome": "Out of memory. Fixed",
+            "failed": true
+          },
+          {
+            "change": "Shrunk pictures, repeated on the GPU (24 runs)",
+            "result": "19% / 28%",
+            "outcome": "The score to compare with"
+          },
+          {
+            "change": "Full-size pieces, heat enlarged 2 times (24 runs)",
+            "result": "50% / 41%",
+            "outcome": "Kept"
+          }
+        ]
+      }
     }
   ],
   "log": [
