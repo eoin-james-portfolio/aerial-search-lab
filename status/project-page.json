@@ -264,7 +264,177 @@
       "draft": true
     }
   ],
-  "milestones": [],
+  "milestones": [
+    {
+      "name": "Build a fair test",
+      "start": "2026-09-29",
+      "end": "2026-10-01",
+      "state": "done",
+      "goal": "Finding people",
+      "headline": "The test data was wrong, and is now fixed",
+      "line": "Some colour and heat pictures were matched to the wrong moment, and the tests were not on unseen sites.",
+      "blocks": [
+        {
+          "type": "pics",
+          "items": [
+            {
+              "image": "pair-colour.jpg",
+              "alt": "Four people on a rocky clearing, in colour",
+              "title": "Colour camera",
+              "caption": "MtErie site, first frame."
+            },
+            {
+              "image": "pair-heat.jpg",
+              "alt": "The same clearing in the heat camera",
+              "title": "Heat camera",
+              "caption": "The same moment, now matched correctly.",
+              "tone": "done"
+            }
+          ]
+        }
+      ],
+      "takeaway": "Scores can be believed: every test uses a site and day the tool never saw.",
+      "went_wrong": "Two sets of matched pictures were wrong. About 6% of people in heat pictures and 1% in colour have no label. Some flights are still shared between training and tuning, never with the test.",
+      "story": [
+        {
+          "type": "heading",
+          "text": "The problem"
+        },
+        {
+          "type": "text",
+          "text": "A score only means something if the test is fair. The two cameras have to show the same moment, the test site has to be new to the tool, and the labels have to be right."
+        },
+        {
+          "type": "heading",
+          "text": "What was wrong"
+        },
+        {
+          "type": "text",
+          "text": "One set of picture pairs matched frames by their position in a list. It held 16,459 pairs, and 1,620 of them came from a flight whose two cameras ran at different rates. A second set could not read some frame numbers and lost most of seven flights."
+        },
+        {
+          "type": "text",
+          "text": "The test split was either empty or a single flight picked at random."
+        },
+        {
+          "type": "heading",
+          "text": "What was done"
+        },
+        {
+          "type": "text",
+          "text": "Pairs are now matched by frame number and checked against the camera's motion and by eye: 14,834 pairs from 17 recordings. Four tests were set up, each holding out one site and day."
+        },
+        {
+          "type": "text",
+          "text": "A run now refuses to start unless its code and data match what was recorded, so any number can be traced."
+        },
+        {
+          "type": "heading",
+          "text": "What it means"
+        },
+        {
+          "type": "text",
+          "text": "No model was trained here, on purpose. Later scores rest on this work."
+        }
+      ],
+      "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/docs/milestones/trusted-ground.md"
+    },
+    {
+      "name": "Set a score to beat",
+      "start": "2026-10-02",
+      "end": "2026-10-04",
+      "state": "done",
+      "goal": "Finding people",
+      "headline": "The ordinary detector beat the big model",
+      "line": "With a tenth of the labels, a small detector trained on drone pictures beat a large pretrained model used as it comes.",
+      "blocks": [
+        {
+          "type": "bars",
+          "title": "People found, of every 100",
+          "note": "At one false alarm per picture, average of four sites.",
+          "max": 100,
+          "items": [
+            {
+              "label": "Colour: big model",
+              "value": 15,
+              "tone": "before",
+              "text": "15"
+            },
+            {
+              "label": "Colour: detector",
+              "value": 20,
+              "tone": "now",
+              "text": "20"
+            },
+            {
+              "label": "Heat: big model",
+              "value": 17,
+              "tone": "before",
+              "text": "17"
+            },
+            {
+              "label": "Heat: detector",
+              "value": 26,
+              "tone": "now",
+              "text": "26"
+            }
+          ]
+        }
+      ],
+      "takeaway": "Both are poor. The detector is the one to improve, starting with sharper pictures.",
+      "went_wrong": "Each model was trained once, so small gaps could be luck. Two training bugs passed every test and were caught in review.",
+      "story": [
+        {
+          "type": "heading",
+          "text": "The problem"
+        },
+        {
+          "type": "text",
+          "text": "A new idea can only be judged against a fair starting score. Two starting points were compared: SigLIP 2, a large model trained on ordinary photographs and left unchanged, and Faster R-CNN, a small detector trained further on the drone pictures."
+        },
+        {
+          "type": "heading",
+          "text": "What was seen"
+        },
+        {
+          "type": "text",
+          "text": "Both saw the same pictures at the same size. With 1%, 5% and 10% of the labels the detector scored higher with both cameras. With every label the two were about level."
+        },
+        {
+          "type": "heading",
+          "text": "The clue for later"
+        },
+        {
+          "type": "text",
+          "text": "One extra run let the detector see full-size pictures at MtErie. It found 81 of every 100 people instead of 24, both with every label. One run is not proof, but it pointed at picture size as the main limit."
+        },
+        {
+          "type": "heading",
+          "text": "What it means"
+        },
+        {
+          "type": "text",
+          "text": "The big model is not ruled out. It was never allowed to adapt to drone footage; milestone 6 tests that."
+        }
+      ],
+      "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/docs/milestones/off-the-shelf-bar.md",
+      "tries": {
+        "measure": "people found of every 100, colour camera / heat camera",
+        "rows": [
+          {
+            "change": "Big model unchanged, 10% of labels",
+            "result": "15% / 17%",
+            "outcome": "Dropped for now"
+          },
+          {
+            "change": "Small detector, 10% of labels",
+            "result": "20% / 26%",
+            "outcome": "The starting point"
+          }
+        ]
+      }
+    }
+  ],
   "log": [
     {
       "date": "2026-12-23",
