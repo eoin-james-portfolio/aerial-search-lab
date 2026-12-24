@@ -256,6 +256,10 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
   camera, percent, seed, tiling, manifests and commit, and be completed.
   `--cameras rgb` or `--cameras thermal` starts one camera, so each can take its
   own folds.
+- **Go or stop (milestone 05).** `uv run python tools/self_training_verdict.py
+  thermal 210417_MtErie` re-scores the trial's nine runs for that camera and prints
+  the verdict with its numbers. It reads `outputs/milestone-05-trial` and arm B in
+  `outputs/milestone-05-room-1pct`, and needs seeds 7, 8 and 9.
 
 ## Run on the cloud GPU (SageMaker, #113)
 
