@@ -6,7 +6,9 @@
 One seed is one job on one Tesla T4, two at most at the same time. Several plans,
 separated by commas, run one after another in the same job. The job file is the
 one at <commit>, changed only in the GPU number: Kaggle's machine has two GPUs,
-this one has one. Results go to a private volume; a job already there is refused.
+this one has one. Results go to a private volume; a job already there is refused,
+unless Modal itself restarted it after taking its machine back. `--suffix` gives a
+job a new name, to run it again.
 """
 
 import json
@@ -43,9 +45,11 @@ results = modal.Volume.from_name("aerial-search-lab-results", create_if_missing=
 def run_job(name: str, sources: dict[str, str]) -> dict:
     """Run each plan's job file; stop at the first plan with a failed run."""
     out = Path("/results") / name
-    if out.exists():
+    started_by, me = out / "input_id.txt", str(modal.current_input_id())
+    if out.exists() and not (started_by.exists() and started_by.read_text() == me):
         return {"name": name, "refused": "already on the results volume"}
-    out.mkdir()
+    out.mkdir(exist_ok=True)
+    started_by.write_text(me)
     results.commit()
     done: dict = {"name": name}
     for plan, source in sources.items():
@@ -57,7 +61,7 @@ def run_job(name: str, sources: dict[str, str]) -> dict:
         job = subprocess.run(
             ["python", "/tmp/job.py"], text=True, capture_output=True, check=False
         )
-        shutil.copytree(working, out / plan)
+        shutil.copytree(working, out / plan, dirs_exist_ok=True)
         (out / plan / "log.txt").write_text(job.stdout + job.stderr)
         results.commit()
         report = json.loads((out / plan / "report.json").read_text())
@@ -70,7 +74,9 @@ def run_job(name: str, sources: dict[str, str]) -> dict:
 
 
 @app.local_entrypoint()
-def main(commit: str, plans: str, camera: str, fold: str, seeds: str) -> None:
+def main(
+    commit: str, plans: str, camera: str, fold: str, seeds: str, suffix: str = ""
+) -> None:
     if len(commit) != 40:
         raise SystemExit("commit must be the full 40-character SHA")
     base = subprocess.run(
@@ -97,6 +103,6 @@ def main(commit: str, plans: str, camera: str, fold: str, seeds: str) -> None:
                 "cameras": [camera],
             }
             sources[plan] = base.replace(EMPTY_JOB, f"JOB = {job!r}")
-        calls.append((f"{camera}-{fold}-s{seed}-{commit[:7]}", sources))
+        calls.append((f"{camera}-{fold}-s{seed}-{commit[:7]}{suffix}", sources))
     for outcome in run_job.starmap(calls, return_exceptions=True):
         print(outcome, flush=True)

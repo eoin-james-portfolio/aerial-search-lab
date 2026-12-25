@@ -127,6 +127,16 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-25 · **Trial scores checked independently: no difference (#396).** A separate
+  scorer, written from scratch, gives the same `ap_iou25`, `ap_iou50` and recall under
+  32 px for all 18 runs. Run records, hashes and site-days show no fault.
+  **95% ranges for the mean gain in `ap_iou25`**, resampling blocks of 50 test frames:
+  heat -0.007 to 0.053, colour 0.030 to 0.070. Heat therefore passes the trial's line
+  without showing a real gain, and without clip 0003 its gain is -0.004. Colour rests
+  on clip 0407: without it the gain is 0.011.
+  **A new warning for colour:** at 0.1 false alarms per image, people under 32 px found
+  over the three seeds fall from 128 (B) to 50 (C). No line was set there; step 4
+  reports it.
 - 2026-12-25 · **Colour camera: one change, then a last trial (#396, #419).** RGB FHL,
   C minus B, `ap_iou25`: +0.087, +0.039 and +0.020 (seeds 7, 8, 9), mean **+0.049**;
   `ap_iou50` +0.052. Recall under 32 px at 1 false alarm per image falls by 0.1 points
