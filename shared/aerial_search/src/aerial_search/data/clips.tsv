@@ -76,6 +76,6 @@ clip	place	camera	flight	job	pictures	labelled	with_people	usable
 210924_FHL_Enterprise_VIS_0409	FHL	rgb	210924_FHL_Enterprise_VIS_0409	check-up	1300	0	0	0
 210924_FHL_Enterprise_VIS_0564	FHL	rgb	210924_FHL_Enterprise_VIS_0564	check-up	983	0	0	0
 210924_FHL_Enterprise_VIS_0566	FHL	rgb	210924_FHL_Enterprise_VIS_0566	check-up	909	0	0	0
-220109_Baker_Enterprise_IR_1	Baker	thermal	220109_Baker_Enterprise_IR_1	check-up	2180	2180	1952	2051
+220109_Baker_Enterprise_IR_1	Baker	thermal	220109_Baker_Enterprise_IR_1	check-up	2180	2180	1952	2031
 220109_Baker_Enterprise_IR_2	Baker	thermal	220109_Baker_Enterprise_IR_2	check-up	609	609	0	0
 220109_Baker_Enterprise_VIS_1	Baker	rgb	220109_Baker_Enterprise_VIS_1	check-up	2180	2180	2090	2180

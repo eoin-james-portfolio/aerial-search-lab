@@ -61,13 +61,14 @@ CONTINUOUS = (
 _FLIGHTS = {clip: parts[0] for parts in CONTINUOUS for clip in parts}
 
 # Directories where labelling stops while people stay in view, with the first
-# frame from which an empty label file means "not labelled", not "nobody there".
+# frame whose label file is not trusted, boxed or empty. In Baker IR_1 a person in
+# the foreground loses their box at 2031, 20 pictures before the last box ends.
 # Found by eye in the label check of milestone 1; the first is also the folds'
 # override (#53).
 LABELS_STOP = {
     "210924_FHL_Enterprise_IR_0404": 216,
     "210924_FHL_Enterprise_VIS_0407": 869,
-    "220109_Baker_Enterprise_IR_1": 2051,
+    "220109_Baker_Enterprise_IR_1": 2031,
     "220109_Baker_Enterprise_IR_2": 0,
 }
 
@@ -90,9 +91,7 @@ class Picture:
     @property
     def usable(self) -> bool:
         """Whether the picture has a label that can be trusted."""
-        return self.label is not None and (
-            self.boxed or empty_is_trusted(self.clip, self.frame)
-        )
+        return self.label is not None and label_is_trusted(self.clip, self.frame)
 
 
 @dataclass(frozen=True)
@@ -111,8 +110,8 @@ class Clip:
     usable: int
 
 
-def empty_is_trusted(clip: str, frame: int) -> bool:
-    """Whether an empty label file of this picture means that nobody is there."""
+def label_is_trusted(clip: str, frame: int) -> bool:
+    """Whether this picture comes before the point where its clip's labels stop."""
     return clip not in LABELS_STOP or frame < LABELS_STOP[clip]
 
 
@@ -244,7 +243,5 @@ def _check_record(
             raise ValueError(f"{image}: boxes in the unlabelled list")
     elif "boxes" not in record:
         raise ValueError(f"{image}: no boxes field in the {role} list")
-    elif not clip.usable or not (
-        record["boxes"] or empty_is_trusted(clip.clip, truth["frame"])
-    ):
+    elif not clip.usable or not label_is_trusted(clip.clip, truth["frame"]):
         raise ValueError(f"{image}: its label is not trusted")
