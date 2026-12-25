@@ -64,16 +64,17 @@ _FLIGHTS = {clip: parts[0] for parts in CONTINUOUS for clip in parts}
 # trusted, boxed or empty; None is the end of the clip. Found by eye in the label
 # check of milestone 1 and its reviews. At Baker a crowd of skiers has no boxes while
 # the ski slope is in view. The heat camera shows the same skiers as specks at most,
-# so its pictures of those moments are left out as a precaution. Later in the colour
+# so its pictures of the crowd are left out only as a precaution. Later in the colour
 # clip the person in the sled has no box while their boots show, or the person beside
 # them has none while only their hat does.
-_SKI_SLOPE = ((522, 797), (865, 885))
+_SKIERS = ((522, 797), (865, 995))
+_SKIERS_IN_HEAT = ((522, 797), (865, 885))
 _SLED = ((1809, 1849), (1857, 1890))
 UNLABELLED: dict[str, tuple[tuple[int, int | None], ...]] = {
     "210924_FHL_Enterprise_IR_0404": ((215, None),),
     "210924_FHL_Enterprise_VIS_0407": ((869, None),),
-    "220109_Baker_Enterprise_VIS_1": (*_SKI_SLOPE, *_SLED),
-    "220109_Baker_Enterprise_IR_1": ((324, 324), *_SKI_SLOPE, (2031, None)),
+    "220109_Baker_Enterprise_VIS_1": (*_SKIERS, *_SLED),
+    "220109_Baker_Enterprise_IR_1": ((324, 324), *_SKIERS_IN_HEAT, (2031, None)),
     "220109_Baker_Enterprise_IR_2": ((0, None),),
 }
 

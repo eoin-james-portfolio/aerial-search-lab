@@ -52,7 +52,7 @@ def test_pictures_with_unlabelled_people_are_not_usable() -> None:
     assert {clip: n for clip, n in lost.items() if n} == {
         "210924_FHL_Enterprise_IR_0404": 1417 - 215,
         "210924_FHL_Enterprise_VIS_0407": 1035 - 869,
-        "220109_Baker_Enterprise_VIS_1": 276 + 21 + 41 + 34,
+        "220109_Baker_Enterprise_VIS_1": 276 + 131 + 41 + 34,
         "220109_Baker_Enterprise_IR_1": 1 + 276 + 21 + (2180 - 2031),
         "220109_Baker_Enterprise_IR_2": 609,
     }

@@ -237,12 +237,19 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
   - **By place:** the check-up places together 6.0% (12 of 199, range 2.5 to 10.3%): Baker 0,
     Mt Erie 6.0%, FHL 7.3%, Carnation 9.7%. The worst place is Skookum Creek, 14.5%: 8 boxes that
     are specks on the ground or outside the picture.
-  - **More of the Baker colour clip removed.** A review of the removal, made without sight of the
-    fresh sample, found the skiers again in frames 865 to 885, and a person by a sled without a
-    box in 1809 to 1849 and 1857 to 1890 (96 pictures). None of the 200 sampled pictures is among
-    them, so the sample is also a fair draw from what is left.
+  - **More of the Baker colour clip removed (206 pictures).** A review made without sight of the
+    fresh sample found skiers again from frame 865, and a person by a sled without a box in 1809
+    to 1849 and 1857 to 1890. A second check, made after the sample was judged, found that the
+    skiers stay in view on and off until about 991, so 865 to 995 is removed. None of the 200
+    sampled pictures is among them: no judgement is dropped, the rate is unchanged, and the
+    sample is also a fair draw from what is left.
+  - **What stays in:** short cases, of ten pictures or fewer, where only a hat, an arm or legs
+    show at the picture's edge without a box, such as frames 1730 to 1732 and 1786 to 1795 of
+    that clip. They are the kind of fault the 6.5% counts.
   - **Heat, correction:** the heat camera shows the skiers as specks at most. Its pictures of the
-    ski slope are left out as a precaution (297 pictures), not because a clear person is missed.
+    crowd, frames 522 to 797 and 865 to 885, are left out as a precaution (297 pictures), not
+    because a clear person is missed. Frames 886 to 995 stay in for heat: they show specks at
+    most, and one of them is in the fresh heat sample.
   - Next: train on the new lists (milestone 2). Blocked: nothing.
 
 ## Result
