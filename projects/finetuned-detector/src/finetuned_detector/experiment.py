@@ -613,6 +613,7 @@ def run_baseline(
     checkpoint_every: int = CHECKPOINT_EVERY,
     label_unlabelled: bool = False,
     labels_from: Path | None = None,
+    small_unknown: bool = False,
 ) -> dict[str, Any]:
     """One run: fine-tune at `percent`, select on validation, score on test.
 
@@ -627,7 +628,8 @@ def run_baseline(
     out. Those frames reach the model without their boxes.
 
     `labels_from` is such a run's directory: training then also uses its boxes
-    on those frames (`self_training`), half of each batch.
+    on those frames (`self_training`), half of each batch. `small_unknown`
+    then does not teach their small regions without a box as background.
 
     Checkpoints and the test predictions as they are made go to
     `checkpoint_dir` (default: `checkpoints/` in the run directory). If it
@@ -652,6 +654,8 @@ def run_baseline(
         recipe.input == "tiled" and recipe.arch.startswith("fasterrcnn")
     ):
         raise ValueError("labels_from needs tiled input and Faster R-CNN")
+    if small_unknown and labels_from is None:
+        raise ValueError("small_unknown needs labels_from")
     if device.type not in ("cpu", "cuda"):
         if not scratch:
             raise ValueError(
@@ -708,6 +712,8 @@ def run_baseline(
             labels_from, student, records["validation"], records["unlabelled"]
         )
         config["labels_from"] = dict(used)  # a resume needs the same boxes
+        if small_unknown:
+            config["small_unknown"] = True
     identity = checkpoint_identity(
         config,
         seed,
@@ -779,7 +785,9 @@ def run_baseline(
             if labels_from is not None:
                 assert isinstance(train, TiledTrainSet)
                 ignore_doubtful(model)
-                fitted = SelfTrainSet(train, records["unlabelled"], found)
+                fitted = SelfTrainSet(
+                    train, records["unlabelled"], found, small_unknown
+                )
                 used["labeller"] = str(labels_from)
                 used["tiles"] = len(fitted) - len(train)
                 run_module.update_run(directory, self_labels=used)

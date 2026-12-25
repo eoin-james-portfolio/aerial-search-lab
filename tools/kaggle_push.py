@@ -33,6 +33,7 @@ def main() -> None:
             "milestone-05-room-1pct",
             "milestone-05-labels",
             "milestone-05-trial",
+            "milestone-05-trial-small",
         ),
         default="milestone-04",
     )

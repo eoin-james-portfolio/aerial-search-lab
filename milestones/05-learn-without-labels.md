@@ -127,6 +127,32 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-25 · **Trial scores checked independently: no difference (#396).** A separate
+  scorer, written from scratch, gives the same `ap_iou25`, `ap_iou50` and recall under
+  32 px for all 18 runs. Run records, hashes and site-days show no fault.
+  **95% ranges for the mean gain in `ap_iou25`**, resampling blocks of 50 test frames:
+  heat -0.007 to 0.053, colour 0.030 to 0.070. Heat therefore passes the trial's line
+  without showing a real gain, and without clip 0003 its gain is -0.004. Colour rests
+  on clip 0407: without it the gain is 0.011.
+  **A new warning for colour:** at 0.1 false alarms per image, people under 32 px found
+  over the three seeds fall from 128 (B) to 50 (C). No line was set there; step 4
+  reports it.
+- 2026-12-25 · **Colour camera: one change, then a last trial (#396, #419).** RGB FHL,
+  C minus B, `ap_iou25`: +0.087, +0.039 and +0.020 (seeds 7, 8, 9), mean **+0.049**;
+  `ap_iou50` +0.052. Recall under 32 px at 1 false alarm per image falls by 0.1 points
+  (7.1% to 7.0%), so the harm line allows one change. The fall is far smaller than the
+  spread between seeds, but the line says any fall, so it is applied as written.
+  **Why, on validation frames only:** no person under 32 px gets a self-made box, and
+  82 to 85% of them lie where the tool is taught "background" (people over 32 px: 35 to
+  38%). **The change, fixed before its runs:** on self-labelled tiles, regions up
+  to 32 px without a self-made box are left out of the loss. The labelled half of each
+  batch still teaches small background.
+  **Rule:** same fold, seeds and lines against the same arm B. A gain under 0.02, or
+  any fall in recall under 32 px, stops the colour camera. It is a second look at
+  the same test site, so a pass allows step 4 and proves nothing by itself. Step 4
+  then uses the changed version at all four folds. Heat passed without the change
+  and keeps the first version.
+  Next: the three changed runs. Blocked: nothing.
 - 2026-12-25 · **Heat camera: go, by the smallest of margins (#396).** Thermal MtErie,
   C minus B, `ap_iou25`: -0.012, +0.035 and +0.041 (seeds 7, 8, 9), mean **+0.021**
   against a line of 0.02. `ap_iou50` does not gain (mean -0.004). Recall under 32 px

@@ -16,7 +16,7 @@ import torch
 from aerial_search import runner
 from aerial_search.data import tiling
 from aerial_search.data.records import record_boxes, subsample
-from aerial_search.evaluation.detection import PRIMARY_IOU
+from aerial_search.evaluation.detection import PRIMARY_IOU, SIZE_BUCKETS
 from aerial_search.evaluation.predictions import complete_predictions, read_model_id
 from torchvision.ops import box_iou
 
@@ -30,6 +30,7 @@ DOUBT_FLOOR = 0.05  # boxes scoring less than this are not considered at all
 # A box this much inside a higher-scoring kept box is a second box on one person;
 # an anchor or proposal this much inside a doubtful box is not background.
 INSIDE = 0.5
+SMALL_SIDE = SIZE_BUCKETS["small"][1]  # 32 px, square root of the area
 
 
 def match_frame(boxes, scores, truth) -> np.ndarray:
@@ -152,12 +153,19 @@ def ignore_doubtful(model) -> None:
     never sampled). A background one is made ignored if a doubtful box holds half
     of its own area (which covers anchors far smaller than the box, whose IoU is
     near 0), or their IoU reaches the stage's background threshold (it would not
-    be background were the box a person). People stay positives.
+    be background were the box a person). A target's "unknown_up_to" also ignores
+    every background region up to that side (square root of the area): there, a
+    missing box says nothing. The limit itself is included, because the 32 px
+    anchor is the one that matches people of 23 to 32 px. People stay positives.
     """
     rpn, heads = model.rpn, model.roi_heads
-    doubts: list = []
+    current: list = []
 
-    def ignore(labels, regions, doubtful, threshold: float) -> None:
+    def ignore(labels, regions, target, threshold: float) -> None:
+        if "unknown_up_to" in target:
+            side = (regions[:, 2:] - regions[:, :2]).prod(dim=1).sqrt()
+            labels[(labels == 0) & (side <= target["unknown_up_to"])] = -1
+        doubtful = target.get("doubtful")
         if doubtful is None or not len(doubtful):
             return
         low = torch.maximum(doubtful[:, None, :2], regions[None, :, :2])
@@ -175,17 +183,17 @@ def ignore_doubtful(model) -> None:
         labels, matched = anchor_labels(anchors, targets)
         for found, regions, t in zip(labels, anchors, targets, strict=True):
             threshold = rpn.proposal_matcher.low_threshold
-            ignore(found, regions, t.get("doubtful"), threshold)
+            ignore(found, regions, t, threshold)
         return labels, matched
 
     def select(proposals, targets):
-        doubts[:] = [t.get("doubtful") for t in targets]
+        current[:] = targets
         return samples(proposals, targets)
 
     def assign_proposals(proposals, gt_boxes, gt_labels):
         matched, labels = proposal_labels(proposals, gt_boxes, gt_labels)
-        for found, regions, doubtful in zip(labels, proposals, doubts, strict=True):
-            ignore(found, regions, doubtful, heads.proposal_matcher.low_threshold)
+        for found, regions, t in zip(labels, proposals, current, strict=True):
+            ignore(found, regions, t, heads.proposal_matcher.low_threshold)
         return matched, labels
 
     rpn.assign_targets_to_anchors = assign_anchors
@@ -198,14 +206,17 @@ class SelfTrainSet(TiledTrainSet):
     that shows a kept box, with its doubtful boxes (clipped to the tile).
 
     `found` holds each unlabelled frame's (kept, doubtful) boxes in source
-    pixels. The records' own boxes are never read."""
+    pixels. The records' own boxes are never read. `small_unknown` leaves small
+    regions without a kept box out of these tiles' background."""
 
     def __init__(
         self,
         labelled: TiledTrainSet,
         records: Sequence[dict],
         found: Sequence[tuple[np.ndarray, np.ndarray]],
+        small_unknown: bool = False,
     ):
+        self.small_unknown = small_unknown
         self.data_root, self.spec = labelled.data_root, labelled.spec
         self.records = labelled.records + list(records)
         self.tiles = list(labelled.tiles)
@@ -226,6 +237,8 @@ class SelfTrainSet(TiledTrainSet):
         if index >= self.n_labelled:
             local = self.doubtful[index - self.n_labelled] * self.spec.zoom
             target["doubtful"] = torch.as_tensor(local, dtype=torch.float32)
+            if self.small_unknown:
+                target["unknown_up_to"] = torch.tensor(SMALL_SIDE * self.spec.zoom)
         return image, target, scale
 
     def batches(self, batch_size: int, steps: int, seed: int, start: int = 0):

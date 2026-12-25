@@ -86,8 +86,8 @@ def judge(tmp_path):
         labels = {"predictions_sha256": drawn}
         c = arm(tmp_path, "arm-c", seed)
         write_run(c, seed, manifest, (1, 2, 3), loose=True, labels_from=labels)
-    return lambda: verdict.judge(
-        CAMERA, FOLD, tmp_path / "trial", tmp_path / "base", tmp_path
+    return lambda **kwargs: verdict.judge(
+        CAMERA, FOLD, tmp_path / "trial", tmp_path / "base", tmp_path, **kwargs
     )
 
 
@@ -116,6 +116,21 @@ def test_the_verdict_reads_ap_iou25_and_pooled_recall_against_arm_b(judge):
 )
 def test_the_rule_reads_the_mean_of_three_seeds(gains, small, expected):
     assert verdict.decide(gains, small) == expected
+
+
+def test_losing_small_people_after_the_change_stops_the_camera(judge, tmp_path):
+    lost = [0.03, 0.03, 0.03], [-0.01, 0.0, 0.0]
+    assert verdict.decide(*lost) == "change"
+    assert verdict.decide(*lost, changed=True) == "stop"
+    # Neither trial's runs may pass for the other's.
+    with pytest.raises(ValueError, match="arm C must have the change"):
+        judge(changed=True)
+    for seed in verdict.SEEDS:
+        run = arm(tmp_path, "arm-c", seed) / "run.json"
+        edit(run, lambda r: r["config"].update(small_unknown=True))
+    assert judge(changed=True)["changed"]
+    with pytest.raises(ValueError, match="arm C must not have the change"):
+        judge()
 
 
 def test_one_or_two_seeds_give_no_verdict():
