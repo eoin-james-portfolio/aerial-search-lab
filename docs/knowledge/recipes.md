@@ -263,6 +263,10 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
   thermal 210417_MtErie` re-scores the trial's nine runs for that camera and prints
   the verdict with its numbers. It reads `outputs/milestone-05-trial` and arm B in
   `outputs/milestone-05-room-1pct`, and needs seeds 7, 8 and 9.
+- **The second look's trial (milestone 06).** Plan `milestone-06-trial` trains the
+  detector, then both arms of the second look, for each camera, fold and seed. Read it
+  with `uv run python tools/second_look_verdict.py thermal`, which needs folds MtErie
+  and FHL and seeds 7, 8 and 9 in `outputs/milestone-06-trial`.
 
 ## Run on a GPU (Modal, the default, #417)
 
