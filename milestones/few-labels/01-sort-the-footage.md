@@ -179,6 +179,31 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
     colour stretch, 166 pictures, is removed too, and colour is not sampled again.
   - Next: a fresh sample of 200 heat pictures from what is left (seed 20261227), judged by the
     same rules. Over 10% ends heat. Blocked: nothing.
+- 2026-12-25 · **Label check done: both cameras stay.** In the fresh heat sample 6.5% of people
+  are missed or wrongly boxed (21 of 322, 95% range 3.8 to 9.5%); 3.4% without distant people.
+  Colour stays at 9.9% from the first sample.
+
+  | Fresh heat sample | Correct | Missed | Wrongly boxed | Unclear | Rate |
+  |---|---|---|---|---|---|
+  | Airfield | 8 | 0 | 0 | 1 | 0% |
+  | Baker | 70 | 4 | 0 | 1 | 5.4% |
+  | Carnation | 31 | 6 | 0 | 0 | 16.2% |
+  | FHL | 57 | 2 | 2 | 0 | 6.6% |
+  | Karen | 47 | 0 | 0 | 0 | 0% |
+  | Mt Erie | 88 | 7 | 0 | 1 | 7.4% |
+
+  - **Second look:** the same counts on 18 of 20 pictures. In the other two, one judge saw two
+    people in a box and the other saw one.
+  - **Most common fault left:** one box around people who stand close together
+    (`200704_Baker_FLIR_IR_1`, `210417_MtErie_Enterprise_IR_0008` and
+    `210529_Carnation_Enterprise_IR_0024`). A model that marks each of them is charged a false
+    alarm.
+  - **Limits:** the judges were AI agents, and pictures from one clip resemble each other, so
+    the ranges are likely too narrow. Colour is too close to 10% to call its labels good.
+  - **Doubled boxes:** at the check-up places, two boxes that overlap by 0.8 or more now count
+    as one person (#365), set before any score exists.
+  - Next: merge the sorting code, then the map of places and the write-up. NOMAD, the fourth
+    public dataset, is still not downloaded. Blocked: nothing.
 
 ## Result
 
