@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-24",
-  "last_experiment": "2026-12-23",
-  "now": "The first of three repeats of the self-teaching trial is in: promising with the colour camera, no gain with the heat camera. Too early to decide.",
-  "next": "The other two repeats once the free GPU hours refresh on 26 December, then go or stop for each camera.",
+  "updated": "2026-12-25",
+  "last_experiment": "2026-12-25",
+  "now": "The heat camera passed the small trial of self-teaching, but only just. Its full test at the other three sites is running. The colour camera's last two repeats are running too.",
+  "next": "Go or stop for the colour camera, a separate check of the numbers, then the full result for each camera that passed.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -55,6 +55,9 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-25", "kind": "finding", "text": "Heat camera at MtErie: self-teaching added 0.021 to the score over three repeats, against a pass line of 0.020. One repeat of the three got worse. That is enough to run the full test, not enough to say the idea works. The separate check of the numbers is still to come."},
+    {"date": "2026-12-25", "kind": "unblocked", "text": "Modal gives exactly the same results as Kaggle, so tests can run there without waiting. It is now the project's default, and Kaggle's hours are left to the Kaggle projects."},
+    {"date": "2026-12-24", "kind": "unblocked", "text": "No more waiting for GPU hours. The last two repeats of the self-teaching trial move from Kaggle to Modal, inside its free monthly credit. A private copy of the footage is going there now. Both sides of the comparison run on the new service, so that a change of machine cannot pass for a result."},
     {"date": "2026-12-24", "kind": "finding", "text": "The go or stop for the self-teaching trial is now made by a tested script, written before the last two repeats run. A separate reviewer tried to break it, and the gaps found are fixed."},
     {"date": "2026-12-23", "kind": "finding", "text": "First of three repeats of the self-teaching trial. Colour at FHL scored 0.25, against 0.16 without self-teaching. Heat at MtErie scored 0.46, against 0.47. The line is a gain of 0.02 averaged over all three repeats, so nothing is decided yet. The scores have not had their separate check."},
     {"date": "2026-12-23", "kind": "decision", "text": "The first self-teaching trial runs at FHL for the colour camera and MtErie for the heat camera. The first of three repeats has started in this week's leftover free GPU hours."},

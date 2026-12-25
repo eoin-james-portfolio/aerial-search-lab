@@ -35,7 +35,7 @@ Goals, milestones and what done means are in `project.md`; the page's facts are 
 - Data you cannot reach: stop and say so. Never invent figures. Pinned by `shared/aerial_search/src/aerial_search/data/checksums/wisard-full.tsv.gz`; normal runs verify against it, `--scratch` skips it.
 - A quoted result comes from a clean commit on `main` with `run.json` `"status": "completed"`. Branch or dirty-tree runs use `--scratch` and are never quoted. Every number in a doc traces to a committed config, or is removed.
 - Splits are by site-day, never by clip or frame. Report per fold plus mean and spread. Show `ap_iou50` beside every `ap_iou25`.
-- GPU: Kaggle first, Modal as fallback (#327); the SageMaker quota is 0, so the launcher below is parked.
+- GPU: Modal (`tools/modal_job.py`), inside its $30 monthly credit, which other projects share: check `modal billing report --for "this month"` before a batch. Kaggle's free hours are left to Kaggle projects (#417). The SageMaker quota is 0, so the launcher below is parked.
 - Cloud: `aerial-search sagemaker-train` (`ml.g4dn.xlarge`, spot only) EUR 15 per run and EUR 60 per month; `sagemaker-train-head` (`ml.m5.xlarge` spot, 2 h) EUR 5 per month. Ask before any run, and check month-to-date spend first. AWS resource names keep the old repo name on purpose (#160).
 - Laptop runs: size under 30 minutes; over one hour goes to the cloud within those limits.
 - Test what would silently corrupt results (pairing, splits, labels, metrics); skip tests that restate the code.

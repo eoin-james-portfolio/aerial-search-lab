@@ -154,7 +154,8 @@ to 1.
   under 30 minutes, and free GPU hours, inside an approved milestone.
 - **Always the owner's call:** spending, deleting, publishing, and starting a
   milestone that is not `approved`. None is approved in advance: 06 and 07 wait.
-- **GPU:** Kaggle first, Modal as the fallback (decided 2026-12-18). The AWS
+- **GPU:** Modal, inside its $30 monthly credit; Kaggle's free hours are left to
+  Kaggle projects (decided 2026-12-24). The AWS
   SageMaker GPU quota is 0, so the SageMaker launcher is parked.
 - **Budget:** nothing is approved. Milestone 06 may ask for up to EUR 30. A request
   states what the laptop showed, what the run adds, and its cost. Limits per run

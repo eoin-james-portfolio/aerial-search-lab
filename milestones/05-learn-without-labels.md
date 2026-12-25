@@ -127,6 +127,25 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-25 · **Heat camera: go, by the smallest of margins (#396).** Thermal MtErie,
+  C minus B, `ap_iou25`: -0.012, +0.035 and +0.041 (seeds 7, 8, 9), mean **+0.021**
+  against a line of 0.02. `ap_iou50` does not gain (mean -0.004). Recall under 32 px
+  at 1 false alarm per image rises 1.3 points, so the harm line holds. This allows
+  step 4; it is not evidence for the claim, whose line is 0.05.
+  **Kaggle and Modal agree byte for byte:** arm B, seeds 8 and 9, gives the same
+  predictions on both, so runs from either can be compared (#417).
+  Step 4 has started for thermal at the other three folds. The separate check of the
+  numbers is still to come.
+  Next: the verdict for RGB. Blocked: nothing.
+- 2026-12-24 · **Seeds 8 and 9 move to Modal instead of waiting for Kaggle's hours
+  (#396, #417).** Same GPU type (Tesla T4), commit (`d3b1d19`), packages and footage
+  checksums. Arm B for these seeds was trained on Kaggle, so it runs again on Modal.
+  **Fixed before either seed ran:** the go or stop is read on pairs from one machine
+  (seed 7 Kaggle, seeds 8 and 9 Modal); the reading with Kaggle's arm B is reported
+  beside it; the two services' arm B runs are compared, and a gap over 0.02
+  `ap_iou25` on a seed is reported as a machine effect.
+  Later GPU runs also use Modal; Kaggle's hours are left to Kaggle projects.
+  Next: the runs, then the script's verdict. Blocked: nothing.
 - 2026-12-24 · **The go or stop is now a script, `tools/self_training_verdict.py`,
   written before seeds 8 and 9 run (#396).** It re-scores every run from its saved
   predictions, refuses a missing seed, an unclean run or arms that differ in more than

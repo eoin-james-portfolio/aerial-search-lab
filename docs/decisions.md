@@ -3,13 +3,14 @@
 One line each, newest first. Format: `YYYY-MM-DD · chose X over Y · reason`.
 A reversed decision keeps its line, prefixed `Superseded by the <date> line:`.
 
+- 2026-12-24 · chose Modal over Kaggle as the default GPU service · Kaggle's weekly hours are shared with projects that can only run there (#417).
 - 2026-12-22 · chose to prove the model on recorded footage first, then simulations, then real flights, over adding a whole-flight demo as milestone 08 · a demo of an unproven model shows nothing (#339).
 - 2026-12-22 · chose one status file drawn by a page, kept in the repo and checked against the plan by a test, over status written by hand in several documents · the README, progress log and board all went stale after 2026-10-24.
 - 2026-12-21 · chose two causes (tiny people, low contrast) over one unnamed cause as milestone 03's claim, over 3 seeds · October's saved scores by size show Carnation's larger people fail too. See `milestones/03-show-what-we-have.md` (#334).
 - 2026-12-21 · chose to adopt the domain's project rules (`project.md` and `milestones/`) and restart the board over triaging the old one · the old board (185 items, 15 unordered "now", empty Priority) could not say what was next, and no experiment had run since 2026-10-04. Old open issues are closed with `pre-reset-2026-12` and a link to where each went; tasks live on the org board (project 15, #331). Approved by the owner; review on #321.
 - 2026-12-21 · chose milestones 03 to 07 (show what we have, a bar worth beating, self-training, SigLIP 2 with LoRA, self-supervised pretraining) over the M1 to M6 epics · M1 repeated October's measurement and could not start without M2's answer, and the thesis came fifth of six; now it is tested by about week 5, and the first three need no GPU. The plan is a draft until the owner approves 03 (#328). #321.
 - 2026-12-21 · chose numbering that continues from the two October milestones (01, 02) over a new series · three numbering schemes were live at once. #321.
-- 2026-12-18 · chose Kaggle as the GPU lead with Modal as the fallback over SageMaker · there is no SageMaker GPU quota (#115).
+- Superseded by the 2026-12-24 line: 2026-12-18 · chose Kaggle as the GPU lead with Modal as the fallback over SageMaker · there is no SageMaker GPU quota (#115).
 - 2026-10-02 · chose one feature file per image, with the model, weight checksum, token budget, pooling and dtype in a cache record, over one file per clip · each write is one atomic rename so a crash loses one image, a fold reads only its files, and a run with other settings is refused. See #65.
 - 2026-10-01 · chose to sign every commit with a passphrase-less project key over signing only on `main` · the owner asked for branch commits signed too, and agents cannot type a passphrase. See #27.
 - 2026-10-01 · chose SigLIP 2 (Google) as the starting backbone over the DINO family (Meta) · the owner prefers a non-Meta model for a public project; SigLIP 2 is Apache-2.0 and ungated. EVA-02 second, DINOv2 as the comparison. See #5.
