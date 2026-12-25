@@ -7,9 +7,10 @@ The frames are fixed below, picked for clarity. Green boxes are the dataset's ow
 labels; red marks a thing that is not a person.
 """
 
+import csv
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 RAW = HERE.parents[1] / "data/raw/wisard-full"
@@ -17,6 +18,10 @@ GREEN, RED = (40, 200, 100), (235, 50, 35)
 CARNATION = "210529_Carnation_Enterprise_VIS_0025/210529_Carnation_Enterprise_VIS_0025"
 SKOOKUM = "200426_SkookumCreek_Mavic_Mini_VIS_0008"
 EVERSON = "200528_Everson_Mavic_Mini_VIS_0031"
+CLIPS = HERE.parents[1] / "shared/aerial_search/src/aerial_search/data/clips.tsv"
+BAKER_HEAT = "220109_Baker_Enterprise_IR_1/DJI_0583 (1-10-2022 2-51-48 PM).mp4"
+    "210417_MtErie_Enterprise_IR_0008/210417_MtErie_Enterprise_IR_0008_out_frame"
+)
 STUMP = "220109_Baker_Enterprise_VIS_1/DJI_0582 (1-10-2022 2-51-42 PM).mp4_00190.jpg"
 
 
@@ -50,6 +55,41 @@ def draw(name: str, path: Path, centre=(0.5, 0.5), share=0.5, boxes=True, wrong=
     image.save(HERE / "img" / f"{name}.jpg", quality=84)
 
 
+def place_map() -> None:
+    """Every place under its job, with one frame and its picture counts."""
+    jobs = {
+        "unlabelled learning": ("Study, without labels", (120, 120, 130)),
+        "check-up": ("Check-up", (45, 110, 220)),
+        "hidden": ("Hidden until the end", (120, 70, 170)),
+    }
+    names = {"FHL": "Friday Harbor", "MtErie": "Mt Erie"}
+    names |= {"SkookumCreek": "Skookum Creek", "SuddenValley": "Sudden Valley"}
+    rows = list(csv.DictReader(CLIPS.open(), delimiter="\t"))
+    sheet = Image.new("RGB", (1600, 1130), "white")
+    pen = ImageDraw.Draw(sheet)
+    big, small = (ImageFont.load_default(size) for size in (32, 24))
+    for row, (job, (title, colour)) in enumerate(jobs.items()):
+        top = 10 + row * 375
+        pen.rectangle((10, top, 1590, top + 46), fill=colour)
+        pen.text((24, top + 5), title, fill="white", font=big)
+        places = sorted({r["place"] for r in rows if r["job"] == job})
+        for column, place in enumerate(places):
+            mine = [r for r in rows if r["place"] == place]
+            count = {
+                camera: sum(int(r["pictures"]) for r in mine if r["camera"] == camera)
+                for camera in ("rgb", "thermal")
+            }
+            colour_clips = [r for r in mine if r["camera"] == "rgb"]
+            clip = max(colour_clips, key=lambda r: int(r["pictures"]))["clip"]
+            image = Image.open(middle(clip)).convert("RGB").resize((382, 215))
+            left = 10 + column * 399
+            sheet.paste(image, (left, top + 54))
+            pen.text((left, top + 272), names.get(place, place), fill="black", font=big)
+            text = f"{count['rgb']:,} colour, {count['thermal']:,} heat"
+            pen.text((left, top + 312), text, fill=(80, 80, 80), font=small)
+    sheet.save(HERE / "img" / "places.jpg", quality=86)
+
+
 def main() -> None:
     (HERE / "img").mkdir(exist_ok=True)
     carnation = RAW / f"{CARNATION}_00000643.jpg"
@@ -59,6 +99,9 @@ def main() -> None:
     draw("learn", middle(SKOOKUM), share=1.0, boxes=False)
     draw("check", RAW / f"{CARNATION}_00001309.jpg", (0.52, 0.45), 0.4)
     draw("hidden", middle(EVERSON), (0.5, 0.35), 0.6, boxes=False)
+    draw("labelled", RAW / f"{BAKER_HEAT}_02030.jpg", share=1.0)
+    draw("unlabelled", RAW / f"{BAKER_HEAT}_02060.jpg", share=1.0)
+    place_map()
     draw("stump", RAW / STUMP, (0.126, 0.449), 0.2, False, (222, 450, 261, 519))
 
 

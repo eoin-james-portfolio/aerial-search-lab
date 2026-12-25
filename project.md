@@ -46,7 +46,7 @@ An initiative is one big push with its own goals, milestones and limits.
 
 | Initiative | What it is | State |
 |---|---|---|
-| [Find people in drone footage with few labels](initiatives/few-labels/initiative.md) | A model and a tool that mark people in a drone clip, using a large pretrained model, unlabelled footage and under 200 labelled pictures | Approved 2026-12-25, milestone 1 next |
+| [Find people in drone footage with few labels](initiatives/few-labels/initiative.md) | A model and a tool that mark people in a drone clip, using a large pretrained model, unlabelled footage and under 200 labelled pictures | Approved 2026-12-25, milestone 2 live |
 
 **History:** milestones 01 to 07 of the earlier plan are in
 [the archive](docs/archive/plan-2026-12/plan.md). Their records are

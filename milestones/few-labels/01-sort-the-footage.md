@@ -204,6 +204,26 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
     as one person (#365), set before any score exists.
   - Next: merge the sorting code, then the map of places and the write-up. NOMAD, the fourth
     public dataset, is still not downloaded. Blocked: nothing.
+- 2026-12-25 · **Sorting code reviewed and merged; two faults in the labels fixed.**
+  - **Independent review:** an agent that did not write the code found no way for a test place
+    to reach training, and its own scorer agreed with the code on 400 random cases. It found
+    two holes in the guard, both fixed and read again. It planted 21 faults in the code; the
+    tests caught 19, and the other two are each caught by a second check.
+  - **Doubled boxes (#365):** two boxes that overlap by 0.8 or more count as one person. The
+    test lists lose 180 boxes. About 20 clear doubles just under 0.8 stay, because the same
+    limit would also join a real group; they can cost a perfect model at most 0.2%.
+  - **Baker heat (#470):** a person in the foreground of `220109_Baker_Enterprise_IR_1` loses
+    their box at frame 2031, 20 pictures before the last box ends. Those 20 pictures are left
+    out. None was in the fresh sample, so its 6.5% stands.
+  - **Known limits:** `210924_FHL_Enterprise_IR_0404` frame 215 and
+    `220109_Baker_Enterprise_IR_1` frame 324 each miss a clear person and stay in the lists.
+    Airfield heat clip 8 is a copy of clip 6, so milestone 6 leaves it out.
+  - **NOMAD:** its folder lists 42,825 pictures of 100 people, at five heights, which matches
+    the paper. It now also holds zip files, about 280 GB, but Google refuses every file,
+    single pictures included, because its download limit is used up. It is counted but **not
+    downloaded and not looked at**. It has colour only, so it does not affect whether heat
+    can run. It is tried again before milestone 4, the first one that uses it.
+  - Next: an independent check of the result, then milestone 2. Blocked: nothing.
 - 2026-12-25 · **Colour has to be checked again. Rule and removal fixed before the fresh sample
   is drawn.** An independent check of this milestone found that the colour pass (9.9%) does not
   hold.
@@ -251,10 +271,57 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
     because a clear person is missed. Frames 886 to 995 stay in for heat: they show specks at
     most, and one of them is in the fresh heat sample.
   - Next: train on the new lists (milestone 2). Blocked: nothing.
+- 2026-12-25 · **Milestone closed, partly met.** The independent checker of the colour result says
+  that it holds. NOMAD was tried again and is still refused by Google.
+  - **Correction:** the note of 5 labelled pictures a second is right for most clips only. The
+    file times show 7.2 a second for `200910_Carnation_FLIR` and 7.5 for `200929_Karen_FLIR`.
+  - Next: milestone 2. Blocked: nothing.
 
 ## Result
 
-Not started.
+Partly met. Places are kept apart and the labels of both cameras pass their limit, after the
+stretches where people have no box were left out. One of the four public datasets could not be
+downloaded.
+
+| Done when | Result |
+|---|---|
+| One file lists every clip with its place and job, and mixed lists are refused | Met: 80 clips, 12 places, 56,130 pictures in `clips.tsv`; the guard's tests plant each kind of leak |
+| The few-label sets are fixed | Met: 60 training and 100 tuning pictures, three draws for each check-up place and camera and three for the final test, pinned in `few_labels.tsv` |
+| Labels checked, at most 10% missed or wrongly boxed | Met on a second sample for both cameras, see below |
+| The code's score equals the hand count | Met: 20 of 20 pictures, at overlap 0.25 and 0.5 |
+| Public datasets counted | Partly: SARD, POP and RGBTDronePerson are downloaded, counted and looked at. NOMAD is counted from its file list only |
+| Reviewer's faults fixed and read again | Met |
+
+| Labels: people missed or wrongly boxed | First sample | Fresh sample, after leaving out unlabelled stretches | Range | Check-up places alone |
+|---|---|---|---|---|
+| Colour | 10.5% (48 of 458) | 6.5% (28 of 428) | 4.1 to 9.2% | 6.0% (12 of 199) |
+| Heat | 14.0% | 6.5% (21 of 322) | 3.8 to 9.5% | 7.9% |
+
+Colour's first sample was recorded as a pass at 9.9%. The independent check of this milestone
+showed that it was not one, so colour was checked again under a rule written down first. Two
+things changed between the colour samples: the unlabelled stretches were removed, and the rule
+for people cut off or half hidden was fixed. The fall from 10.5 to 6.5% is not all due to the
+removal.
+
+**Independent check: the result holds.** The checker viewed all 200 fresh colour pictures. It
+would count about six of the undecided people as missed, which gives 7.8%, still under 10%, and
+found no clear miss in the 156 pictures judged clean.
+
+**What it does not show.**
+- People too hidden to decide are not in the rates. In colour there are 26; if each were a
+  missed person, colour would be at 11.9%. That is not a ceiling: a few patches of colour were
+  read as a bag and not counted at all, and some boxed people seen only in part count as right.
+- Places differ. In colour the worst is Skookum Creek, a place for study without labels, with
+  14.5%: 8 boxes that are specks on the ground or outside the picture.
+- Heat's range is 1.5 to 13.7% when whole clips are drawn again instead of pictures, so heat may
+  still be over 10%. The colour range at the check-up places also reaches just past 10%.
+- The judges were AI agents.
+- Of the SARD pictures looked at, only 4 are ones that can be used. 16 more are looked at before
+  milestone 4.
+
+**Reproduce the lists:**
+`uv run aerial-search few-label-lists data/raw/wisard-full data/manifests/few-labels`
+stops with an error if any list differs from its pin.
 
 ## Owner
 

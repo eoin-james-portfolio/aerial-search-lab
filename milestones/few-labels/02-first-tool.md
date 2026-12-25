@@ -1,0 +1,104 @@
+# 2. Build a tool that marks people in a drone clip
+
+**Live since 2026-12-25.** Approved 2026-12-25. Issue [#441](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/441). Part of [Find people in drone footage with few labels](../../initiatives/few-labels/initiative.md).
+
+A small, ordinary detector is trained twice at each place: with few labels, and with every
+label. The first is the score later models have to beat. The second shows what thousands of
+labels are worth.
+
+## Claim
+
+With every label the detector finds at least 5 more people per 100 than with few labels, so
+there is a gap that better use of few labels could close.
+
+## Baseline
+
+The few-label detector is the baseline of the whole initiative. No earlier score is reused:
+the places, lists and labels have changed since the earlier plan.
+
+## Measured how
+
+- **Lists:** only those of `few_labels.load_lists`. Training refuses the older folds, older
+  checkpoints and boxes made by another model.
+- **Model:** the repo's Faster R-CNN with a small MobileNetV3 backbone and COCO weights, on
+  overlapping tiles at full resolution; heat tiles are enlarged twice. The design was chosen
+  before this plan. That choice used earlier test pictures from Carnation (colour) and FHL
+  (heat), so it is not fully blind.
+- **Same settings for both amounts of labels, except training length.** 300 steps show a model
+  only a small part of 6,000 to 10,000 pictures, which would make "every label" look weaker
+  than it is. Each amount gets the same three tries: 300, 1,000 and 3,000 steps. The tries
+  run at two places with one draw, and are compared on tuning pictures only. The length is
+  then fixed for all places.
+- **Runs:** two cameras, four check-up places, three repeats, two amounts of labels: 48
+  runs. Repeat 1, 2 and 3 use draws 7, 8 and 9. With every label the training pictures stay
+  the same, so its repeats differ in the training seed and the tuning pictures.
+- **Score:** people found at 1 false alarm per picture and at 1 per 10 pictures, overlap 0.25,
+  mean of the four places, with each place and the spread over repeats. This cutoff is read
+  from the scored pictures, the same way for every version. Beside it: the result at the
+  alert level fixed on the tuning pictures, people found at overlap 0.5, people found by
+  size, clips where nobody was found, false alarms per minute, time per picture on the
+  laptop, and model size.
+- **A second mark on the same person counts as a false alarm,** because a reviewer sees two
+  marks.
+- **Hardest place:** the check-up place where the few-label detector finds the fewest people at
+  1 false alarm per picture, mean of three repeats, for each camera.
+- **Time and cost:** one run of each kind is timed before the batch, including a short DINOv2
+  run on unlabelled footage. DINOv2 is also timed on the laptop.
+
+## Done when
+
+- A clip goes in and comes back marked.
+- Both cameras are scored at four places, three repeats, with few labels and with every label.
+- The hardest place is named for each camera.
+- One run of each kind of training is timed, including a short DINOv2 run on unlabelled footage,
+  and DINOv2 is timed on the laptop.
+
+## Kill
+
+Per camera: every label finds under 5 more people per 100 than few labels at 1 false alarm per
+picture, even after smaller few-label sets are drawn once. That camera then leaves the
+comparison.
+
+## Deadline
+
+None.
+
+## Deliverable
+
+The first marked clip, a table of scores to beat, and the measured cost of each kind of
+training.
+
+## Steps
+
+1. Make training read the new lists, and refuse everything else.
+2. Add the missing scores: alert level from tuning pictures, false alarms per minute, clips
+   where nobody was found, people found at overlap 0.5.
+3. Get both reviewed by an agent that did not write them, then reproduce one saved earlier
+   score as a check that nothing else changed.
+4. Time one run of each kind and set the batch against the free credit.
+5. Choose the training length on tuning pictures, then run the 48 runs.
+6. Put the detector in a simple tool and mark a clip.
+
+## Log
+
+- 2026-12-25 · Written before any training. The training length was added as a choice, because
+  the earlier recipe used 300 steps whatever the number of labels. Next: step 1. Blocked:
+  nothing.
+- 2026-12-25 · **Step 1 done, step 2 in review.** `train-baseline --labels few|every` trains on
+  the pinned lists (#475). A run also reports the result at an alert level fixed on the tuning
+  pictures, beside the main score.
+  - **Training length, how it is chosen:** each amount of labels gets 300, 1,000 and 3,000
+    steps, with the tuning pictures scored every 100, 200 and 500 steps. These trials score only
+    20 test pictures, to save GPU time, and are compared on the tuning pictures alone. They are
+    scratch runs and are never quoted as results.
+  - **False alarms per minute:** 5 pictures a second, except two flights with a faster rate in
+    their file times. The rate of `200704_Baker_FLIR` is not known; 5 is assumed.
+  - Next: time the trials on the GPU. Blocked: nothing.
+
+## Result
+
+Not started.
+
+## Owner
+
+Not answered yet.
