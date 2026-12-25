@@ -20,8 +20,6 @@ SKOOKUM = "200426_SkookumCreek_Mavic_Mini_VIS_0008"
 EVERSON = "200528_Everson_Mavic_Mini_VIS_0031"
 CLIPS = HERE.parents[1] / "shared/aerial_search/src/aerial_search/data/clips.tsv"
 BAKER_HEAT = "220109_Baker_Enterprise_IR_1/DJI_0583 (1-10-2022 2-51-48 PM).mp4"
-    "210417_MtErie_Enterprise_IR_0008/210417_MtErie_Enterprise_IR_0008_out_frame"
-)
 STUMP = "220109_Baker_Enterprise_VIS_1/DJI_0582 (1-10-2022 2-51-42 PM).mp4_00190.jpg"
 
 
