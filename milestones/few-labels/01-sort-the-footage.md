@@ -158,6 +158,52 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
     second rate leaves out the boxed ones as well as the missed ones. The earlier 4% left out
     only the missed ones. The rate with distant people decides Kill.
   - Next: judge the other 333 pictures, then judge 20 again blind. Blocked: nothing.
+- 2026-12-25 · **First label check finished: colour passes narrowly, heat does not.** All 400
+  pictures are judged; 20 of them were judged again blind, with the same counts on all 20.
+
+  | Camera | Correct | Missed | Wrongly boxed | Unclear | Rate, 95% range | Without distant people |
+  |---|---|---|---|---|---|---|
+  | Colour | 410 | 34 | 11 | 36 | 9.9%, 4.9 to 16.1% | 4.6%, 2.1 to 7.4% |
+  | Heat | 288 | 46 | 1 | 10 | 14.0%, 9.0 to 19.5% | 11.7%, 6.7 to 17.4% |
+
+  - **Colour is on the line:** one more fault would make it 10.1%. Two Baker ski pictures hold
+    18 of the 34 missed people.
+  - **Cause in heat:** labelling stops part of the way through a clip while people stay in view.
+    `220109_Baker_Enterprise_IR_1` has no boxes from frame 2051, `210924_FHL_Enterprise_IR_0404`
+    none from frame 216, and `220109_Baker_Enterprise_IR_2` none at all. They hold 32 of the 46
+    missed people.
+  - **Same fault in colour:** `210924_FHL_Enterprise_VIS_0407` has no boxes from frame 869, with
+    three people in view.
+  - **Kill rule, step 1, fixed before the fresh sample is drawn:** for heat, the unlabelled
+    stretches of those three clips are removed, 1,939 pictures; the labelled parts stay. The
+    colour stretch, 166 pictures, is removed too, and colour is not sampled again.
+  - Next: a fresh sample of 200 heat pictures from what is left (seed 20261227), judged by the
+    same rules. Over 10% ends heat. Blocked: nothing.
+- 2026-12-25 · **Label check done: both cameras stay.** In the fresh heat sample 6.5% of people
+  are missed or wrongly boxed (21 of 322, 95% range 3.8 to 9.5%); 3.4% without distant people.
+  Colour stays at 9.9% from the first sample.
+
+  | Fresh heat sample | Correct | Missed | Wrongly boxed | Unclear | Rate |
+  |---|---|---|---|---|---|
+  | Airfield | 8 | 0 | 0 | 1 | 0% |
+  | Baker | 70 | 4 | 0 | 1 | 5.4% |
+  | Carnation | 31 | 6 | 0 | 0 | 16.2% |
+  | FHL | 57 | 2 | 2 | 0 | 6.6% |
+  | Karen | 47 | 0 | 0 | 0 | 0% |
+  | Mt Erie | 88 | 7 | 0 | 1 | 7.4% |
+
+  - **Second look:** the same counts on 18 of 20 pictures. In the other two, one judge saw two
+    people in a box and the other saw one.
+  - **Most common fault left:** one box around people who stand close together
+    (`200704_Baker_FLIR_IR_1`, `210417_MtErie_Enterprise_IR_0008` and
+    `210529_Carnation_Enterprise_IR_0024`). A model that marks each of them is charged a false
+    alarm.
+  - **Limits:** the judges were AI agents, and pictures from one clip resemble each other, so
+    the ranges are likely too narrow. Colour is too close to 10% to call its labels good.
+  - **Doubled boxes:** at the check-up places, two boxes that overlap by 0.8 or more now count
+    as one person (#365), set before any score exists.
+  - Next: merge the sorting code, then the map of places and the write-up. NOMAD, the fourth
+    public dataset, is still not downloaded. Blocked: nothing.
 
 ## Result
 
