@@ -5,6 +5,8 @@ place, hidden until the end, or free for learning without labels. `clips.tsv`,
 beside this file, lists every image directory with its place, camera, flight,
 job and counts. It is made from the pinned checksum list, which holds every
 file name and size, so it can be rebuilt and checked without the footage.
+
+`check_lists` is the guard: it refuses lists that let a place do another job.
 """
 
 from __future__ import annotations
@@ -12,9 +14,11 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import astuple, dataclass, fields
 from pathlib import Path
+from typing import Any
 
 from aerial_search.data.checksums import Entry
 from aerial_search.data.folds import LABEL_OVERRIDES, site_day
+from aerial_search.data.records import LeakError
 from aerial_search.data.wisard import (
     _IMAGE_SUFFIXES,
     WISARD_COLLECTIONS,
@@ -163,3 +167,65 @@ def read_clips(path: Path = CLIPS_FILE) -> dict[str, Clip]:
     """The committed list of clips, by directory name."""
     rows = [line.split("\t") for line in path.read_text().splitlines()[1:]]
     return {r[0]: Clip(r[0], r[1], r[2], r[3], r[4], *map(int, r[5:])) for r in rows}
+
+
+def check_lists(
+    lists: Mapping[str, Sequence[Mapping[str, Any]]],
+    *,
+    camera: str,
+    test_place: str | None = None,
+) -> None:
+    """Refuse lists that mix jobs. Raises LeakError, or ValueError for a record
+    that is malformed or whose label is not trusted.
+
+    `lists` is keyed by role: "train", "validation" and "test" for one round,
+    whose test is `test_place`, or "unlabelled". The final sets have no
+    `test_place` and may train on every check-up place. Every record is judged
+    by its image path. Training and tuning may not share a flight at all, which
+    is stricter than a gap: every check-up place has two flights or more.
+    """
+    clips = read_clips()
+    flights: dict[str, set[str]] = {"train": set(), "validation": set()}
+    for role, records in lists.items():
+        if role not in {"train", "validation", "test", "unlabelled"}:
+            raise ValueError(f"Unknown role {role!r}")
+        if len({str(r["image"]) for r in records}) != len(records):
+            raise ValueError(f"The {role} list holds a picture twice")
+        for record in records:
+            image = str(record["image"])
+            clip = clips[image.split("/", 1)[0]]
+            wanted = LEARNING if role == "unlabelled" else CHECK_UP
+            if clip.job != wanted:
+                raise LeakError(f"{image}: a {clip.job} place in the {role} list")
+            if role == "test" and clip.place != test_place:
+                raise LeakError(f"{image}: not from the test place {test_place}")
+            if role in flights:
+                if clip.place == test_place:
+                    raise LeakError(f"{image}: the test place {test_place} in {role}")
+                flights[role].add(clip.flight)
+            _check_record(record, clip, camera, role)
+    shared = flights["train"] & flights["validation"]
+    if shared:
+        raise LeakError(f"Training and tuning share flights: {sorted(shared)}")
+
+
+def _check_record(
+    record: Mapping[str, Any], clip: Clip, camera: str, role: str
+) -> None:
+    image = str(record["image"])
+    truth = {
+        "site_day": site_day(image),
+        "collection_id": clip.clip,
+        "camera": clip.camera,
+        "frame": _extract_frame_index(Path(image)),
+    }
+    wrong = [key for key, value in truth.items() if record.get(key) != value]
+    if wrong or clip.camera != camera:
+        raise ValueError(f"{image}: wrong {wrong or 'camera'} in the {role} list")
+    if role == "unlabelled":
+        if "boxes" in record:
+            raise ValueError(f"{image}: boxes in the unlabelled list")
+    elif "boxes" not in record:
+        raise ValueError(f"{image}: no boxes field in the {role} list")
+    elif not clip.usable or (not record["boxes"] and clip.clip in UNTRUSTED_EMPTY):
+        raise ValueError(f"{image}: its label is not trusted")
