@@ -158,6 +158,27 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
     second rate leaves out the boxed ones as well as the missed ones. The earlier 4% left out
     only the missed ones. The rate with distant people decides Kill.
   - Next: judge the other 333 pictures, then judge 20 again blind. Blocked: nothing.
+- 2026-12-25 · **First label check finished: colour passes narrowly, heat does not.** All 400
+  pictures are judged; 20 of them were judged again blind, with the same counts on all 20.
+
+  | Camera | Correct | Missed | Wrongly boxed | Unclear | Rate, 95% range | Without distant people |
+  |---|---|---|---|---|---|---|
+  | Colour | 410 | 34 | 11 | 36 | 9.9%, 4.9 to 16.1% | 4.6%, 2.1 to 7.4% |
+  | Heat | 288 | 46 | 1 | 10 | 14.0%, 9.0 to 19.5% | 11.7%, 6.7 to 17.4% |
+
+  - **Colour is on the line:** one more fault would make it 10.1%. Two Baker ski pictures hold
+    18 of the 34 missed people.
+  - **Cause in heat:** labelling stops part of the way through a clip while people stay in view.
+    `220109_Baker_Enterprise_IR_1` has no boxes from frame 2051, `210924_FHL_Enterprise_IR_0404`
+    none from frame 216, and `220109_Baker_Enterprise_IR_2` none at all. They hold 32 of the 46
+    missed people.
+  - **Same fault in colour:** `210924_FHL_Enterprise_VIS_0407` has no boxes from frame 869, with
+    three people in view.
+  - **Kill rule, step 1, fixed before the fresh sample is drawn:** for heat, the unlabelled
+    stretches of those three clips are removed, 1,939 pictures; the labelled parts stay. The
+    colour stretch, 166 pictures, is removed too, and colour is not sampled again.
+  - Next: a fresh sample of 200 heat pictures from what is left (seed 20261227), judged by the
+    same rules. Over 10% ends heat. Blocked: nothing.
 
 ## Result
 
