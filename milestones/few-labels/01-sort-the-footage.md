@@ -149,8 +149,10 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
     30% and 28%. A model that finds an unlabelled one is charged with a false alarm, so
     leaving them out would hide a fault that changes scores.
   - **Set late:** 67 pictures had been judged, and 18 of the 21 missed people were distant,
-    so the effect on the colour rate was known. The rule is the stricter choice for the
-    labels.
+    so the effect on the colour rate was known. A note that people about 20 px tall count
+    was written two minutes after those 18 were noted, so it was not fixed in advance
+    either. The rule is the stricter choice for the labels. The two ski pictures and the two
+    pictures with far specks are judged again under it.
   - **Both ways:** the rate is also given without distant people, meaning a long side of 35 px
     or less in a picture scaled to 1,920 px wide (12 px in a heat picture 640 px wide). That
     second rate leaves out the boxed ones as well as the missed ones. The earlier 4% left out
