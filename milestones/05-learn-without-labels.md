@@ -1,6 +1,6 @@
 # 05 Learn without labels
 
-**Live**, 2026-12-22 to 2027-01-05. Tasks: [#372](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/372).
+**Answered** (2026-12-25): no, for both cameras. Live until the owner's three lines. Tasks: [#372](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/372).
 
 ## In plain words
 
@@ -21,8 +21,8 @@
 | 1. Is there room? | Score with a tenth of the labels against all of them | **done: too little**, both cameras stop |
 | 1b. Is there room at 1% of the labels? | The same check with 30 to 70 labelled pictures | **done: yes**, both cameras go on |
 | 2. Are the self-made boxes good? | Share that are right, and share of people they miss | **done: right but few**, tiny people mostly missed |
-| 3. Small trial with each camera | Go or stop | heat: **go**, by a hair; colour: **one change**, last trial in progress |
-| 4. Full comparison | The gain at each site | heat: **no**, no site gains enough; colour: waits for step 3 |
+| 3. Small trial with each camera | Go or stop | heat: **go**, by a hair; colour: **stop**, after its one change |
+| 4. Full comparison | The gain at each site | heat: **no**, no site gains enough; colour: not run, stopped at step 3 |
 
 ---
 
@@ -127,6 +127,14 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-25 · **Colour camera: stop. The milestone is answered: no, for both cameras
+  (#396).** With the one change, C minus B on RGB FHL is +0.039, -0.027 and +0.010
+  `ap_iou25` (seeds 7, 8, 9), mean **+0.007** against a line of 0.02, and recall under
+  32 px falls from 7.1% to 5.9%. Both lines fail. A separate scorer agrees on every
+  number. The first version of arm C gained more (+0.049) and stopped on a fall of 0.1
+  points; whether to test it at all four folds anyway is the owner's call, since the
+  rule says no. Numbers and the likely reason: Result, step 3. Next: the owner's three
+  lines, and milestone 06's preparation. Blocked: nothing.
 - 2026-12-25 · **Heat camera, all four sites: no (#421).** Self-training gains 0.05 at
   none of the four folds; the claim needed three. Mean change -0.021 `ap_iou25`, and
   FHL loses about 0.09 on every seed. The heat camera is finished in this milestone;
@@ -394,6 +402,32 @@ stump-like object picked in frame after frame.
 
 **Reproduce:** as step 1, with `--plan milestone-05-labels` and seed 7, then
 `tools/self_label_quality.py <run_dir>...`.
+
+**Step 3, colour: the trial stops.** RGB FHL, seeds 7, 8 and 9, mean of seeds. Arm B
+is step 1b's, the first arm C is at `d3b1d19` and the changed one at `069d7e1`. The two
+trials' labellers gave identical predictions, so only the change differs.
+
+| RGB FHL | `ap_iou25` / `ap_iou50` | Under 32 px, at 1 false alarm per image | Recall at 0.1 | Recall at 1 |
+|---|---|---|---|---|
+| B, labels only | 0.198 / 0.120 | 7.1% | 10.3% | 26.3% |
+| C, first version | 0.247 / 0.172 | 7.0% | 14.7% | 31.1% |
+| C, small regions left out | 0.205 / 0.140 | 5.9% | 13.1% | 26.3% |
+
+- **The change against B:** 95% range -0.007 to 0.021 (blocks of 50 test frames, seeds
+  fixed). **Against the first version:** worse on every seed, -0.055 to -0.030.
+- **Why, most likely (looked at after the result):** without examples of small
+  background, small false alarms take a larger share (47 to 57% of them before, 51 to
+  79% after) and push larger people down the ranking.
+- **What it does not show:** that the first version fails. It gained 0.049 at one fold,
+  most of it from one clip, and stopped on a fall of 9 people found in 8,925. The rule
+  was set before the runs and is kept.
+
+**Reproduce:** `tools/modal_job.py --plans milestone-05-trial-small --camera rgb --fold
+210924_FHL --seeds 7,8,9`, then `tools/self_training_verdict.py rgb 210924_FHL --changed`.
+
+**Size and speed of the detector:** 18.9 million numbers (76 MB). One frame takes 1.3 s
+in RGB (20 tiles) and 0.8 s in thermal (12 tiles, enlarged twice), as the median of 5 on
+an Apple M4's processor with random pictures, without reading or merging.
 
 **Step 4, heat: self-training does not help.** 12 pairs, seeds 7, 8 and 9 (#421). Arm C
 and its labellers are at `d3b1d19`; arm B is step 1b's. `ap_iou25` / `ap_iou50`, mean of
