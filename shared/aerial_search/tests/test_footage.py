@@ -52,8 +52,8 @@ def test_pictures_with_unlabelled_people_are_not_usable() -> None:
     assert {clip: n for clip, n in lost.items() if n} == {
         "210924_FHL_Enterprise_IR_0404": 1417 - 215,
         "210924_FHL_Enterprise_VIS_0407": 1035 - 869,
-        "220109_Baker_Enterprise_VIS_1": 797 - 522 + 1,
-        "220109_Baker_Enterprise_IR_1": 1 + (797 - 522 + 1) + (2180 - 2031),
+        "220109_Baker_Enterprise_VIS_1": 276 + 21 + 41 + 34,
+        "220109_Baker_Enterprise_IR_1": 1 + 276 + 21 + (2180 - 2031),
         "220109_Baker_Enterprise_IR_2": 609,
     }
 
@@ -207,9 +207,9 @@ def test_a_label_is_refused_where_people_are_unlabelled(boxed: bool) -> None:
             record["boxes"] = []
         check_lists({"train": [record]}, camera="thermal", test_place="FHL")
 
-    for trusted in (323, 325, 521, 798, 2030):
+    for trusted in (323, 325, 521, 798, 864, 886, 2030):
         check(trusted)
-    for refused in (324, 522, 797, 2031, 2179):
+    for refused in (324, 522, 797, 865, 885, 2031, 2179):
         with pytest.raises(ValueError, match="not trusted"):
             check(refused)
 

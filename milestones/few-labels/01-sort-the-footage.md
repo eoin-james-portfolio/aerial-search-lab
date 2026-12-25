@@ -225,6 +225,25 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
     none of these pictures, so its 6.5% stands.
   - Next: a fresh sample of 200 colour pictures from what is left (seed 20261228), judged by the
     same rules. Over 10% ends colour. Blocked: nothing.
+- 2026-12-25 · **Colour passes its second check: 6.5% of people missed or wrongly boxed, limit
+  10%.** Fresh sample of 200 pictures from 11 places: 400 right, 20 missed, 8 wrong boxes. Range
+  4.1 to 9.2% when pictures are drawn again, 4.2 to 8.8% when whole clips are.
+  - **Second look:** two new judges, not told the first answers, judged all 44 pictures with a
+    fault or an unclear person and 20 clean ones. The rate is 6.1% with their answers in place
+    of the first, and 6.8% with the harsher answer each time. None of the 20 clean pictures
+    gained a fault.
+  - **What the rate leaves out:** 26 people too hidden to decide, most of them patches of colour
+    through leaves. If each were a missed person, the rate would be 11.9%, over the limit.
+  - **By place:** the check-up places together 6.0% (12 of 199, range 2.5 to 10.3%): Baker 0,
+    Mt Erie 6.0%, FHL 7.3%, Carnation 9.7%. The worst place is Skookum Creek, 14.5%: 8 boxes that
+    are specks on the ground or outside the picture.
+  - **More of the Baker colour clip removed.** A review of the removal, made without sight of the
+    fresh sample, found the skiers again in frames 865 to 885, and a person by a sled without a
+    box in 1809 to 1849 and 1857 to 1890 (96 pictures). None of the 200 sampled pictures is among
+    them, so the sample is also a fair draw from what is left.
+  - **Heat, correction:** the heat camera shows the skiers as specks at most. Its pictures of the
+    ski slope are left out as a precaution (297 pictures), not because a clear person is missed.
+  - Next: train on the new lists (milestone 2). Blocked: nothing.
 
 ## Result
 
