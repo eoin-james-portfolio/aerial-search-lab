@@ -1,6 +1,6 @@
 # 1. Sort the footage into learning and testing places, and check the labels
 
-**Approved 2026-12-25.** Issue [#440](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/440). Part of [Find people in drone footage with few labels](../../initiatives/few-labels/initiative.md).
+**Live since 2026-12-25.** Approved 2026-12-25. Issue [#440](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/440). Part of [Find people in drone footage with few labels](../../initiatives/few-labels/initiative.md).
 
 A model tested on a hillside it trained on can score well by remembering the hillside.
 This milestone makes sure it is only ever tested on places it has never seen, and that the

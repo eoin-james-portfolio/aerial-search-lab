@@ -39,7 +39,8 @@
  "milestones": [
   {
    "name": "Sort the footage into learning and testing places, and check the labels",
-   "state": "planned",
+   "state": "live",
+   "start": "2026-12-25",
    "goal": "None",
    "line": "Every place gets one job, so tests use unseen places.",
    "blocks": [{"type": "pics", "items": [{"image": "learn.jpg", "alt": "A forest track with walkers seen from above", "title": "Study", "caption": "Skookum Creek, used without labels."}, {"image": "check.jpg", "alt": "Four people boxed on a grass field", "title": "Check-up", "caption": "Carnation, tested by models trained elsewhere."}, {"image": "hidden.jpg", "alt": "A track through trees with people boxed", "title": "Hidden", "caption": "Everson, unseen until the final test."}]}],
