@@ -61,7 +61,7 @@ with gzip.open(
     names = {line.split("/")[0] for line in f}
 raw = REPO / "data/raw/wisard-full"
 raw.mkdir(parents=True)
-manifests, copies, tars = None, [], []
+manifests, few_labels, copies, tars = None, None, [], []
 for root, _dirs, files in os.walk("/kaggle/input"):
     here = Path(root)
     if (
@@ -73,6 +73,8 @@ for root, _dirs, files in os.walk("/kaggle/input"):
         copies += [(here / x, raw / here.name / x) for x in files]
     if "all_pairs.jsonl" in files:
         manifests = here
+    if here.name == "few-labels" and not files:
+        few_labels = here
     tars += [here / x for x in files if x.endswith(".tar")]
 # A local copy: every normal run hashes all the footage, and the mounted dataset is slow to read.
 t = time.time()
@@ -85,6 +87,9 @@ for x in tars:
 manifests = manifests or Path("/tmp/m/manifests/wisard-full")
 (REPO / "data/manifests").mkdir(parents=True)
 shutil.copytree(manifests, REPO / "data/manifests/wisard-full")
+few_labels = few_labels or Path("/tmp/m/manifests/few-labels")
+if few_labels.exists():  # training refuses lists that differ from the pinned ones
+    shutil.copytree(few_labels, REPO / "data/manifests/few-labels")
 report["copy"] = {"files": len(copies), "s": round(time.time() - t, 1)}
 print("copy", report["copy"], flush=True)
 
@@ -151,6 +156,18 @@ PLANS = {
         for camera, flags in TILED.items()
     },
 }
+# Few-labels milestone 2, choosing the training length (#441). Compared on the tuning
+# pictures only, so the test pass is cut to 20 pictures, which makes them scratch runs.
+LENGTHS = {300: 100, 1000: 200, 3000: 500}  # steps: how often the tuning is scored
+for labels in ("few", "every"):
+    PLANS[f"few-labels-length-{labels}"] = {
+        camera: {
+            f"{labels}-{steps}steps": f"--labels {labels} {flags} --steps {steps}"
+            f" --eval-every {every} --scratch --limit-test-frames 20"
+            for steps, every in LENGTHS.items()
+        }
+        for camera, flags in TILED.items()
+    }
 PLAN = JOB["plan"]
 
 
@@ -190,17 +207,8 @@ for x in threads:
     x.join()
 report["total_s"] = round(time.time() - T0)
 (W / "report.json").write_text(json.dumps(report, indent=1))
-out = REPO / "outputs" / PLAN
-if out.exists():
-    subprocess.run(
-        [
-            "tar",
-            "-czf",
-            str(W / "runs.tar.gz"),
-            "--exclude=checkpoints",
-            "-C",
-            str(REPO / "outputs"),
-            PLAN,
-        ],
-        check=True,
-    )
+# A scratch run's directory starts with "scratch-".
+made = [n for n in (PLAN, f"scratch-{PLAN}") if (REPO / "outputs" / n).exists()]
+if made:
+    command = ["tar", "-czf", str(W / "runs.tar.gz"), "--exclude=checkpoints"]
+    subprocess.run([*command, "-C", str(REPO / "outputs"), *made], check=True)
