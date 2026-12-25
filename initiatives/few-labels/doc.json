@@ -1,0 +1,97 @@
+{
+ "name": "Find people in drone footage with few labels",
+ "updated": "2026-12-25",
+ "artifact": {
+  "url": "https://claude.ai/artifact/Auh3nh5BZ3VZczHWgLvjYo",
+  "slug": "503d9abe-ffa5-47d9-874b-43c20e870134"
+ },
+ "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
+ "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
+ "now": "The plan is approved. Milestone 1 comes first: sorting the footage into learning and testing places, and checking the labels.",
+ "next": "Train a small, ordinary detector and put it in a simple tool, for the first marked clip and the score to beat.",
+ "about": {
+  "why": "A rescue team can film for hours, but nobody has time to draw boxes around thousands of people to teach a model. This tests how far a large pretrained model and unlabelled footage can go instead.",
+  "how": [{"type": "pics", "items": [{"image": "clip.jpg", "alt": "Drone view of a green field, people barely visible", "title": "A clip goes in", "caption": "Five people are in this field."}, {"image": "marked.jpg", "alt": "The same field with five people boxed", "title": "It comes back marked", "caption": "An example, with boxes drawn by hand."}]}],
+  "done": ["Every goal has a final score", "All versions tested at hidden places", "The tool works as instructed", "A write-up and a demo recording"],
+  "hard": ["People only a few pixels wide", "Little heat footage to learn from", "Unlabelled footage may not help"],
+  "out": ["Both cameras together", "Running on the drone, simulation and real flights"],
+  "limits": ["Free GPU credit only", "Colour goes first, then heat"]
+ },
+ "requests": [],
+ "goals": [
+  {"name": "Finding people with few labels", "now": "Not tested", "target": "As many as the simple detector finds when trained on every label", "state": "untested"},
+  {"name": "Keeping false alarms rare", "now": "Not tested", "target": "40% of people found", "note": "1 false alarm per 10 pictures", "state": "untested"},
+  {"name": "Working at the hardest place", "now": "Not tested", "target": "45% found in colour, 30% in heat", "state": "untested"},
+  {"name": "Learning from unlabelled footage", "now": "Not tested", "target": "Yes: it is a win, as defined under Route", "state": "untested"},
+  {"name": "Someone else can use the tool", "now": "Not tested", "target": "3 of 3 tries, each within 15 minutes", "state": "untested"}
+ ],
+ "route": {
+  "line": "DINOv2, a large model that learned from ordinary photos, studies unlabelled drone footage, then is taught to find people with few labelled pictures.",
+  "steps": [{"name": "Sort the footage", "tech": "WiSARD and four open datasets", "does": "Every place is for study, for check-ups, or hidden until the end."}, {"name": "Study without labels", "tech": "DINOv2, self-supervised learning", "does": "Learns what drone footage looks like, with no boxes."}, {"name": "Learn to find people", "tech": "Fine-tuning, under 200 labels", "does": "Learns to draw a box around each person."}, {"name": "Mark a clip", "tech": "A tool on a laptop", "does": "Takes a clip and gives it back with people marked."}],
+  "because": "It uses both methods the project is about. A small detector and a DINOv2 without the extra footage are trained the same way, so each gain has one clear cause.",
+  "blocks": [{"type": "text", "text": "What counts as a win: at least 5 more people found per 100 than the version before it, at one false alarm per picture, better at 3 of 4 places, and ahead in all three repeats."}],
+  "others": [{"option": "Large model only re-checks the small detector's marks", "why_not": "It can't find anyone the small detector missed. It may still help cut false alarms."}, {"option": "Fine-tune a ready-made detector", "why_not": "Leaves out learning from unlabelled footage."}, {"option": "Let the detector label footage for itself", "why_not": "Tried before this plan, with no clear gain on either camera."}]
+ },
+ "changes": [],
+ "say_back": [
+  {"date": "2026-12-25", "about": "Before milestone 1", "question": "What do you expect to be the hardest part, and why?"}
+ ],
+ "milestones": [
+  {
+   "name": "Sort the footage into learning and testing places, and check the labels",
+   "state": "planned",
+   "goal": "None",
+   "line": "Every place gets one job, so tests use unseen places.",
+   "blocks": [{"type": "pics", "items": [{"image": "learn.jpg", "alt": "A forest track with walkers seen from above", "title": "Study", "caption": "Skookum Creek, used without labels."}, {"image": "check.jpg", "alt": "Four people boxed on a grass field", "title": "Check-up", "caption": "Carnation, tested by models trained elsewhere."}, {"image": "hidden.jpg", "alt": "A track through trees with people boxed", "title": "Hidden", "caption": "Everson, unseen until the final test."}]}],
+   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "A model tested on a hillside it trained on can score well by remembering the hillside. A real search happens somewhere new."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "List every clip and give its place one job. Draw the few-label sets. Look at 200 labelled pictures for each camera, and compare the scoring with pictures counted by hand. A reviewer who did not write the code then tries to break it."}]
+  },
+  {
+   "name": "Build a tool that marks people in a drone clip",
+   "state": "planned",
+   "goal": "Finding people with few labels; Keeping false alarms rare; Working at the hardest place",
+   "line": "A small, ordinary detector goes into a simple tool. Its score is the one every later model has to beat.",
+   "blocks": [{"type": "pics", "items": [{"image": "clip.jpg", "alt": "Drone view of a green field, people barely visible", "title": "A clip goes in", "caption": "Five people are in this field."}, {"image": "marked.jpg", "alt": "The same field with five people boxed", "title": "It comes back marked", "caption": "An example, with boxes drawn by hand."}]}],
+   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "Without the score of an ordinary model, nobody can tell whether a clever idea helped."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Train the detector with few labels and with every label, at four places, three times each. Time one run of every kind of training, to see what the GPU credit can cover."}]
+  },
+  {
+   "name": "Swap in a large pretrained model",
+   "state": "planned",
+   "goal": "Finding people with few labels; Working at the hardest place",
+   "line": "DINOv2 already knows ordinary photos. It is fine-tuned on the same few labelled pictures as the small detector.",
+   "blocks": [{"type": "pics", "items": [{"image": "check.jpg", "alt": "Four people boxed on a grass field", "title": "Check-up", "caption": "Carnation, tested by models trained elsewhere."}, {"image": "tiny.jpg", "alt": "Two people seen as small blurs in grass, boxed", "title": "As small as they get", "caption": "Two of the smallest people, about 10 pixels wide, enlarged."}]}],
+   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "Most of what a model needs, such as edges, shapes and textures, may already be learned. Then few labels could be enough. The doubt is size: DINOv2 reads pictures in 14-pixel squares, and some people are smaller than that."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Start with a small trial at two places. If it holds up, run all four places, three times each, against the small detector."}]
+  },
+  {
+   "name": "Teach it from footage nobody labelled",
+   "state": "planned",
+   "goal": "Learning from unlabelled footage; Finding people with few labels",
+   "line": "DINOv2 first studies thousands of drone pictures with no boxes, then gets the same few-label training as before.",
+   "blocks": [{"type": "pics", "items": [{"image": "learn.jpg", "alt": "A forest track with walkers seen from above", "title": "Study", "caption": "Skookum Creek, used without labels."}]}],
+   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "This is the main idea being tested. No published test of it for finding people from drones was found, and the nearest success was small."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "One long training run for each camera, using only study places and other open datasets. Then repeat milestone 3's training and compare."}]
+  },
+  {
+   "name": "Cut the false alarms",
+   "state": "planned",
+   "goal": "Keeping false alarms rare; Working at the hardest place",
+   "line": "Up to three fixes are listed first, then tried, for things like rocks, plants and dogs being marked as people.",
+   "blocks": [{"type": "pics", "items": [{"image": "stump.jpg", "alt": "A bent plant in snow inside a red box", "title": "A false alarm", "caption": "An earlier detector marked this plant as a person.", "tone": "bad"}]}],
+   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "If the tool cries wolf, the person reviewing the footage stops looking."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Choose between fixes on separate tuning pictures, never on the test places. One candidate is a second look, where a large model checks each marked box."}]
+  },
+  {
+   "name": "Test it on places it has never seen, and record a demo",
+   "state": "planned",
+   "goal": "Finding people with few labels; Keeping false alarms rare; Learning from unlabelled footage; Someone else can use the tool",
+   "line": "The simple detector and both DINOv2 versions are scored once at places kept hidden from the start. Then the tool is finished.",
+   "blocks": [{"type": "pics", "items": [{"image": "hidden.jpg", "alt": "A track through trees with people boxed", "title": "Hidden", "caption": "Everson, unseen until the final test."}]}],
+   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "The four check-up places are looked at many times, so choices can slowly start to suit them. Hidden places show whether the result is real."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Fix every setting, run the hidden test once, and report it whatever it says. Then three fresh starts from the tool's instructions."}]
+  }
+ ],
+ "earlier": [
+  {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
+ ],
+ "log": [
+  {"date": "2026-12-25", "kind": "decision", "text": "The plan was approved: five goals, the DINOv2 route and six milestones, with colour first."},
+  {"date": "2026-12-25", "kind": "result", "text": "Before this plan, teaching the detector from its own guesses was finished: no clear gain on either camera."},
+  {"date": "2026-12-25", "kind": "result", "text": "About 26,000 WiSARD pictures were found that no earlier test had used. The plan splits them between study and hidden places."}
+ ]
+}
