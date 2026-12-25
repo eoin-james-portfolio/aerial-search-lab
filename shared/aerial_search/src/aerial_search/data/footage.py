@@ -5,6 +5,8 @@ place, hidden until the end, or free for learning without labels. `clips.tsv`,
 beside this file, lists every image directory with its place, camera, flight,
 job and counts. It is made from the pinned checksum list, which holds every
 file name and size, so it can be rebuilt and checked without the footage.
+
+`check_lists` is the guard: it refuses lists that let a place do another job.
 """
 
 from __future__ import annotations
@@ -12,9 +14,11 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import astuple, dataclass, fields
 from pathlib import Path
+from typing import Any
 
 from aerial_search.data.checksums import Entry
 from aerial_search.data.folds import site_day
+from aerial_search.data.records import LeakError
 from aerial_search.data.wisard import (
     _IMAGE_SUFFIXES,
     _extract_frame_index,
@@ -39,6 +43,7 @@ PLACE_JOBS = {
     "Hannegan": LEARNING,
 }
 CHECK_UP_PLACES = tuple(p for p, job in PLACE_JOBS.items() if job == CHECK_UP)
+FINAL = "final"  # in place of a test place: the sets drawn from all four
 
 # Directories that hold one recording cut into files: each starts, by the time
 # in its file names, when the one before it ends, and its first picture matches
@@ -173,3 +178,73 @@ def read_clips(path: Path = CLIPS_FILE) -> dict[str, Clip]:
     """The committed list of clips, by directory name."""
     rows = [line.split("\t") for line in path.read_text().splitlines()[1:]]
     return {r[0]: Clip(r[0], r[1], r[2], r[3], r[4], *map(int, r[5:])) for r in rows}
+
+
+def check_lists(
+    lists: Mapping[str, Sequence[Mapping[str, Any]]],
+    *,
+    camera: str,
+    test_place: str | None,
+) -> None:
+    """Refuse lists that mix jobs. Raises LeakError, or ValueError for a record
+    that is malformed or whose label is not trusted.
+
+    `lists` is keyed by role: "train", "validation" and "test" for one round,
+    or "unlabelled" alone. `test_place` is the round's test, FINAL for the sets
+    that may train on every check-up place, or None for "unlabelled". Every
+    record is judged by its image path. Training and tuning may not share a flight at all, which
+    is stricter than a gap: every check-up place has two flights or more.
+    """
+    clips = read_clips()
+    places = (None,) if set(lists) == {"unlabelled"} else (*CHECK_UP_PLACES, FINAL)
+    if test_place not in places:
+        raise ValueError(f"The test place {test_place!r} is not one of {places}")
+    flights: dict[str, set[str]] = {"train": set(), "validation": set()}
+    for role, records in lists.items():
+        if role not in {"train", "validation", "test", "unlabelled"}:
+            raise ValueError(f"Unknown role {role!r}")
+        if len({str(r["image"]) for r in records}) != len(records):
+            raise ValueError(f"The {role} list holds a picture twice")
+        for record in records:
+            image = str(record["image"])
+            folder, *rest = image.split("/")
+            if len(rest) != 1 or rest[0] in {"", ".", ".."}:
+                raise ValueError(f"{image}: not a path of the form clip/file")
+            clip = clips[folder]
+            wanted = LEARNING if role == "unlabelled" else CHECK_UP
+            if clip.job != wanted:
+                raise LeakError(f"{image}: a {clip.job} place in the {role} list")
+            if role == "test" and clip.place != test_place:
+                raise LeakError(f"{image}: not from the test place {test_place}")
+            if role in flights:
+                if clip.place == test_place:
+                    raise LeakError(f"{image}: the test place {test_place} in {role}")
+                flights[role].add(clip.flight)
+            _check_record(record, clip, camera, role)
+    shared = flights["train"] & flights["validation"]
+    if shared:
+        raise LeakError(f"Training and tuning share flights: {sorted(shared)}")
+
+
+def _check_record(
+    record: Mapping[str, Any], clip: Clip, camera: str, role: str
+) -> None:
+    image = str(record["image"])
+    truth: dict[str, Any] = {
+        "site_day": site_day(image),
+        "collection_id": clip.clip,
+        "camera": clip.camera,
+        "frame": _extract_frame_index(Path(image)),
+    }
+    wrong = [key for key, value in truth.items() if record.get(key) != value]
+    if wrong or clip.camera != camera:
+        raise ValueError(f"{image}: wrong {wrong or 'camera'} in the {role} list")
+    if role == "unlabelled":
+        if "boxes" in record:
+            raise ValueError(f"{image}: boxes in the unlabelled list")
+    elif "boxes" not in record:
+        raise ValueError(f"{image}: no boxes field in the {role} list")
+    elif not clip.usable or not (
+        record["boxes"] or empty_is_trusted(clip.clip, truth["frame"])
+    ):
+        raise ValueError(f"{image}: its label is not trusted")
