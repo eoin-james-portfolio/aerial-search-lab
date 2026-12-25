@@ -280,8 +280,10 @@ modal run --detach tools/modal_job.py --commit $(git rev-parse origin/main) \
 
 - **Fetch:** `modal volume get aerial-search-lab-results <job name> <dir>`. Each plan
   has its own `report.json`, `log.txt` and `runs.tar.gz`.
-- **Do not mix services inside a comparison.** Run every arm of a seed on the same
-  one.
+- **Same results as Kaggle.** At `d3b1d19`, arm B on thermal MtErie, seeds 8 and 9,
+  gave the same predictions as Kaggle's runs, byte for byte (2026-12-25). One seed of
+  the thermal trial takes about 25 minutes and $0.30. Repeat this check
+  if either service changes its GPU or the locked packages change.
 
 ## Run on the cloud GPU (SageMaker, #113)
 
