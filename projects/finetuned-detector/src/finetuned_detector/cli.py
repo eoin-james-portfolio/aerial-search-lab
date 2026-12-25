@@ -73,6 +73,12 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
             "half of each batch",
         )
         base.add_argument(
+            "--small-unknown",
+            action="store_true",
+            help="with --labels-from: on self-labelled tiles, regions under 32 px "
+            "without a box are left out of the loss, not taught as background",
+        )
+        base.add_argument(
             "--data-root", type=Path, default=Path("data/raw/wisard-full")
         )
     base.add_argument(
@@ -231,6 +237,7 @@ def main(argv: list[str]) -> None:
                 checkpoint_every=args.checkpoint_every,
                 label_unlabelled=args.label_unlabelled,
                 labels_from=args.labels_from,
+                small_unknown=args.small_unknown,
             )
         except (run.ProvenanceError, ValueError) as error:
             raise SystemExit(f"refusing to start: {error}") from error

@@ -112,6 +112,11 @@ def test_a_student_learns_from_the_labeller_and_never_from_hidden_labels(
     }
     assert history["train_boxes"] == 2  # the labelled frames' alone
 
+    small = run("small", labels_from=labeller, small_unknown=True)
+    assert json.loads((small / "run.json").read_text())["config"]["small_unknown"]
+    assert "small_unknown" not in used["config"]
+    assert json.loads((small / "training.json").read_text())["loss"] != history["loss"]
+
     # Interrupted after two steps and resumed: the same losses.
     loss, calls = be.total_loss, []
 
@@ -152,6 +157,7 @@ def test_a_student_learns_from_the_labeller_and_never_from_hidden_labels(
         assert not (tmp_path / "repo" / "outputs" / "scratch-refused").exists()
 
     refused("seed", seed=8)
+    refused("needs labels_from", labels_from=None, small_unknown=True)
     refused("tiling", recipe=be.replace(recipe, tile_zoom=2))
     refused("tiled", recipe=be.replace(recipe, input="native"))
     changes = {"commit": "0" * 40, "status": "failed", "inputs": made["inputs"][:-1]}

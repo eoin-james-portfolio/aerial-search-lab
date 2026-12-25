@@ -62,6 +62,32 @@ def test_a_doubtful_region_adds_no_second_stage_loss(model):
     assert loss([outside, inside], False) != pytest.approx(without, abs=1e-3)
 
 
+def test_small_regions_without_a_box_are_unknown_when_asked(model):
+    # On the kept box; far from it, just under and exactly 32 px.
+    regions = torch.tensor(
+        [KEPT, [200.0, 200.0, 231.0, 232.0], [200.0, 200.0, 232.0, 232.0]]
+    )
+    unknown = target(False) | {"unknown_under": torch.tensor(32.0)}
+
+    def labels(t: dict) -> tuple[list, list]:
+        anchors, _ = model.rpn.assign_targets_to_anchors([regions], [t])
+        seen: list = []
+        assign = model.roi_heads.assign_targets_to_proposals
+
+        def spy(*args):
+            matched, found = assign(*args)
+            seen.append(found[0].tolist())
+            return matched, found
+
+        model.roi_heads.assign_targets_to_proposals = spy
+        model.roi_heads.select_training_samples([regions], [t])
+        model.roi_heads.assign_targets_to_proposals = assign
+        return anchors[0].tolist(), seen[0][:3]
+
+    assert labels(target(False)) == ([1, 0, 0], [1, 0, 0])
+    assert labels(unknown) == ([1, -1, 0], [1, -1, 0])
+
+
 def test_boxes_split_at_the_cutoff_and_a_box_inside_a_better_one_is_doubtful():
     boxes = [
         [0, 0, 10, 10],  # below the cutoff
@@ -101,6 +127,13 @@ def test_each_batch_is_half_labelled_and_self_tiles_hold_a_kept_box(tmp_path):
     own = train[len(labelled)][1]
     assert own["boxes"].tolist() == [[10, 10, 20, 20]]
     assert own["doubtful"].tolist() == [[50, 30, 64, 40]]  # clipped to the tile
+    assert "unknown_under" not in own
+    twice = TiledTrainSet(
+        labelled.records, tmp_path, be.TileSpec((64, 64), 0, 0.5, 1.0, zoom=2), 7
+    )
+    train_x2 = st.SelfTrainSet(twice, unlabelled, [found] * 3, small_unknown=True)
+    assert "unknown_under" not in train_x2[0][1]  # labelled tiles teach as before
+    assert train_x2[len(twice)][1]["unknown_under"] == 64  # 32 source pixels
     batches = list(train.batches(4, 6, 7))
     assert all(sum(i < len(labelled) for i in b) == 2 and len(b) == 4 for b in batches)
     assert list(train.batches(4, 6, 7, start=4)) == batches[4:]

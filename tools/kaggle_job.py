@@ -131,6 +131,15 @@ PLANS = {
         }
         for camera, flags in TILED.items()
     },
+    # The one change the Harm line allows, for RGB: small regions without a
+    # self-made box are left out of the loss.
+    "milestone-05-trial-small": {
+        "rgb": {
+            "labeller": f"--percent 1 {TILED['rgb']} --steps 300 --label-unlabelled",
+            "arm-c": f"--percent 1 {TILED['rgb']} --steps 600 --batch-size 8"
+            " --labels-from {labeller} --small-unknown",
+        },
+    },
 }
 PLAN = JOB["plan"]
 
