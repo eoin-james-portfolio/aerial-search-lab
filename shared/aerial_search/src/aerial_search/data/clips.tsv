@@ -1,0 +1,81 @@
+clip	place	camera	flight	job	pictures	labelled	with_people	usable
+200321_Baker_Phantom_VIS	Baker	rgb	200321_Baker_Phantom_VIS	check-up	517	517	507	517
+200402_Carnation_Inspire_VIS	Carnation	rgb	200402_Carnation_Inspire_VIS	check-up	544	544	509	544
+200402_Karen_Inspire_VIS	Karen	rgb	200402_Karen_Inspire_VIS	hidden	2226	2226	1633	2226
+200426_SkookumCreek_Mavic_Mini_VIS_0006	SkookumCreek	rgb	200426_SkookumCreek_Mavic_Mini_VIS_0006	unlabelled learning	404	404	323	404
+200426_SkookumCreek_Mavic_Mini_VIS_0007	SkookumCreek	rgb	200426_SkookumCreek_Mavic_Mini_VIS_0007	unlabelled learning	1460	1460	1459	1460
+200426_SkookumCreek_Mavic_Mini_VIS_0008	SkookumCreek	rgb	200426_SkookumCreek_Mavic_Mini_VIS_0008	unlabelled learning	939	939	911	939
+200505_Bellingham_Mavic_Mini_VIS_0015	Bellingham	rgb	200505_Bellingham_Mavic_Mini_VIS_0015	unlabelled learning	454	454	436	454
+200505_Bellingham_Mavic_Mini_VIS_0016	Bellingham	rgb	200505_Bellingham_Mavic_Mini_VIS_0016	unlabelled learning	303	303	285	303
+200528_Everson_Mavic_Mini_VIS_0021	Everson	rgb	200528_Everson_Mavic_Mini_VIS_0021	hidden	500	500	497	500
+200528_Everson_Mavic_Mini_VIS_0028	Everson	rgb	200528_Everson_Mavic_Mini_VIS_0028	hidden	336	336	249	336
+200528_Everson_Mavic_Mini_VIS_0029	Everson	rgb	200528_Everson_Mavic_Mini_VIS_0029	hidden	237	237	215	237
+200528_Everson_Mavic_Mini_VIS_0031	Everson	rgb	200528_Everson_Mavic_Mini_VIS_0031	hidden	400	400	374	400
+200614_SuddenValley_Phantom_VIS_0005	SuddenValley	rgb	200614_SuddenValley_Phantom_VIS_0005	unlabelled learning	379	379	314	379
+200614_SuddenValley_Phantom_VIS_0006	SuddenValley	rgb	200614_SuddenValley_Phantom_VIS_0006	unlabelled learning	387	387	374	387
+200614_SuddenValley_Phantom_VIS_0012	SuddenValley	rgb	200614_SuddenValley_Phantom_VIS_0012	unlabelled learning	41	41	41	41
+200614_SuddenValley_Phantom_VIS_0013	SuddenValley	rgb	200614_SuddenValley_Phantom_VIS_0013	unlabelled learning	63	63	57	63
+200614_SuddenValley_Phantom_VIS_0014	SuddenValley	rgb	200614_SuddenValley_Phantom_VIS_0014	unlabelled learning	235	235	231	235
+200704_Baker_FLIR_IR_1	Baker	thermal	200704_Baker_FLIR_IR_1	check-up	912	912	873	912
+200704_Baker_FLIR_IR_2	Baker	thermal	200704_Baker_FLIR_IR_2	check-up	1081	1081	1060	1081
+200717_Mission_FLIR_VIS	Mission	rgb	200717_Mission_FLIR_VIS	hidden	363	363	325	363
+200910_Carnation_FLIR_IR_1	Carnation	thermal	200910_Carnation_FLIR_IR_1	check-up	183	183	86	183
+200910_Carnation_FLIR_IR_2	Carnation	thermal	200910_Carnation_FLIR_IR_1	check-up	450	450	423	450
+200910_Carnation_FLIR_IR_3	Carnation	thermal	200910_Carnation_FLIR_IR_3	check-up	452	452	101	452
+200910_Carnation_FLIR_IR_4	Carnation	thermal	200910_Carnation_FLIR_IR_3	check-up	452	452	61	452
+200910_Carnation_FLIR_IR_5	Carnation	thermal	200910_Carnation_FLIR_IR_3	check-up	452	452	221	452
+200910_Carnation_FLIR_IR_6	Carnation	thermal	200910_Carnation_FLIR_IR_3	check-up	452	452	204	452
+200910_Carnation_FLIR_IR_7	Carnation	thermal	200910_Carnation_FLIR_IR_3	check-up	408	408	118	408
+200929_Karen_FLIR_IR_1	Karen	thermal	200929_Karen_FLIR_IR_1	hidden	452	452	341	452
+200929_Karen_FLIR_IR_2	Karen	thermal	200929_Karen_FLIR_IR_2	hidden	452	452	399	452
+200929_Karen_FLIR_IR_3	Karen	thermal	200929_Karen_FLIR_IR_2	hidden	452	452	432	452
+200929_Karen_FLIR_IR_4	Karen	thermal	200929_Karen_FLIR_IR_2	hidden	452	452	452	452
+200929_Karen_FLIR_IR_5	Karen	thermal	200929_Karen_FLIR_IR_2	hidden	452	452	452	452
+200929_Karen_FLIR_IR_6	Karen	thermal	200929_Karen_FLIR_IR_6	hidden	451	451	451	451
+210327_Airfield_FLIR_IR_1	Airfield	thermal	210327_Airfield_FLIR_IR_6	hidden	983	983	22	983
+210327_Airfield_FLIR_IR_2	Airfield	thermal	210327_Airfield_FLIR_IR_2	hidden	922	922	413	922
+210327_Airfield_FLIR_IR_3	Airfield	thermal	210327_Airfield_FLIR_IR_3	hidden	1062	1062	295	1062
+210327_Airfield_FLIR_IR_4	Airfield	thermal	210327_Airfield_FLIR_IR_3	hidden	1061	1061	83	1061
+210327_Airfield_FLIR_IR_5	Airfield	thermal	210327_Airfield_FLIR_IR_3	hidden	313	313	2	313
+210327_Airfield_FLIR_IR_6	Airfield	thermal	210327_Airfield_FLIR_IR_6	hidden	1059	1059	195	1059
+210327_Airfield_FLIR_IR_7	Airfield	thermal	210327_Airfield_FLIR_IR_6	hidden	1059	1059	280	1059
+210327_Airfield_FLIR_IR_8	Airfield	thermal	210327_Airfield_FLIR_IR_6	hidden	415	415	97	415
+210327_Airfield_FLIR_VIS_1	Airfield	rgb	210327_Airfield_FLIR_VIS_1	hidden	497	497	439	497
+210327_Airfield_FLIR_VIS_2	Airfield	rgb	210327_Airfield_FLIR_VIS_1	hidden	249	249	221	249
+210327_Airfield_FLIR_VIS_3	Airfield	rgb	210327_Airfield_FLIR_VIS_3	hidden	302	302	88	302
+210327_Airfield_FLIR_VIS_4	Airfield	rgb	210327_Airfield_FLIR_VIS_3	hidden	572	572	75	572
+210417_MtErie_Enterprise_IR_0004	MtErie	thermal	210417_MtErie_Enterprise_IR_0004	check-up	264	264	261	264
+210417_MtErie_Enterprise_IR_0006	MtErie	thermal	210417_MtErie_Enterprise_IR_0006	check-up	272	272	272	272
+210417_MtErie_Enterprise_IR_0008	MtErie	thermal	210417_MtErie_Enterprise_IR_0008	check-up	172	172	172	172
+210417_MtErie_Enterprise_VIS_0003	MtErie	rgb	210417_MtErie_Enterprise_VIS_0003	check-up	264	264	261	264
+210417_MtErie_Enterprise_VIS_0005	MtErie	rgb	210417_MtErie_Enterprise_VIS_0005	check-up	272	272	264	272
+210417_MtErie_Enterprise_VIS_0007	MtErie	rgb	210417_MtErie_Enterprise_VIS_0007	check-up	172	172	164	172
+210529_Carnation_Enterprise_IR_0024	Carnation	thermal	210529_Carnation_Enterprise_IR_0024	check-up	740	740	736	740
+210529_Carnation_Enterprise_IR_0026	Carnation	thermal	210529_Carnation_Enterprise_IR_0026	check-up	1315	0	0	0
+210529_Carnation_Enterprise_VIS_0023	Carnation	rgb	210529_Carnation_Enterprise_VIS_0023	check-up	739	739	735	739
+210529_Carnation_Enterprise_VIS_0025	Carnation	rgb	210529_Carnation_Enterprise_VIS_0025	check-up	1315	1315	1215	1315
+210812_Hannegan_Enterprise_IR_0054	Hannegan	thermal	210812_Hannegan_Enterprise_IR_0054	unlabelled learning	715	0	0	0
+210812_Hannegan_Enterprise_IR_0056	Hannegan	thermal	210812_Hannegan_Enterprise_IR_0056	unlabelled learning	422	0	0	0
+210812_Hannegan_Enterprise_VIS_0053	Hannegan	rgb	210812_Hannegan_Enterprise_VIS_0053	unlabelled learning	715	0	0	0
+210812_Hannegan_Enterprise_VIS_0055	Hannegan	rgb	210812_Hannegan_Enterprise_VIS_0055	unlabelled learning	422	0	0	0
+210924_FHL_Enterprise_IR_0127	FHL	thermal	210924_FHL_Enterprise_IR_0127	check-up	1008	0	0	0
+210924_FHL_Enterprise_IR_0135	FHL	thermal	210924_FHL_Enterprise_IR_0135	check-up	273	273	136	273
+210924_FHL_Enterprise_IR_0402	FHL	thermal	210924_FHL_Enterprise_IR_0402	check-up	896	896	796	896
+210924_FHL_Enterprise_IR_0404	FHL	thermal	210924_FHL_Enterprise_IR_0404	check-up	1417	1417	216	216
+210924_FHL_Enterprise_IR_0406	FHL	thermal	210924_FHL_Enterprise_IR_0406	check-up	943	943	794	943
+210924_FHL_Enterprise_IR_0408	FHL	thermal	210924_FHL_Enterprise_IR_0408	check-up	1035	0	0	0
+210924_FHL_Enterprise_IR_0410	FHL	thermal	210924_FHL_Enterprise_IR_0410	check-up	1299	0	0	0
+210924_FHL_Enterprise_IR_0565	FHL	thermal	210924_FHL_Enterprise_IR_0565	check-up	982	982	712	982
+210924_FHL_Enterprise_IR_0567	FHL	thermal	210924_FHL_Enterprise_IR_0567	check-up	909	909	690	909
+210924_FHL_Enterprise_VIS_0126	FHL	rgb	210924_FHL_Enterprise_VIS_0126	check-up	1006	1004	995	1004
+210924_FHL_Enterprise_VIS_0134	FHL	rgb	210924_FHL_Enterprise_VIS_0134	check-up	273	273	89	273
+210924_FHL_Enterprise_VIS_0401	FHL	rgb	210924_FHL_Enterprise_VIS_0401	check-up	897	897	804	897
+210924_FHL_Enterprise_VIS_0403	FHL	rgb	210924_FHL_Enterprise_VIS_0403	check-up	1417	0	0	0
+210924_FHL_Enterprise_VIS_0405	FHL	rgb	210924_FHL_Enterprise_VIS_0405	check-up	945	945	410	945
+210924_FHL_Enterprise_VIS_0407	FHL	rgb	210924_FHL_Enterprise_VIS_0407	check-up	1035	1035	796	869
+210924_FHL_Enterprise_VIS_0409	FHL	rgb	210924_FHL_Enterprise_VIS_0409	check-up	1300	0	0	0
+210924_FHL_Enterprise_VIS_0564	FHL	rgb	210924_FHL_Enterprise_VIS_0564	check-up	983	0	0	0
+210924_FHL_Enterprise_VIS_0566	FHL	rgb	210924_FHL_Enterprise_VIS_0566	check-up	909	0	0	0
+220109_Baker_Enterprise_IR_1	Baker	thermal	220109_Baker_Enterprise_IR_1	check-up	2180	2180	1952	2051
+220109_Baker_Enterprise_IR_2	Baker	thermal	220109_Baker_Enterprise_IR_2	check-up	609	609	0	0
+220109_Baker_Enterprise_VIS_1	Baker	rgb	220109_Baker_Enterprise_VIS_1	check-up	2180	2180	2090	2180
