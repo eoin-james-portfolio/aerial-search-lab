@@ -13,7 +13,7 @@
 | **What it will show** | A yes or no, with the gain in score, and how far that is from having every label. |
 | **Success** | A clear gain at three of the four sites, repeated three times, over a version given the same amount of training but only the few labels. |
 | **Stops if** | Having every label barely helps. Then self-made labels cannot help either. |
-| **Cost** | Free GPU hours only. |
+| **Cost** | Free GPU hours, and Modal's free monthly credit. |
 | **Needed from the owner** | At the end, three lines on what was learned. The expectation line is in the Log. |
 
 | Step | Output | Status |
@@ -21,8 +21,8 @@
 | 1. Is there room? | Score with a tenth of the labels against all of them | **done: too little**, both cameras stop |
 | 1b. Is there room at 1% of the labels? | The same check with 30 to 70 labelled pictures | **done: yes**, both cameras go on |
 | 2. Are the self-made boxes good? | Share that are right, and share of people they miss | **done: right but few**, tiny people mostly missed |
-| 3. Small trial with each camera | Go or stop | in progress: RGB at FHL, thermal at MtErie |
-| 4. Full comparison | The gain at each site | planned |
+| 3. Small trial with each camera | Go or stop | heat: **go**, by a hair; colour: **one change**, last trial in progress |
+| 4. Full comparison | The gain at each site | heat: **no**, no site gains enough; colour: waits for step 3 |
 
 ---
 
@@ -127,6 +127,11 @@ the checks above, and what to consider on another problem.
 
 Newest first.
 
+- 2026-12-25 · **Heat camera, all four sites: no (#421).** Self-training gains 0.05 at
+  none of the four folds; the claim needed three. Mean change -0.021 `ap_iou25`, and
+  FHL loses about 0.09 on every seed. The heat camera is finished in this milestone;
+  the one change allowed above is for colour only. Numbers, limits and the likely
+  reason are under Result, step 4. Next: the changed colour trial. Blocked: nothing.
 - 2026-12-25 · **Trial scores checked independently: no difference (#396).** A separate
   scorer, written from scratch, gives the same `ap_iou25`, `ap_iou50` and recall under
   32 px for all 18 runs. Run records, hashes and site-days show no fault.
@@ -389,6 +394,46 @@ stump-like object picked in frame after frame.
 
 **Reproduce:** as step 1, with `--plan milestone-05-labels` and seed 7, then
 `tools/self_label_quality.py <run_dir>...`.
+
+**Step 4, heat: self-training does not help.** 12 pairs, seeds 7, 8 and 9 (#421). Arm C
+and its labellers are at `d3b1d19`; arm B is step 1b's. `ap_iou25` / `ap_iou50`, mean of
+seeds; ± is the standard deviation of the `ap_iou25` gain over seeds.
+
+| Thermal fold | Labeller | B, labels only | C, self-trained | Gain | 95% range |
+|---|---|---|---|---|---|
+| MtErie | 0.460 / 0.242 | 0.464 / 0.252 | 0.485 / 0.248 | +0.021 ± 0.029 | -0.010 to 0.054 |
+| Carnation | 0.053 / 0.023 | 0.110 / 0.034 | 0.072 / 0.021 | -0.038 ± 0.059 | -0.065 to -0.026 |
+| FHL | 0.307 / 0.252 | 0.324 / 0.268 | 0.234 / 0.185 | -0.090 ± 0.008 | -0.113 to -0.067 |
+| Baker | 0.606 / 0.521 | 0.647 / 0.578 | 0.671 / 0.582 | +0.023 ± 0.106 | -0.020 to 0.060 |
+| **Mean** | | | | **-0.021** (± 0.054 over folds) | -0.038 to -0.008 |
+
+The range resamples blocks of 50 test frames with the seeds held fixed; resampling
+folds and seeds as well gives -0.072 to 0.024. A second scorer, written from scratch,
+gives the same scores for all 36 runs.
+
+| Thermal fold, B to C | Recall at 0.1 false alarms per image | At 1 | Under 32 px, at 1 |
+|---|---|---|---|
+| MtErie | 21.6% to 17.8% | 51.4% to 52.9% | 46.5% to 47.9% |
+| Carnation | 1.8% to 0.7% | 11.1% to 7.6% | 11.2% to 7.6% |
+| FHL | 22.8% to 10.5% | 37.4% to 30.9% | 31.6% to 23.9% |
+| Baker | 34.0% to 29.2% | 65.2% to 67.9% | 58.0% to 66.5% |
+
+**Why, most likely (looked at after the result, so a lead and not a finding):** the
+self-made boxes are right but narrow, and make the detector sure of wrong things. At
+FHL 93% of them come from one Baker clip and none from Carnation; their median side is
+55 px, where FHL's people are 17.5 px. C still finds as many people if every score
+counts (46% against 42%), but its false alarms scoring 0.9 or more rise from 0.03 to
+0.21 per image, and rise at MtErie and Baker too.
+
+**What it does not show:**
+
+- **That self-training cannot work on heat.** One round, one recipe, one 1% sample.
+- **A cause.** Nothing was retrained to test the explanation.
+- **Much about Carnation and Baker as places.** Each tests on one clip.
+
+**Reproduce:** `tools/modal_job.py` with `--plans milestone-05-trial --camera thermal`,
+one call per fold, then `tools/self_training_verdict.py thermal <fold>`. Its verdict line
+is the trial's rule; the claim is read from `gain_ap_iou25`.
 
 ## Owner
 
