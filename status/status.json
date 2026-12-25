@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-25",
   "last_experiment": "2026-12-25",
-  "now": "The colour camera gets one change and a last small trial. The heat camera's full test is nearly finished.",
-  "next": "The heat camera's full result at four sites, and go or stop for the colour camera.",
+  "now": "The heat camera's answer is in: teaching itself did not help. The colour camera is in its last small trial, with one change.",
+  "next": "Go or stop for the colour camera. If it passes, its full test at four sites; then the write-up.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -55,6 +55,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-25", "kind": "finding", "text": "Heat camera: no. Teaching itself on its own boxes had to add 0.05 to the score at three of four sites, and it did so at none. On average the score fell by 0.02. The likely reason: its own boxes were right but nearly all of large, easy people from one flight, so it became too sure of itself. A separate check recalculated every score."},
     {"date": "2026-12-25", "kind": "finding", "text": "Colour camera at FHL: self-teaching added 0.049 to the score over three repeats, well over the 0.020 line. But it found slightly fewer small people, so by the rule set beforehand it gets one change and one more trial. The likely cause: small people without a self-made box were being taught as empty ground."},
     {"date": "2026-12-25", "kind": "finding", "text": "A separate check recalculated all 18 trial scores and they match. It also shows the heat camera's pass could be luck: the likely gain runs from slightly below zero to 0.05."},
     {"date": "2026-12-25", "kind": "finding", "text": "Heat camera at MtErie: self-teaching added 0.021 to the score over three repeats, against a pass line of 0.020. One repeat of the three got worse. That is enough to run the full test, not enough to say the idea works. The separate check of the numbers is still to come."},
