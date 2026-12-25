@@ -8,25 +8,46 @@ takes them at even steps through each flight, so that neighbouring, nearly
 equal pictures are not drawn together. The start is random, and the three draws
 start a third of a step apart, so that they do not repeat each other's
 pictures. Empty pictures are drawn as they come.
+
+Layout under the destination, per camera::
+
+    <camera>/unlabelled.jsonl
+    <camera>/<place>/test.jsonl, train_all.jsonl
+    <camera>/<place or "final">/train_draw<seed>.jsonl, validation_draw<seed>.jsonl
+
+`few_labels.tsv`, beside this file, pins every list twice: by the pictures it
+names, which a test draws again without the footage, and by the file's bytes.
 """
 
 from __future__ import annotations
 
+import hashlib
 import random
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import asdict
+from pathlib import Path
 
+from aerial_search.data.checksums import Entry, _sha256
+from aerial_search.data.folds import ImageSize, Record, _jsonl, _read, site_day
 from aerial_search.data.footage import (
     CHECK_UP_PLACES,
     LEARNING,
+    PLACE_JOBS,
     Picture,
+    camera_of,
+    check_lists,
     clip_table,
+    pictures_by_clip,
+    place_of,
 )
+from aerial_search.data.wisard import load_boxes
 
 CAMERAS = ("rgb", "thermal")
 SEEDS = (7, 8, 9)  # one draw per repeat
 TRAIN = 60
 TUNING = 100
 FINAL = "final"
+PINS_FILE = Path(__file__).resolve().parent / "few_labels.tsv"
 
 Flights = dict[str, list[Picture]]
 Lists = dict[str, list[Picture]]
@@ -106,6 +127,134 @@ def choose(pictures: Mapping[str, Sequence[Picture]]) -> dict[str, Lists]:
         for found in lists.values():
             found.sort(key=lambda p: (p.clip, p.frame))
     return sets
+
+
+def picture_hash(pictures: Iterable[Picture]) -> str:
+    """SHA-256 of the image paths of a list."""
+    return hashlib.sha256(
+        "".join(f"{p.image}\n" for p in pictures).encode()
+    ).hexdigest()
+
+
+def read_pins(path: Path = PINS_FILE) -> dict[str, tuple[int, str, str]]:
+    """Pictures, picture hash and file hash of every list, by path."""
+    rows = [line.split("\t") for line in path.read_text().splitlines()[1:]]
+    return {name: (int(n), images, file) for name, n, images, file in rows}
+
+
+def write_lists(
+    source: Path,
+    destination: Path,
+    entries: Sequence[Entry],
+    image_size: ImageSize,
+    *,
+    pins: Path = PINS_FILE,
+    accept: bool = False,
+) -> dict[str, tuple[int, str, str]]:
+    """Build every list from the footage, check it, and write it.
+
+    Nothing is written if a list mixes jobs, a label file differs from the
+    pinned one, or a list differs from `pins`; `accept` replaces `pins`.
+    """
+    cache: dict[str, Record] = {}
+
+    def record(picture: Picture) -> Record:
+        if picture.image not in cache:
+            cache[picture.image] = _record(source, picture, image_size)
+        return cache[picture.image]
+
+    texts: dict[str, str] = {}
+    found: dict[str, tuple[int, str, str]] = {}
+    for name, lists in choose(pictures_by_clip(entries)).items():
+        built = {f: [record(p) for p in ps] for f, ps in lists.items()}
+        _check_set(name, built)
+        for file, records in built.items():
+            path = f"{name}/{file}.jsonl"
+            texts[path] = _jsonl(records)
+            digest = hashlib.sha256(texts[path].encode()).hexdigest()
+            found[path] = (len(records), picture_hash(lists[file]), digest)
+    if accept:
+        header = ("list", "pictures", "images_sha256", "file_sha256")
+        rows = [header, *((path, *pin) for path, pin in found.items())]
+        pins.write_text("".join("\t".join(map(str, row)) + "\n" for row in rows))
+    elif found != read_pins(pins):
+        raise ValueError(f"the lists differ from {pins.name}; nothing was written")
+    for path, text in texts.items():
+        (destination / path).parent.mkdir(parents=True, exist_ok=True)
+        (destination / path).write_text(text)
+    return found
+
+
+def load_lists(
+    root: Path, camera: str, test_place: str, seed: int, *, every_label: bool = False
+) -> dict[str, list[dict]]:
+    """Training, validation and test records of one round, or of "final".
+
+    Refuses files that differ from the pinned ones, and lists that mix jobs.
+    The final sets have no test here: the hidden places are not listed.
+    """
+    files = {
+        "train": "train_all" if every_label else f"train_draw{seed}",
+        "validation": f"validation_draw{seed}",
+    }
+    if test_place != FINAL:
+        files["test"] = "test"
+    lists = {r: _load(root, f"{camera}/{test_place}/{f}") for r, f in files.items()}
+    place = None if test_place == FINAL else test_place
+    check_lists(lists, camera=camera, test_place=place)
+    return lists
+
+
+def load_unlabelled(root: Path, camera: str) -> list[dict]:
+    """The pictures one camera may learn from without labels."""
+    records = _load(root, f"{camera}/unlabelled")
+    check_lists({"unlabelled": records}, camera=camera)
+    return records
+
+
+def _load(root: Path, name: str) -> list[dict]:
+    path = root / f"{name}.jsonl"
+    if _sha256(path) != read_pins(PINS_FILE)[f"{name}.jsonl"][2]:
+        raise ValueError(f"{path} differs from {PINS_FILE.name}; write the lists again")
+    return _read(path)
+
+
+def _check_set(name: str, lists: Mapping[str, list[Record]]) -> None:
+    """Check every training list of a set against every tuning list it meets."""
+    camera, _, place = name.partition("/")
+    if not place:
+        check_lists(lists, camera=camera)
+        return
+    test = None if place == FINAL else place
+    if test:
+        check_lists({"test": lists["test"]}, camera=camera, test_place=test)
+    for seed in SEEDS:
+        for train in {f"train_draw{seed}", "train_all"} & lists.keys():
+            pair = {
+                "train": lists[train],
+                "validation": lists[f"validation_draw{seed}"],
+            }
+            check_lists(pair, camera=camera, test_place=test)
+
+
+def _record(source: Path, picture: Picture, image_size: ImageSize) -> Record:
+    record: Record = {
+        "site_day": site_day(picture.image),
+        "collection_id": picture.clip,
+        "frame": picture.frame,
+        "camera": camera_of(picture.clip),
+        "image": picture.image,
+        "size": list(image_size(picture.image)),
+    }
+    if PLACE_JOBS[place_of(picture.image)] == LEARNING:
+        return record  # its label, if it has one, is not read
+    label = (source / picture.image).with_suffix(".txt")
+    if _sha256(label) != picture.label:
+        raise ValueError(f"{label} differs from the pinned list")
+    boxes = [asdict(box) for box in load_boxes(label)]
+    if bool(boxes) != picture.boxed:
+        raise ValueError(f"{label}: no box is left, but the file is not empty")
+    return record | {"boxes": boxes}
 
 
 def _shares(count: int, parts: int) -> list[int]:
