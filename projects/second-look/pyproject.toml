@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "second-look"
+version = "0.1.0"
+description = "A pretrained vision model scores the detector's boxes again, up close"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Eoin McAllister" }]
+dependencies = ["aerial-search", "finetuned-detector", "transformers>=5.18.0"]
+
+[tool.uv.sources]
+aerial-search = { workspace = true }
+finetuned-detector = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/second_look"]
