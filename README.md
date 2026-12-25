@@ -21,7 +21,7 @@ loses people in darkness and under foliage. The plan is to start from a
 pretrained vision model, adapt it with self-supervised learning (learning from
 unlabelled footage), train a person detector on a small share of the labels,
 and measure everything on flights the model has never seen.
-[project.md](project.md) has the purpose, the direction and the milestone plan.
+[project.md](project.md) has the purpose, the direction and the list of initiatives.
 
 ![Pipeline diagram. RGB and thermal drone footage, mostly unlabelled, is paired frame by frame. A pretrained vision foundation model is adapted to the paired footage with self-supervised learning. A person detector is trained on top using a small labelled fraction, then evaluated on flights the model has never seen.](docs/figures/pipeline.svg)
 
@@ -36,21 +36,15 @@ per-fold scores are in each project's README.
 | [finetuned-detector](projects/finetuned-detector/) | A COCO-pretrained Faster R-CNN fine-tuned on the few labels: the bar | Results in; tiled runs next | 0.163 ± 0.042 / 0.046 ± 0.011 | 0.256 ± 0.220 / 0.137 ± 0.146 | [results](docs/supervised-baseline-results.md) |
 | [frozen-head](projects/frozen-head/) | A small head on frozen SigLIP 2 features | Results in; below the bar | 0.113 ± 0.075 / 0.006 ± 0.005 | 0.129 ± 0.096 / 0.007 ± 0.005 | [results](docs/supervised-baseline-results.md) |
 
-## Where it's at (2026-12-22)
+## Where it's at (2026-12-25)
 
-The plan and its dates are in [project.md](project.md); each milestone from 03
-on has a file in [`milestones/`](milestones/).
-
-- **Done:** the data is paired, split by site and day, and scored
-  ([milestone 01](docs/milestones/trusted-ground.md)).
-- **Done:** an ordinary fine-tuned detector leads a frozen foundation model at
-  1% to 10% of labels ([milestone 02](docs/milestones/off-the-shelf-bar.md)).
-- **Live:** [milestone 03](milestones/03-show-what-we-have.md), why thermal
-  detection fails at one site. The people there are tiny and faint, and at
-  another site people like that are mostly missed too.
-- **Next:** [milestone 04](milestones/04-see-more-detail.md), whether reading
-  frames at full resolution, in tiles, finds more people. It runs on a free
-  cloud GPU.
+- **Now:** a new initiative, [finding people in drone footage with few
+  labels](initiatives/few-labels/initiative.md), is approved. Its first milestone sorts the
+  footage into learning and testing places, and checks the labels.
+- **Before this:** the data was paired and scored, a fine-tuned detector set the bar, and
+  reading frames in tiles found more people. Training on the detector's own guesses did not
+  help enough on either camera. The [earlier plan](docs/archive/plan-2026-12/plan.md) links
+  the records.
 
 The dated log is [docs/progress.md](docs/progress.md).
 
@@ -76,7 +70,7 @@ tables and spread are in the linked results.
 
 ## How to read this repo
 
-Start with `project.md`, then the live milestone in `milestones/`.
+Start with `project.md`, then the initiative it lists and its live milestone.
 
 **Code**
 - `shared/aerial_search/`: the shared evaluation (data, folds, frame

@@ -23,4 +23,5 @@ CLAUDE.local.md
 .factory/
 
 # Footage pictures stay out of this public repository until publishing is approved
-status/img/
+initiatives/*/img/
+docs/archive/plan-2026-12/status/img/
