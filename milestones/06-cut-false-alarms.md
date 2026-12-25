@@ -13,7 +13,7 @@ the name, targets and dates may change.
 | **How** | The detector proposes boxes as before. A larger model looks at each box up close and scores it again. |
 | **What it will show** | People found at the same few false alarms, with and without the second look. |
 | **Stops if** | A small trial gains almost nothing. |
-| **Cost** | About 6 GPU hours, about $5, inside Modal's free monthly credit. |
+| **Cost** | About 7 GPU hours, about $6, inside Modal's free monthly credit. |
 
 | Step | Output | Status |
 |---|---|---|
@@ -64,6 +64,21 @@ deviation over seeds:
   are the detector's own wrong boxes and random background. LoRA settings are fixed
   before training. The step and the mix of old and new score are chosen on the 100
   validation frames, which count as labelled. The test is scored once.
+- **Fixed settings** (`projects/second-look/src/second_look/recipe.py`):
+  - **Model:** SigLIP 2 ViT-B/16 at 224 px. LoRA rank 8, alpha 16, on the query, key,
+    value and output projections.
+  - **Training:** AdamW, 1,000 steps of 64 crops, half of them people. Learning rate 1e-4
+    for LoRA and 1e-3 for the linear layer, 50 warm-up steps, cosine decay, weight decay
+    0.01.
+  - **Crops:** four jittered crops per labelled person, and detector boxes with IoU of at
+    least 0.5 with a person. Negatives have IoU under 0.1 with every person and at most a
+    quarter of their area inside one; one random box per three wrong detector boxes, and
+    never fewer random boxes than labelled people. Every other box is left out.
+  - **Choice:** every 200 steps, with the crop score's share of the final score at 0, 0.25,
+    0.5, 0.75 or 1. Recall at 0.1 false alarms per image decides, then `ap_iou25`, then
+    the earlier step.
+- **Small people:** recall under 32 px in the Kill section is read at 1 false alarm per
+  image, as in milestone 05.
 - **Never used:** what the wrong boxes on the test sites show. No prompt or negative
   class may name such an object.
 - **Reported beside it:** `ap_iou25` and `ap_iou50`, recall at 1 false alarm per image,
@@ -75,7 +90,7 @@ Read per camera, on the mean of 2 folds and 3 seeds, against arm 0:
 
 - **Go:** gain of at least 0.05; both folds gain; recall at 1 false alarm per image falls
   by at most 0.02; recall under 32 px does not fall; and the gain is still at least 0.02
-  with each fold's most repeated wrong object ignored in both arms.
+  with each fold's three most repeated wrong tracks ignored in both arms.
 - **Stop:** gain under 0.02.
 - **Anything between is unclear:** no full comparison without the owner.
 
@@ -95,6 +110,16 @@ The baseline's spread over seeds gives the mean gain a standard error of about 0
 
 Newest first.
 
+- 2026-12-25 · **The trial's settings and last guard, fixed before any run.** The guard now
+  ignores three tracks per fold and not one. A track is one wrong object followed from
+  frame to frame by overlap, with the three seeds pooled. In thermal MtErie the dog moves
+  and breaks into several tracks: the longest covers 12 of the 79 frames with a confident
+  false alarm, the longest three 28, all of the dog. Elsewhere the three cover 241 of 559
+  (thermal FHL), 184 of 721 (RGB FHL) and 25 of 119 (RGB MtErie). The guard is still
+  partial: the dog is in more frames than these.
+  A detector box with more than a quarter of its area inside a person is no longer a
+  negative, because its crop shows that person.
+  Next: the trial. Blocked: nothing.
 - 2026-12-25 · **Steps 1 and 2.** Prepared after the owner asked for work to continue
   past milestone 05.
   **The false alarms:** in the 24 arm B runs, at 0.1 false alarms per image, 59 to 99% of
@@ -103,7 +128,7 @@ Newest first.
   boxes on a person. A reading of 30 boxes per pair found a few objects repeated frame
   after frame.
   **Merging:** boxes are merged when their IoU exceeds 0.1, in place of 0.5. The rule was
-  the best of five on validation frames only (16 labeller runs, mean over the 8 pairs of
+  the best of five on validation frames only (18 labeller runs, mean over the 8 pairs of
   recall at 0.1 false alarms per image: 0.185 to 0.218). An earlier look at the test
   scores had compared the same rules, so the choice is not fully blind.
   **On the test sites** (24 runs): recall at 0.1 rises from 0.251 to 0.289 in RGB and from
