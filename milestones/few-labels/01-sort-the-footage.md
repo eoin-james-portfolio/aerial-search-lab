@@ -140,6 +140,22 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
     15 GB of free disk space on 2026-12-25, so large downloads go to a Modal volume.
   - **Next:** review and merge the footage branch, settle point 3, then finish the label
     check. Blocked: nothing.
+- 2026-12-25 · **Rule for distant people, set before any further picture is opened.** A
+  person counts as clear when their shape can be recognised, enlarged if needed, whatever
+  their size. A speck with no recognisable shape is unclear. In heat, a warm spot that
+  neighbouring pictures show to be a person also counts.
+  - **Why:** the dataset does label people this small. At the four check-up places 4,799 of
+    25,092 colour boxes (19%) have a long side of 35 px or less; at Carnation and FHL it is
+    30% and 28%. A model that finds an unlabelled one is charged with a false alarm, so
+    leaving them out would hide a fault that changes scores.
+  - **Set late:** 67 pictures had been judged, and 18 of the 21 missed people were distant,
+    so the effect on the colour rate was known. The rule is the stricter choice for the
+    labels.
+  - **Both ways:** the rate is also given without distant people, meaning a long side of 35 px
+    or less in a picture scaled to 1,920 px wide (12 px in a heat picture 640 px wide). That
+    second rate leaves out the boxed ones as well as the missed ones. The earlier 4% left out
+    only the missed ones. The rate with distant people decides Kill.
+  - Next: judge the other 333 pictures, then judge 20 again blind. Blocked: nothing.
 
 ## Result
 
