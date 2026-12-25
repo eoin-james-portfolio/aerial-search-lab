@@ -54,6 +54,7 @@ from finetuned_detector.frames import (
     _collate,
 )
 from finetuned_detector.self_training import (
+    LABELLED_PREDICTIONS,
     UNLABELLED_PREDICTIONS,
     VALIDATION_PREDICTIONS,
     SelfTrainSet,
@@ -614,6 +615,7 @@ def run_baseline(
     label_unlabelled: bool = False,
     labels_from: Path | None = None,
     small_unknown: bool = False,
+    box_labelled: bool = False,
 ) -> dict[str, Any]:
     """One run: fine-tune at `percent`, select on validation, score on test.
 
@@ -627,7 +629,10 @@ def run_baseline(
     validation frames and on the training frames whose labels `percent` leaves
     out. Those frames reach the model without their boxes.
 
-    `labels_from` is such a run's directory: training then also uses its boxes
+    `box_labelled` writes the final weights' boxes on the validation frames and
+    on the training frames, for a second model to score again (milestone 06).
+
+    `labels_from` is a `label_unlabelled` run's directory: training then also uses its boxes
     on those frames (`self_training`), half of each batch. `small_unknown`
     then does not teach their small regions without a box as background.
 
@@ -696,6 +701,8 @@ def run_baseline(
         config["limit_test_frames"] = limit_test_frames
     if label_unlabelled:
         config["label_unlabelled"] = True
+    if box_labelled:
+        config["box_labelled"] = True
     commit = run_module.code_state(scratch=scratch, repo=repo)["commit"]
     hashes = {
         role: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -830,17 +837,19 @@ def run_baseline(
                 shutil.copyfile(checkpoints.predictions, predictions)
             report = score_file(predictions, records["test"])
             report.write_json(directory)
-            if label_unlabelled:
-                rest = records["unlabelled"]
-                pool: Frames | TiledFrames = (
-                    Frames(rest, data_root, size)
-                    if spec is None
-                    else TiledFrames(rest, data_root, spec)
-                )
-                for name, frames in (
-                    (VALIDATION_PREDICTIONS, val),
-                    (UNLABELLED_PREDICTIONS, pool),
-                ):
+            if label_unlabelled or box_labelled:
+
+                def whole(rows: list[dict]) -> Frames | TiledFrames:
+                    if spec is None:
+                        return Frames(rows, data_root, size)
+                    return TiledFrames(rows, data_root, spec)
+
+                extras = {VALIDATION_PREDICTIONS: val}
+                if label_unlabelled:
+                    extras[UNLABELLED_PREDICTIONS] = whole(records["unlabelled"])
+                if box_labelled:
+                    extras[LABELLED_PREDICTIONS] = whole(records["train"])
+                for name, frames in extras.items():
                     extra = PredictionLog(directory / name)
                     extra.bind(checkpoints.model_id)
                     predict_to_file(

@@ -67,6 +67,12 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
             "training frames --percent leaves unlabelled",
         )
         base.add_argument(
+            "--box-labelled",
+            action="store_true",
+            help="after the test pass, also predict the validation frames and the "
+            "labelled training frames, for `second-look`",
+        )
+        base.add_argument(
             "--labels-from",
             type=Path,
             help="a --label-unlabelled run's directory: also train on its boxes, "
@@ -238,6 +244,7 @@ def main(argv: list[str]) -> None:
                 label_unlabelled=args.label_unlabelled,
                 labels_from=args.labels_from,
                 small_unknown=args.small_unknown,
+                box_labelled=args.box_labelled,
             )
         except (run.ProvenanceError, ValueError) as error:
             raise SystemExit(f"refusing to start: {error}") from error

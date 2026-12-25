@@ -83,6 +83,7 @@ def test_the_job_reads_the_same_members_as_uv() -> None:
         workspace_root() / "shared" / "aerial_search" / "src",
         workspace_root() / "projects" / "finetuned-detector" / "src",
         workspace_root() / "projects" / "frozen-head" / "src",
+        workspace_root() / "projects" / "second-look" / "src",
     ]
 
 
