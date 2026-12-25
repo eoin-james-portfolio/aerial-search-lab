@@ -41,11 +41,11 @@
    "name": "Sort the footage into learning and testing places, and check the labels",
    "state": "live",
    "start": "2026-12-25",
-   "headline": "Places sorted, scoring correct, labels still being checked",
-   "steps": [{"name": "Give every place a job", "done": true}, {"name": "Draw the few-label sets", "done": true}, {"name": "Check the scoring by hand", "done": true}, {"name": "Check the labels", "done": false}, {"name": "Count the open datasets", "done": false}, {"name": "Separate review", "done": false}],
+   "headline": "Places sorted, labels being checked",
+   "steps": [{"name": "Sort the places", "done": true}, {"name": "Draw few-label sets", "done": true}, {"name": "Check the scoring", "done": true}, {"name": "Check the labels", "done": false}, {"name": "Count open datasets", "done": false}, {"name": "Separate review", "done": false}],
    "goal": "None",
-   "line": "Every place gets one job, so tests use unseen places.",
-   "blocks": [{"type": "pics", "items": [{"image": "learn.jpg", "alt": "A forest track with walkers seen from above", "title": "Study", "caption": "Skookum Creek, used without labels."}, {"image": "check.jpg", "alt": "Four people boxed on a grass field", "title": "Check-up", "caption": "Carnation, tested by models trained elsewhere."}, {"image": "hidden.jpg", "alt": "A track through trees with people boxed", "title": "Hidden", "caption": "Everson, unseen until the final test."}]}],
+   "line": "Each place gets one job, so tests are fair.",
+   "blocks": [{"type": "pics", "items": [{"image": "learn.jpg", "alt": "A forest track with walkers seen from above", "title": "Study", "caption": "Skookum Creek, without labels."}, {"image": "check.jpg", "alt": "Four people boxed on a grass field", "title": "Check-up", "caption": "Carnation."}, {"image": "hidden.jpg", "alt": "A track through trees with people boxed", "title": "Hidden", "caption": "Everson, for the end."}]}],
    "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "A model tested on a hillside it trained on can score well by remembering the hillside. A real search happens somewhere new."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Give every place one job and draw the few-label sets. Look at 200 labelled pictures for each camera, and count some scores by hand. A separate reviewer then tries to break it."}]
   },
   {
