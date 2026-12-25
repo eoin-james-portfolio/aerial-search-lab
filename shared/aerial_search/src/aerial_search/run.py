@@ -348,8 +348,14 @@ def _verify_data(
     manifests: Path | None,
     data_root: Path | None,
     pinned: Sequence[checksums.Entry] | None,
+    directories: Sequence[str] | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str | None]:
     """Read the manifests' data record; a normal run re-verifies the data."""
+    if directories is not None:
+        if not scratch:
+            _verify_directories(data_root, directories, pinned)
+        now = None if scratch else datetime.now(UTC).isoformat()
+        return {"directories": sorted(directories)}, None, now
     record_path = manifests / "data_quality.json" if manifests else None
     try:
         if record_path is None:
@@ -382,13 +388,21 @@ def _verify_data(
             f"{record_path} says its data was not verified against the pinned "
             "list (data.verified is not true); run `prepare` on the pinned dataset."
         )
+    _verify_directories(data_root, data.get("directories", []), pinned)
+    return data, provenance, datetime.now(UTC).isoformat()
+
+
+def _verify_directories(
+    data_root: Path | None,
+    directories: Sequence[str],
+    pinned: Sequence[checksums.Entry] | None,
+) -> None:
+    """Raise unless every file of `directories` is the pinned one."""
     if data_root is None:
         raise ProvenanceError("a normal run needs the data root to verify it")
     entries = list(pinned) if pinned is not None else checksums.committed_list()
     try:
-        difference = checksums.verify_directories(
-            data_root, data.get("directories", []), entries
-        )
+        difference = checksums.verify_directories(data_root, directories, entries)
     except ValueError as error:
         raise ProvenanceError(str(error)) from None
     if difference:
@@ -396,7 +410,6 @@ def _verify_data(
             f"{data_root} differs from the pinned list:\n"
             + "\n".join(difference.lines())
         )
-    return data, provenance, datetime.now(UTC).isoformat()
 
 
 def outputs_dir(*, scratch: bool, repo: Path | None = None) -> Path:
@@ -441,6 +454,7 @@ def start_run(
     manifests: Path | None = None,
     data_root: Path | None = None,
     pinned: Sequence[checksums.Entry] | None = None,
+    directories: Sequence[str] | None = None,
 ) -> Path:
     """Check provenance, create `outputs/[scratch-]<name>/`, write `run.json`.
 
@@ -459,10 +473,13 @@ def start_run(
     committed list) before starting; any difference or missing record raises
     `ProvenanceError`. `run.json` gets the record's `data` and `provenance`
     and `data_verified_at`. A scratch run skips the verification and says so.
+
+    `directories` names the image directories to verify instead, for lists
+    that are pinned in the repository and so need no `data_quality.json`.
     """
     root, state = _check_code(scratch, repo)
     data_record, manifest_provenance, verified_at = _verify_data(
-        scratch, manifests, data_root, pinned
+        scratch, manifests, data_root, pinned, directories
     )
 
     input_paths = [*inputs, *([checkpoint] if checkpoint else [])]

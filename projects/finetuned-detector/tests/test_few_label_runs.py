@@ -1,0 +1,194 @@
+"""Training on the pinned few-label lists (#441)."""
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+import torch
+from aerial_search.data import few_labels
+from aerial_search.data.records import LeakError
+from aerial_search.evaluation import predictions
+from aerial_search.run import ProvenanceError
+from finetuned_detector import cli
+from finetuned_detector import experiment as be
+from PIL import Image
+
+BAKER = "220109_Baker_Enterprise_IR_1"
+CARNATION = "210529_Carnation_Enterprise_IR_0024"
+ERIE = "210417_MtErie_Enterprise_IR_0006"
+BOX = {"x_center": 0.4, "y_center": 0.4, "width": 0.25, "height": 0.25}
+REAL_BUILD = be.build_model
+
+
+def record(clip: str, frame: int) -> dict:
+    return {
+        "site_day": "_".join(clip.split("_")[:2]),
+        "collection_id": clip,
+        "frame": frame,
+        "camera": "thermal",
+        "image": f"{clip}/x_{frame}.jpg",
+        "size": [64, 48],
+        "boxes": [BOX],
+    }
+
+
+ROUND = {
+    "train_draw7": [record(ERIE, k) for k in range(3)],
+    "train_all": [record(ERIE, k) for k in range(6)],
+    "validation_draw7": [record(CARNATION, k) for k in range(2)],
+    "test": [record(BAKER, k) for k in range(3)],
+}
+
+
+@pytest.fixture
+def lists(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Writes a round that tests on Baker, with its pins; returns the writer."""
+    root, raw, pins = tmp_path / "lists", tmp_path / "raw", tmp_path / "pins.tsv"
+
+    def write(files: dict[str, list[dict]]) -> tuple[Path, Path]:
+        rows = ["list\tpictures\timages_sha256\tfile_sha256"]
+        for name, records in files.items():
+            path = root / "thermal/Baker" / f"{name}.jsonl"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("".join(json.dumps(r) + "\n" for r in records))
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            rows.append(f"thermal/Baker/{name}.jsonl\t{len(records)}\t-\t{digest}")
+            for r in records:
+                image = raw / r["image"]
+                image.parent.mkdir(parents=True, exist_ok=True)
+                Image.fromarray(np.full((48, 64, 3), 90, dtype="u1")).save(image)
+        pins.write_text("\n".join(rows) + "\n")
+        return root, raw
+
+    monkeypatch.setattr(few_labels, "PINS_FILE", pins)
+
+    def untrained(arch: str, **kwargs: Any):  # no download in tests
+        kwargs["pretrained"] = False
+        return REAL_BUILD(arch, **kwargs)
+
+    monkeypatch.setattr(be, "build_model", untrained)
+    return write
+
+
+def train(
+    root: Path, raw: Path, tmp_path: Path, val_frames: int = 100, **changes: Any
+) -> dict:
+    recipe = be.BaselineRecipe(
+        input="native",
+        steps=1,
+        batch_size=2,
+        eval_every=1,
+        workers=0,
+        warmup_steps=1,
+        val_frames=val_frames,
+    )
+    arguments: dict[str, Any] = {
+        "manifests": root,
+        "data_root": raw,
+        "fold": "Baker",
+        "camera": "thermal",
+        "seed": 7,
+        "recipe": recipe,
+        "scratch": True,
+        "run_name": "few",
+        "device": torch.device("cpu"),
+        "repo": tmp_path / "repo",
+        "argv": ["x"],
+        "labels": "few",
+        **changes,
+    }
+    return be.run_baseline(**arguments)
+
+
+@pytest.mark.parametrize("labels", ["few", "every"])
+def test_a_run_trains_tunes_and_is_scored_on_the_pinned_lists(labels, lists, tmp_path):
+    root, raw = lists(ROUND)
+    summary = train(root, raw, tmp_path, labels=labels)
+    directory = Path(summary["run"])
+    run = json.loads((directory / "run.json").read_text())
+    chosen = "train_draw7" if labels == "few" else "train_all"
+    assert run["config"]["labels"] == labels
+    assert run["config"]["images"] == {
+        "train": len(ROUND[chosen]),
+        "validation": 2,
+        "test": 3,
+    }
+    assert [Path(i["path"]).name for i in run["inputs"]] == [
+        f"{chosen}.jsonl",
+        "validation_draw7.jsonl",
+        "test.jsonl",
+    ]
+    # Every clip the run reads is named, for the check against the pinned footage.
+    assert run["data"]["directories"] == sorted([BAKER, CARNATION, ERIE])
+    tuning = predictions.read_predictions(directory / "validation_predictions.jsonl")
+    assert {p.image_id for p in tuning} == {
+        r["image"] for r in ROUND["validation_draw7"]
+    }
+
+
+def test_a_run_that_would_skip_tuning_pictures_is_refused(lists, tmp_path):
+    root, raw = lists(ROUND)
+    with pytest.raises(ValueError, match="every tuning picture"):
+        train(root, raw, tmp_path, val_frames=1)
+
+
+def test_a_run_made_on_another_machine_finds_its_test_list(lists, tmp_path):
+    root, raw = lists(ROUND)
+    directory = Path(train(root, raw, tmp_path)["run"])
+    run = json.loads((directory / "run.json").read_text())
+    for i in run["inputs"]:
+        i["path"] = i["path"].replace(str(root), "/elsewhere")
+    assert predictions.run_test_frames(directory, run, root) == ROUND["test"]
+
+
+def test_an_edited_list_and_a_test_place_in_training_are_refused(lists, tmp_path):
+    root, raw = lists(ROUND)
+    path = root / "thermal/Baker/train_draw7.jsonl"
+    path.write_text(path.read_text().replace("0.4", "0.5"))
+    with pytest.raises(ValueError, match="differs from"):
+        train(root, raw, tmp_path)
+    root, raw = lists({**ROUND, "train_draw7": [record(BAKER, 9)]})
+    with pytest.raises(LeakError, match="test place"):
+        train(root, raw, tmp_path)
+    assert not (tmp_path / "repo").exists()
+
+
+def test_boxes_from_a_model_other_places_and_a_percent_are_refused(lists, tmp_path):
+    root, raw = lists(ROUND)
+    refused: tuple[dict[str, Any], ...] = (
+        {"labels_from": tmp_path},
+        {"label_unlabelled": True},
+        {"box_labelled": True},
+        {"percent": 10},
+        {"labels": None},
+        {"fold": "Karen"},
+        {"fold": "final"},
+        {"fold": "220109_Baker"},
+        {"labels": "all"},
+    )
+    for changes in refused:
+        with pytest.raises(ValueError, match=r"boxes from another|give either|round"):
+            train(root, raw, tmp_path, **changes)
+
+
+def test_a_normal_run_checks_the_footage_it_reads(lists, tmp_path, monkeypatch):
+    """The fake pictures are not the pinned ones, so a normal run must refuse."""
+    root, raw = lists(ROUND)
+    state = {"commit": "c", "main_error": None}
+    monkeypatch.setattr("aerial_search.run.code_state", lambda **_: state)
+    monkeypatch.setattr("aerial_search.run._check_code", lambda *_: (tmp_path, state))
+    with pytest.raises(ProvenanceError, match="differs from the pinned list"):
+        train(root, raw, tmp_path, scratch=False)
+
+
+def test_the_command_takes_labels_or_a_percent_never_both(capsys):
+    parse = cli.build_parser().parse_args
+    base = ["train-baseline", "rgb", "--fold", "Baker"]
+    assert parse([*base, "--labels", "few"]).percent is None
+    assert parse([*base, "--percent", "10"]).labels is None
+    for wrong in ([], ["--labels", "few", "--percent", "10"]):
+        with pytest.raises(SystemExit):
+            parse([*base, *wrong])

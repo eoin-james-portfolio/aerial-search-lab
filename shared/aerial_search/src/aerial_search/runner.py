@@ -54,6 +54,7 @@ def experiment_run(
     view: str,
     manifests: Path,
     data_root: Path,
+    directories: Sequence[str] | None = None,
 ) -> Generator[Path]:
     """`start_run` for one fold and view; yields the run directory.
 
@@ -73,6 +74,7 @@ def experiment_run(
         view=view,
         manifests=manifests,
         data_root=data_root,
+        directories=directories,
     )
     try:
         yield directory

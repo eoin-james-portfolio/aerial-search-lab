@@ -55,9 +55,16 @@ def baseline_args(args: argparse.Namespace) -> list[str]:
 def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
     """The `train-baseline` flags; `cloud` leaves out the paths the job sets."""
     base.add_argument("camera", choices=["rgb", "thermal"])
-    base.add_argument("--percent", type=int, choices=shared.PERCENTS, required=True)
+    amount = base if cloud else base.add_mutually_exclusive_group(required=True)
+    amount.add_argument("--percent", type=int, choices=shared.PERCENTS, required=cloud)
     base.add_argument("--seed", type=int, default=shared.SEED)
     if not cloud:
+        amount.add_argument(
+            "--labels",
+            choices=("few", "every"),
+            help="train on the pinned few-label lists; --fold is then the check-up "
+            "place, e.g. Baker, and --seed also picks the draw",
+        )
         # Not offered to the cloud job: its cost estimate assumes zoom 1.
         base.add_argument("--tile-zoom", type=int, default=1)
         base.add_argument(
@@ -88,7 +95,10 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
             "--data-root", type=Path, default=Path("data/raw/wisard-full")
         )
     base.add_argument(
-        "--manifests", type=Path, default=Path("data/manifests/wisard-full")
+        "--manifests",
+        type=Path,
+        default=Path("data/manifests/wisard-full") if cloud else None,
+        help="default: data/manifests/wisard-full, or few-labels with --labels",
     )
     from finetuned_detector.experiment import (
         ARCHITECTURES,
@@ -225,9 +235,10 @@ def main(argv: list[str]) -> None:
         recipe = baseline_experiment.BaselineRecipe(
             **{n: getattr(args, n) for n in names}
         )
+        lists = "few-labels" if args.labels else "wisard-full"
         try:
             summary = baseline_experiment.run_baseline(
-                manifests=args.manifests,
+                manifests=args.manifests or Path("data/manifests") / lists,
                 data_root=args.data_root,
                 fold=args.fold,
                 camera=args.camera,
@@ -245,6 +256,7 @@ def main(argv: list[str]) -> None:
                 labels_from=args.labels_from,
                 small_unknown=args.small_unknown,
                 box_labelled=args.box_labelled,
+                labels=args.labels,
             )
         except (run.ProvenanceError, ValueError) as error:
             raise SystemExit(f"refusing to start: {error}") from error

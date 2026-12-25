@@ -213,7 +213,8 @@ def run_test_frames(
     """The run's test frames, from the manifest it recorded, checked by hash.
 
     A run made on another machine recorded a path that does not exist here;
-    its manifest is then read from the same fold and view under `manifests`."""
+    its manifest is then read from the same fold and view under `manifests`,
+    or from the same camera and place for a run on the few-label lists."""
     import hashlib
 
     tests = [i for i in record["inputs"] if Path(i["path"]).name == "test.jsonl"]
@@ -221,7 +222,8 @@ def run_test_frames(
         raise ValueError(f"{run_dir}/run.json records no single test.jsonl input")
     path = Path(tests[0]["path"])
     if manifests is not None and not path.exists():
-        path = manifests / "folds" / Path(*path.parts[-3:])
+        root = manifests if record["config"].get("labels") else manifests / "folds"
+        path = root / Path(*path.parts[-3:])
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != tests[0]["sha256"]:
         raise ValueError(f"{path} changed since the run; it cannot be re-scored")
