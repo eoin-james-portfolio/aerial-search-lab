@@ -204,6 +204,53 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
     as one person (#365), set before any score exists.
   - Next: merge the sorting code, then the map of places and the write-up. NOMAD, the fourth
     public dataset, is still not downloaded. Blocked: nothing.
+- 2026-12-25 · **Colour has to be checked again. Rule and removal fixed before the fresh sample
+  is drawn.** An independent check of this milestone found that the colour pass (9.9%) does not
+  hold.
+  - **Why:** three people in two Baker ski pictures, cut by the picture's edge or half hidden,
+    were called unclear. The heat judges had counted people showing as little as missed. With
+    the three counted, colour is 48 of 458, 10.5%, over the 10% limit. The blind second look at
+    colour could not have shown this, because it held no picture with a fault.
+  - **At the check-up places alone** colour is worse: 32 of 210, 15.2%.
+  - **Rule for people cut off or half hidden, the same for both cameras:** a person counts as
+    clear when a part of the body can be named in the picture itself, such as a head, an arm or
+    two legs, whatever its size. If no part can be named, the person is unclear. The rate is
+    also given with every unclear person counted as missed.
+  - **Kill rule, step 1, for colour:** the stretches with unlabelled people in two clips are
+    removed. `220109_Baker_Enterprise_VIS_1` shows a crowd of unlabelled skiers in frames 522 to
+    797 (276 pictures); `210924_FHL_Enterprise_VIS_0407` from frame 869 was removed earlier.
+  - **Heat:** `220109_Baker_Enterprise_IR_1` films the same slope at the same moment, so the
+    same frames are removed, and with them two single pictures that miss a clear person: its
+    frame 324, and frame 215 of `210924_FHL_Enterprise_IR_0404`. The fresh heat sample held
+    none of these pictures, so its 6.5% stands.
+  - Next: a fresh sample of 200 colour pictures from what is left (seed 20261228), judged by the
+    same rules. Over 10% ends colour. Blocked: nothing.
+- 2026-12-25 · **Colour passes its second check: 6.5% of people missed or wrongly boxed, limit
+  10%.** Fresh sample of 200 pictures from 11 places: 400 right, 20 missed, 8 wrong boxes. Range
+  4.1 to 9.2% when pictures are drawn again, 4.2 to 8.8% when whole clips are.
+  - **Second look:** two new judges, not told the first answers, judged all 44 pictures with a
+    fault or an unclear person and 20 clean ones. The rate is 6.1% with their answers in place
+    of the first, and 6.8% with the harsher answer each time. None of the 20 clean pictures
+    gained a fault.
+  - **What the rate leaves out:** 26 people too hidden to decide, most of them patches of colour
+    through leaves. If each were a missed person, the rate would be 11.9%, over the limit.
+  - **By place:** the check-up places together 6.0% (12 of 199, range 2.5 to 10.3%): Baker 0,
+    Mt Erie 6.0%, FHL 7.3%, Carnation 9.7%. The worst place is Skookum Creek, 14.5%: 8 boxes that
+    are specks on the ground or outside the picture.
+  - **More of the Baker colour clip removed (206 pictures).** A review made without sight of the
+    fresh sample found skiers again from frame 865, and a person by a sled without a box in 1809
+    to 1849 and 1857 to 1890. A second check, made after the sample was judged, found that the
+    skiers stay in view on and off until about 991, so 865 to 995 is removed. None of the 200
+    sampled pictures is among them: no judgement is dropped, the rate is unchanged, and the
+    sample is also a fair draw from what is left.
+  - **What stays in:** short cases, of ten pictures or fewer, where only a hat, an arm or legs
+    show at the picture's edge without a box, such as frames 1730 to 1732 and 1786 to 1795 of
+    that clip. They are the kind of fault the 6.5% counts.
+  - **Heat, correction:** the heat camera shows the skiers as specks at most. Its pictures of the
+    crowd, frames 522 to 797 and 865 to 885, are left out as a precaution (297 pictures), not
+    because a clear person is missed. Frames 886 to 995 stay in for heat: they show specks at
+    most, and one of them is in the fresh heat sample.
+  - Next: train on the new lists (milestone 2). Blocked: nothing.
 
 ## Result
 

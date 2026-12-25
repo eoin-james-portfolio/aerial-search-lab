@@ -46,24 +46,15 @@ def test_a_missing_label_file_is_not_an_empty_picture() -> None:
     assert (partly.pictures, partly.labelled, partly.usable) == (1006, 1004, 1004)
 
 
-def test_labels_after_labelling_stops_are_not_usable() -> None:
+def test_pictures_with_unlabelled_people_are_not_usable() -> None:
     clips = footage.read_clips()
-    assert clips["210924_FHL_Enterprise_IR_0404"].usable == 216  # the folds' override
-    baker = clips["220109_Baker_Enterprise_IR_2"]
-    assert (baker.job, baker.labelled, baker.usable) == ("check-up", 609, 0)
-    # Labelling stops part of the way through: 149 and 166 pictures are lost.
-    assert clips["220109_Baker_Enterprise_IR_1"].usable == 2180 - 149
-    assert clips["210924_FHL_Enterprise_VIS_0407"].usable == 1035 - 166
-
-
-def test_only_baker_ir_1_has_boxes_after_labelling_stops(pictures) -> None:
-    """Its last 20 boxed pictures miss a person; elsewhere the boxes end first."""
-    boxed = {
-        clip: sum(p.boxed for p in pictures[clip] if p.frame >= stop)
-        for clip, stop in footage.LABELS_STOP.items()
-    }
-    assert {clip: n for clip, n in boxed.items() if n} == {
-        "220109_Baker_Enterprise_IR_1": 20
+    lost = {c.clip: c.labelled - c.usable for c in clips.values()}
+    assert {clip: n for clip, n in lost.items() if n} == {
+        "210924_FHL_Enterprise_IR_0404": 1417 - 215,
+        "210924_FHL_Enterprise_VIS_0407": 1035 - 869,
+        "220109_Baker_Enterprise_VIS_1": 276 + 131 + 41 + 34,
+        "220109_Baker_Enterprise_IR_1": 1 + 276 + 21 + (2180 - 2031),
+        "220109_Baker_Enterprise_IR_2": 609,
     }
 
 
@@ -206,14 +197,21 @@ def test_boxes_are_required_with_labels_and_refused_without() -> None:
         check_lists({"tuning": []}, camera="rgb", test_place="Baker")
 
 
-def test_a_label_is_refused_from_where_labelling_stops() -> None:
+@pytest.mark.parametrize("boxed", [True, False])
+def test_a_label_is_refused_where_people_are_unlabelled(boxed: bool) -> None:
     clip = "220109_Baker_Enterprise_IR_1/x_"
-    boxed = _record(f"{clip}2031.jpg")
-    before, after = (_record(f"{clip}{n}.jpg", boxes=[]) for n in (2030, 2031))
-    check_lists({"train": [before]}, camera="thermal", test_place="FHL")
-    for refused in (after, boxed):
+
+    def check(frame: int) -> None:
+        record = _record(f"{clip}{frame}.jpg")
+        if not boxed:
+            record["boxes"] = []
+        check_lists({"train": [record]}, camera="thermal", test_place="FHL")
+
+    for trusted in (323, 325, 521, 798, 864, 886, 2030):
+        check(trusted)
+    for refused in (324, 522, 797, 865, 885, 2031, 2179):
         with pytest.raises(ValueError, match="not trusted"):
-            check_lists({"train": [refused]}, camera="thermal", test_place="FHL")
+            check(refused)
 
 
 @pytest.mark.parametrize("name", [None, "baker", "220109_Baker", "Karen"])

@@ -60,16 +60,22 @@ CONTINUOUS = (
 )
 _FLIGHTS = {clip: parts[0] for parts in CONTINUOUS for clip in parts}
 
-# Directories where labelling stops while people stay in view, with the first
-# frame whose label file is not trusted, boxed or empty. In Baker IR_1 a person in
-# the foreground loses their box at 2031, 20 pictures before the last box ends.
-# Found by eye in the label check of milestone 1; the first is also the folds'
-# override (#53).
-LABELS_STOP = {
-    "210924_FHL_Enterprise_IR_0404": 216,
-    "210924_FHL_Enterprise_VIS_0407": 869,
-    "220109_Baker_Enterprise_IR_1": 2031,
-    "220109_Baker_Enterprise_IR_2": 0,
+# Stretches where people in view have no box: the first and last frame that is not
+# trusted, boxed or empty; None is the end of the clip. Found by eye in the label
+# check of milestone 1 and its reviews. At Baker a crowd of skiers has no boxes while
+# the ski slope is in view. The heat camera shows the same skiers as specks at most,
+# so its pictures of the crowd are left out only as a precaution. Later in the colour
+# clip the person in the sled has no box while their boots show, or the person beside
+# them has none while only their hat does.
+_SKIERS = ((522, 797), (865, 995))
+_SKIERS_IN_HEAT = ((522, 797), (865, 885))
+_SLED = ((1809, 1849), (1857, 1890))
+UNLABELLED: dict[str, tuple[tuple[int, int | None], ...]] = {
+    "210924_FHL_Enterprise_IR_0404": ((215, None),),
+    "210924_FHL_Enterprise_VIS_0407": ((869, None),),
+    "220109_Baker_Enterprise_VIS_1": (*_SKIERS, *_SLED),
+    "220109_Baker_Enterprise_IR_1": ((324, 324), *_SKIERS_IN_HEAT, (2031, None)),
+    "220109_Baker_Enterprise_IR_2": ((0, None),),
 }
 
 CLIPS_FILE = Path(__file__).resolve().parent / "clips.tsv"
@@ -111,8 +117,11 @@ class Clip:
 
 
 def label_is_trusted(clip: str, frame: int) -> bool:
-    """Whether this picture comes before the point where its clip's labels stop."""
-    return clip not in LABELS_STOP or frame < LABELS_STOP[clip]
+    """Whether this picture is outside every stretch with unlabelled people."""
+    return not any(
+        first <= frame and (last is None or frame <= last)
+        for first, last in UNLABELLED.get(clip, ())
+    )
 
 
 def place_of(name: str) -> str:
