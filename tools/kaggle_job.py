@@ -140,6 +140,16 @@ PLANS = {
             " --labels-from {labeller} --small-unknown",
         },
     },
+    # Milestone 06, step 3: milestone 05's arm B again, now saving its boxes on the
+    # labelled frames, then both arms of the second look on its boxes.
+    "milestone-06-trial": {
+        camera: {
+            "detector": f"--percent 10 {flags} --steps 600 --box-labelled",
+            "frozen": "second-look frozen --detector-run {detector}",
+            "lora": "second-look lora --detector-run {detector}",
+        }
+        for camera, flags in TILED.items()
+    },
 }
 PLAN = JOB["plan"]
 
@@ -148,17 +158,21 @@ def camera_runs(gpu, camera):
     """One camera per GPU, one run at a time."""
     for seed in SEEDS:
         for fold in FOLDS:
-            # Arm C reads the labeller's run directory of this fold and seed.
-            labeller = REPO / "outputs" / PLAN / f"{camera}-{fold}-labeller-seed{seed}"
+            # A later arm reads the first one's run directory of this fold and seed.
+            earlier = {
+                arm: REPO / "outputs" / PLAN / f"{camera}-{fold}-{arm}-seed{seed}"
+                for arm in ("labeller", "detector")
+            }
             for arm, flags in PLANS[PLAN].get(camera, {}).items():
                 label = f"{camera}-{fold}-{arm}-seed{seed}"
                 if time.time() - T0 > CAP:
                     with lock:
                         report[label] = "skipped: time cap"
                     continue
+                if not flags.startswith("second-look"):
+                    flags = f"train-baseline {camera} --fold {fold} {flags}"
                 command = (
-                    f"/tmp/repo/.venv/bin/aerial-search train-baseline {camera}"
-                    f" --fold {fold} {flags.format(labeller=labeller)}"
+                    f"/tmp/repo/.venv/bin/aerial-search {flags.format(**earlier)}"
                     f" --device cuda --seed {seed}"
                     f" --workers 2 --run-name {PLAN}/{label}"
                 )

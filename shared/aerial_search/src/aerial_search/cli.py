@@ -80,6 +80,11 @@ PROJECT_COMMANDS: dict[str, ProjectCommand] = {
         "run one train-baseline as one SageMaker spot training job on a commit "
         "of main, after a cost check (#113); takes train-baseline's flags",
     ),
+    "second-look": ProjectCommand(
+        "second_look.cli",
+        "score a train-baseline --box-labelled run's boxes again with SigLIP 2 on "
+        "a crop around each, trained on the same labels (milestone 06)",
+    ),
 }
 
 
