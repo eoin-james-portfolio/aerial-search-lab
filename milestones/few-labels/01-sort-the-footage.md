@@ -80,6 +80,9 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
 
 - 2026-12-25 · Drafted and approved with the plan. Nothing has run. Next: step 1, the list
   of clips. Blocked: nothing.
+- 2026-12-25 · Before the first draw: each few-label set holds 60 training pictures (20 per
+  training place; 15 per place for the final test) and 100 tuning pictures. Next: the
+  draws. Blocked: nothing.
 
 ## Result
 
