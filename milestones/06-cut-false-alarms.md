@@ -1,8 +1,8 @@
 # 06 Cut false alarms
 
-**Not started as a milestone.** Part of the [archived plan](../docs/archive/plan-2026-12/plan.md).
-The second look may be tried as one of the fixes in milestone 5 of the
-[few-labels initiative](../initiatives/few-labels/initiative.md). Tasks:
+**Not run.** Stopped on 2026-12-25 before any result, when the
+[few-labels plan](../initiatives/few-labels/initiative.md) replaced this one. It stays a
+candidate fix for that plan's milestone 5. Issue:
 [#423](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/423).
 
 ## In plain words
@@ -111,6 +111,18 @@ The baseline's spread over seeds gives the mean gain a standard error of about 0
 
 Newest first.
 
+- 2026-12-25 · **Stopped: held for milestone 5 of the few-labels plan.** The code is on
+  `main` (#429 to #447) and an independent review found no fault that would give a wrong
+  verdict. One GPU job, thermal MtErie seed 7, was started and stopped before it wrote any
+  output, at a cost of $0.07. **No trial score exists**, and the code has never finished a
+  run on a GPU.
+  What exists: `aerial-search second-look`, the `milestone-06-trial` plan of
+  `tools/modal_job.py`, `tools/second_look_verdict.py`, and `tools/merge_rule.py`.
+  Before reuse: the labelled pictures, places and pass lines are the old plan's, so the
+  test must be rewritten for the new places and few-label sets. The trial was estimated at
+  7 GPU hours and $6. The merge rule's figures below come from saved runs; repeat them from
+  `main` before quoting them in the new plan.
+  Next: nothing here. Blocked: nothing.
 - 2026-12-25 · **The trial's settings and last guard, fixed before any run.** The guard now
   ignores three tracks per fold and not one. A track is one wrong object followed from
   frame to frame by overlap, with the three seeds pooled. In thermal MtErie the dog moves

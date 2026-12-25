@@ -7,7 +7,7 @@
  },
  "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
  "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
- "now": "The plan is approved. Milestone 1 comes first: sorting the footage into learning and testing places, and checking the labels.",
+ "now": "Milestone 1: every place has a job and the scoring is right. The label check is a sixth done.",
  "next": "Train a small, ordinary detector and put it in a simple tool, for the first marked clip and the score to beat.",
  "about": {
   "why": "A rescue team can film for hours, but nobody has time to draw boxes around thousands of people to teach a model. This tests how far a large pretrained model and unlabelled footage can go instead.",
@@ -39,11 +39,14 @@
  "milestones": [
   {
    "name": "Sort the footage into learning and testing places, and check the labels",
-   "state": "planned",
+   "state": "live",
+   "start": "2026-12-25",
+   "headline": "Places sorted, scoring correct, labels still being checked",
+   "steps": [{"name": "Give every place a job", "done": true}, {"name": "Draw the few-label sets", "done": true}, {"name": "Check the scoring by hand", "done": true}, {"name": "Check the labels", "done": false}, {"name": "Count the open datasets", "done": false}, {"name": "Separate review", "done": false}],
    "goal": "None",
    "line": "Every place gets one job, so tests use unseen places.",
    "blocks": [{"type": "pics", "items": [{"image": "learn.jpg", "alt": "A forest track with walkers seen from above", "title": "Study", "caption": "Skookum Creek, used without labels."}, {"image": "check.jpg", "alt": "Four people boxed on a grass field", "title": "Check-up", "caption": "Carnation, tested by models trained elsewhere."}, {"image": "hidden.jpg", "alt": "A track through trees with people boxed", "title": "Hidden", "caption": "Everson, unseen until the final test."}]}],
-   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "A model tested on a hillside it trained on can score well by remembering the hillside. A real search happens somewhere new."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "List every clip and give its place one job. Draw the few-label sets. Look at 200 labelled pictures for each camera, and compare the scoring with pictures counted by hand. A reviewer who did not write the code then tries to break it."}]
+   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "A model tested on a hillside it trained on can score well by remembering the hillside. A real search happens somewhere new."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Give every place one job and draw the few-label sets. Look at 200 labelled pictures for each camera, and count some scores by hand. A separate reviewer then tries to break it."}]
   },
   {
    "name": "Build a tool that marks people in a drone clip",
@@ -90,6 +93,8 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-25", "kind": "result", "text": "The scoring gives the same answer as a count by hand on 20 made-up pictures.", "milestone": 1},
+  {"date": "2026-12-25", "kind": "built", "text": "Every clip has one job, and the code refuses mixed lists. A separate review is still to come.", "milestone": 1},
   {"date": "2026-12-25", "kind": "decision", "text": "The plan was approved: five goals, the DINOv2 route and six milestones, with colour first."},
   {"date": "2026-12-25", "kind": "result", "text": "Before this plan, teaching the detector from its own guesses was finished: no clear gain on either camera."},
   {"date": "2026-12-25", "kind": "result", "text": "About 26,000 WiSARD pictures were found that no earlier test had used. The plan splits them between study and hidden places."}

@@ -1,6 +1,6 @@
 # 1. Sort the footage into learning and testing places, and check the labels
 
-**Approved 2026-12-25.** Issue [#440](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/440). Part of [Find people in drone footage with few labels](../../initiatives/few-labels/initiative.md).
+**Live since 2026-12-25.** Approved 2026-12-25. Issue [#440](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/440). Part of [Find people in drone footage with few labels](../../initiatives/few-labels/initiative.md).
 
 A model tested on a hillside it trained on can score well by remembering the hillside.
 This milestone makes sure it is only ever tested on places it has never seen, and that the
@@ -80,6 +80,66 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
 
 - 2026-12-25 · Drafted and approved with the plan. Nothing has run. Next: step 1, the list
   of clips. Blocked: nothing.
+- 2026-12-25 · Before the first draw: each few-label set holds 60 training pictures (20 per
+  training place; 15 per place for the final test) and 100 tuning pictures. Next: the
+  draws. Blocked: nothing.
+- 2026-12-25 · Steps 1 to 3 built, not yet independently reviewed: 80 clips listed with
+  one job per place; rounds, draws and learning lists written by
+  `aerial-search few-label-lists` and pinned in `few_labels.tsv`; the guard refuses each
+  planted leak. The 609 empty label files of `220109_Baker_Enterprise_IR_2` are not
+  trusted, because people are in view. Next: step 4, the label, scoring and dataset
+  checks. Blocked: nothing.
+- 2026-12-25 · **Handover: milestone 1 is part-done and passes to a new session.**
+  - **Done:** steps 1 to 3 (clip list, place jobs, few-label sets, and the guard that
+    refuses mixed lists), on branch `feat/440-footage-jobs`, pushed and **not merged**: it
+    needs the independent review first. It is about 1,300 lines, so it must be split; each
+    of its commits is under 400 lines. The scoring check is done and merged (#450, #451):
+    the code equals the hand count on all 20 pictures, at overlap 0.25 and 0.5.
+  - **Part-done, label check:** 67 of 400 pictures looked at (65 colour, 2 heat), in
+    alphabetical order of place, so there is no verdict. Colour so far: 119 correct, 21
+    missed, 2 wrongly boxed, 24 unclear, a rate of 14 to 16%, 95% range 2 to 34%. 18 of the
+    21 missed are distant skiers, 20 to 35 px tall, in two Baker pictures; without them the
+    rate is 4%. The sample is fixed (seed 20261225). Sheets, judgements, scripts and a
+    README are in `outputs/few-labels/label-check/` of the main checkout (git-ignored).
+  - **Part-done, public datasets:** all four licences are CC BY 4.0 at their source;
+    RGBTDronePerson's code repository also names Apache 2.0. Three are downloaded and
+    unpacked on the Modal volume `aerial-search-lab-public`, and a sample of each was
+    looked at (20 pictures of SARD and POP; 40 of RGBTDronePerson, 24 of them heat):
+
+    | Dataset | Colour | Heat | Seen in the sample |
+    |---|---|---|---|
+    | POP | 0 | 8,768 | From above, people visible, few different scenes |
+    | RGBTDronePerson | 6,125 | 6,125 | From above at a slant, mostly city streets, tiny people, many night pictures |
+    | SARD | 1,983 | 0 | From above at a slant, grass, rocks and tracks. **Leave out its `Corr` folder:** 3,904 copies with added fog, frost, snow or blur |
+
+    So heat has about 14,900 usable public pictures, and milestone 4 can run for heat.
+    NOMAD (42,825 colour by its authors' count) is not downloaded: its Google Drive folder
+    has no archive of the pictures and more files per folder than `gdown` can fetch. The
+    sheets, scripts and counts are in `outputs/few-labels/public-datasets/` of the main
+    checkout (git-ignored).
+  - **Not started:** the independent review, the map of places, the write-up.
+  - **To settle, with a suggestion:** (1) a second mark on the same person counts as a false
+    alarm in the code; the plan says "a mark on something that is not a person". Keep the
+    code's rule and say so in the plan, because a reviewer sees two marks. (2) The code
+    picks the cutoff on the scored pictures, while the plan fixes alert levels on tuning
+    pictures. Report the first for the goals and the second beside it. (3) Whether distant
+    people of 20 to 35 px count as clear. Decide before looking at more pictures, because it
+    decides the colour verdict. The code does not yet report false alarms per minute, clips
+    where nobody was found, or people found at overlap 0.5.
+  - **Choices and why:** 60 training pictures sit near the top of the plan's 30 to 70 and
+    leave the total at 160, under 200. Seeds 7, 8 and 9 are the ones earlier work used. The
+    tuning flight is the smallest one at each place, so that training keeps the most
+    footage; Baker colour then trains from a single clip. The three draws share no training
+    picture, so they are spread evenly and are not independent random samples.
+  - **Traps:** `220109_Baker_Enterprise_IR_2` has 609 empty label files although people are
+    in view. A folder's `classes.txt` is not a label file. 475 pictures, all at Skookum
+    Creek, Sudden Valley and Airfield, have a box fully outside the picture. Carnation FLIR
+    1 and 2, and 3 to 7, are single recordings cut into files. The older `select_records`
+    still reads the old folds: training must use `few_labels.load_lists`. WiSARD keeps 5
+    pictures per second, so 1 false alarm per picture is about 300 per minute. The Mac had
+    15 GB of free disk space on 2026-12-25, so large downloads go to a Modal volume.
+  - **Next:** review and merge the footage branch, settle point 3, then finish the label
+    check. Blocked: nothing.
 
 ## Result
 
