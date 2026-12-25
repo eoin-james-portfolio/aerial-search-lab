@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-25",
   "last_experiment": "2026-12-25",
-  "now": "The heat camera's answer is in: teaching itself did not help. The colour camera is in its last small trial, with one change.",
-  "next": "Go or stop for the colour camera. If it passes, its full test at four sites; then the write-up.",
+  "now": "Milestone 05 has its answer: no. Teaching itself on its own boxes did not help either camera enough.",
+  "next": "Preparing milestone 06: a larger model takes a second look at each box, to cut false alarms. It stays a proposal until the new plan is agreed.",
   "gap": {"start": "2026-10-04", "end": "2026-12-21", "label": "11 weeks, no tests"},
   "milestones": [
     {"id": "01", "name": "Trust the data", "start": "2026-09-29", "end": "2026-10-01", "status": "done",
@@ -30,8 +30,8 @@
      "steps": [{"name": "Small trial with each camera", "done": true}, {"name": "Full comparison: 48 runs, four sites", "done": true}, {"name": "Independent check of every score", "done": true}, {"name": "Before-and-after pictures and a plain explainer", "done": true}, {"name": "Close it, once milestone 03 is closed", "done": false}]},
     {"id": "05", "name": "Learn without labels", "start": "2026-12-22", "end": "2027-01-05", "status": "live",
      "question": "Can the tool teach itself from footage nobody labelled?",
-     "outcome": "To show: yes or no, with the gain in score. First test of the project's main idea.",
-     "steps": [{"name": "Is there room? A tenth of the labels against all of them", "done": true}, {"name": "Is there room with 1% of the labels?", "done": true}, {"name": "Check the boxes the tool draws for itself", "done": true}, {"name": "Small trial with each camera", "done": false}, {"name": "Full comparison at four sites", "done": false}]},
+     "outcome": "No, for both cameras. Its own boxes were mostly right, but learning from them did not raise the score enough.",
+     "steps": [{"name": "Is there room? A tenth of the labels against all of them", "done": true}, {"name": "Is there room with 1% of the labels?", "done": true}, {"name": "Check the boxes the tool draws for itself", "done": true}, {"name": "Small trial with each camera", "done": true}, {"name": "Full comparison at four sites: heat only", "done": true}, {"name": "The owner's three closing lines", "done": false}]},
     {"id": "06", "name": "Adapt a bigger model", "start": "2027-01-06", "end": "2027-01-26", "status": "proposed",
      "question": "Does a large pretrained model win once it is adapted to drone footage?",
      "outcome": "To show: a side-by-side against milestone 04. Up to EUR 30.",
@@ -42,6 +42,8 @@
      "steps": []}
   ],
   "decisions": [
+    {"title": "Give the colour camera's first version a full test?", "why": "It gained 0.049 at one site, over the line of 0.02, but found 9 fewer tiny people out of about 8,900. The rule said any loss means one change, and the changed version failed. So the rule says stop, on a very thin margin.",
+     "options": ["Keep to the rule and move on", "Test the first version at all four sites, about $8 of free credit"], "pick": "Keep to the rule and move on", "unlocks": "Certainty about self-teaching with colour", "default": "The rule stands", "by": "2027-01-08"},
     {"title": "Three versions, and a finish line for version 2", "why": "Version 1 proves the idea, version 2 makes it good, version 3 makes it run on or beside a drone. The draft finish line is 80% of people found, 60% at the worst site. False alarms matter as much: with fewer allowed, the colour camera finds 24%, not 50%.",
      "options": ["Approve the outline, and leave the numbers as a draft", "Approve both", "Change them"],
      "pick": "Approve the outline, and leave the numbers as a draft until a rescue team has been asked", "unlocks": "A clear end for each version", "default": "Both stay a draft", "by": "2027-01-08"},
@@ -55,6 +57,7 @@
     "Delete 21 old GitHub branches. Tidying only; kept until approved."
   ],
   "updates": [
+    {"date": "2026-12-25", "kind": "finding", "text": "Colour camera: stop. The one change made self-teaching worse: the gain fell from 0.049 to 0.007, and it found fewer tiny people. So milestone 05's answer is no for both cameras. A separate check agrees with every score."},
     {"date": "2026-12-25", "kind": "finding", "text": "Heat camera: no. Teaching itself on its own boxes had to add 0.05 to the score at three of four sites, and it did so at none. On average the score fell by 0.02. The likely reason: its own boxes were right but nearly all of large, easy people from one flight, so it became too sure of itself. A separate check recalculated every score."},
     {"date": "2026-12-25", "kind": "finding", "text": "Colour camera at FHL: self-teaching added 0.049 to the score over three repeats, well over the 0.020 line. But it found slightly fewer small people, so by the rule set beforehand it gets one change and one more trial. The likely cause: small people without a self-made box were being taught as empty ground."},
     {"date": "2026-12-25", "kind": "finding", "text": "A separate check recalculated all 18 trial scores and they match. It also shows the heat camera's pass could be luck: the likely gain runs from slightly below zero to 0.05."},
