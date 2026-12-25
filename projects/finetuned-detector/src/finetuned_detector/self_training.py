@@ -24,6 +24,7 @@ from finetuned_detector.frames import TiledTrainSet
 
 VALIDATION_PREDICTIONS = "validation_predictions.jsonl"
 UNLABELLED_PREDICTIONS = "unlabelled_predictions.jsonl"
+LABELLED_PREDICTIONS = "labelled_predictions.jsonl"
 TARGET = 0.9  # share of kept validation boxes that must be right
 MIN_BOXES = 20
 DOUBT_FLOOR = 0.05  # boxes scoring less than this are not considered at all

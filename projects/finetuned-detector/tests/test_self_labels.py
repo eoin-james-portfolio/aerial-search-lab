@@ -73,7 +73,7 @@ def test_a_labelling_run_boxes_only_the_unlabelled_frames_without_their_labels(
         input="native", steps=2, batch_size=2, eval_every=1, val_frames=2, workers=0
     )
 
-    def run(name: str, flag: bool) -> tuple[Path, dict]:
+    def run(name: str, flag: bool, box: bool = False) -> tuple[Path, dict]:
         be.run_baseline(
             manifests=manifests,
             data_root=raw,
@@ -88,6 +88,7 @@ def test_a_labelling_run_boxes_only_the_unlabelled_frames_without_their_labels(
             repo=tmp_path / "repo",
             argv=["x"],
             label_unlabelled=flag,
+            box_labelled=box,
         )
         directory = tmp_path / "repo" / "outputs" / f"scratch-{name}"
         return directory, json.loads((directory / "run.json").read_text())
@@ -115,6 +116,17 @@ def test_a_labelling_run_boxes_only_the_unlabelled_frames_without_their_labels(
     ]
     name = predictions.PREDICTIONS_FILENAME
     assert (on / name).read_bytes() == (off / name).read_bytes()
+
+    # For the second look: the labelled frames, with no need of the others.
+    boxed, record = run("boxed", False, box=True)
+    assert record["config"] == {**plain["config"], "box_labelled": True}
+    assert record["inputs"] == plain["inputs"]
+    assert written(boxed, be.LABELLED_PREDICTIONS) == [r["image"] for r in full[:2]]
+    assert (boxed / be.VALIDATION_PREDICTIONS).read_bytes() == (
+        on / be.VALIDATION_PREDICTIONS
+    ).read_bytes()
+    assert not (boxed / be.UNLABELLED_PREDICTIONS).exists()
+    assert (boxed / name).read_bytes() == (off / name).read_bytes()
 
     # The tool needs no test split, and hidden training labels move no cutoff.
     (view / "test.jsonl").unlink()
