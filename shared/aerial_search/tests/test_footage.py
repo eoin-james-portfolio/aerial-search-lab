@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 from aerial_search.data import checksums, footage
+from aerial_search.data.footage import check_lists
+from aerial_search.data.records import LeakError
 
 WISARD_ROOT = Path(__file__).resolve().parents[3] / "data" / "raw" / "wisard-full"
 # Written out here, not imported, so that a changed table fails this test.
@@ -96,3 +98,130 @@ def test_names_without_one_camera_are_refused() -> None:
 def test_the_clip_list_names_every_directory_of_the_footage() -> None:
     on_disk = {p.name for p in WISARD_ROOT.iterdir() if any(p.glob("*.jp*g"))}
     assert on_disk == set(footage.read_clips())
+
+
+def _record(image: str, **changes) -> dict:
+    record = {
+        "site_day": footage.site_day(image),
+        "collection_id": image.split("/")[0],
+        "frame": int(image.rsplit("_", 1)[1].split(".")[0]),
+        "camera": footage.camera_of(image),
+        "image": image,
+        "size": [640, 512],
+        "boxes": [{"x_center": 0.5, "y_center": 0.5, "width": 0.1, "height": 0.1}],
+    }
+    return record | changes
+
+
+ERIE_3 = "210417_MtErie_Enterprise_VIS_0003/x_"
+ERIE_7 = "210417_MtErie_Enterprise_VIS_0007/x_"
+BAKER = "200321_Baker_Phantom_VIS/DJI_0001_"
+BAKER_2022 = "220109_Baker_Enterprise_VIS_1/x_"
+KAREN = "200402_Karen_Inspire_VIS/x_"
+BELLINGHAM = "200505_Bellingham_Mavic_Mini_VIS_0015/x_"
+
+
+def _round() -> dict[str, list[dict]]:
+    return {
+        "train": [_record(f"{ERIE_3}{i}.jpeg") for i in range(3)],
+        "validation": [_record(f"{ERIE_7}{i}.jpeg") for i in range(3)],
+        "test": [_record(f"{BAKER}{i}.jpg") for i in range(3)],
+    }
+
+
+def test_a_sound_round_passes() -> None:
+    check_lists(_round(), camera="rgb", test_place="Baker")
+
+
+@pytest.mark.parametrize(
+    ("role", "image", "message"),
+    [
+        ("train", f"{KAREN}5.jpeg", "a hidden place in the train"),
+        ("validation", f"{KAREN}5.jpeg", "a hidden place in the validation"),
+        ("train", f"{BELLINGHAM}5.jpg", "learning place in the train"),
+        ("train", f"{BAKER}100.jpg", "test place Baker in train"),
+        ("validation", f"{BAKER}100.jpg", "test place Baker in validation"),
+        # another day at the test place is still the test place
+        ("train", f"{BAKER_2022}5.jpg", "test place Baker in train"),
+        ("test", f"{ERIE_3}9.jpeg", "not from the test place"),
+        # one flight on both sides is refused, however many pictures apart
+        ("validation", f"{ERIE_3}263.jpeg", "share flights"),
+    ],
+)
+def test_a_planted_picture_is_refused(role: str, image: str, message: str) -> None:
+    lists = _round()
+    lists[role].append(_record(image))
+    with pytest.raises(LeakError, match=message):
+        check_lists(lists, camera="rgb", test_place="Baker")
+
+
+@pytest.mark.parametrize("image", [f"{KAREN}5.jpeg", f"{BAKER}1.jpg"])
+def test_only_learning_places_may_be_unlabelled(image: str) -> None:
+    good, bad = (_record(i) for i in (f"{BELLINGHAM}5.jpg", image))
+    del good["boxes"], bad["boxes"]
+    check_lists({"unlabelled": [good]}, camera="rgb", test_place=None)
+    with pytest.raises(LeakError, match="in the unlabelled list"):
+        check_lists({"unlabelled": [good, bad]}, camera="rgb", test_place=None)
+
+
+def test_two_files_of_one_flight_cannot_be_training_and_tuning() -> None:
+    first, last = (_record(f"200910_Carnation_FLIR_IR_{n}/x_9.jpg") for n in (3, 7))
+    with pytest.raises(LeakError, match="share flights"):
+        check_lists(
+            {"train": [first], "validation": [last]}, camera="thermal", test_place="FHL"
+        )
+
+
+@pytest.mark.parametrize(
+    ("image", "changes", "message"),
+    [
+        (f"{ERIE_3}9.jpeg", {"site_day": "220109_Baker"}, "site_day"),
+        (f"{ERIE_3}9.jpeg", {"frame": 8}, "frame"),
+        (f"{ERIE_3}1.jpeg", {}, "twice"),
+        ("210417_MtErie_Enterprise_IR_0004/x_9.jpeg", {}, "camera"),
+        ("210924_FHL_Enterprise_VIS_0403/x_1.jpg", {}, "not trusted"),
+    ],
+)
+def test_a_malformed_record_is_refused(image, changes, message) -> None:
+    lists = _round()
+    lists["train"].append(_record(image, **changes))
+    with pytest.raises(ValueError, match=message):
+        check_lists(lists, camera="rgb", test_place="Baker")
+
+
+def test_boxes_are_required_with_labels_and_refused_without() -> None:
+    labelled = _record(f"{ERIE_3}9.jpeg")
+    del labelled["boxes"]
+    with pytest.raises(ValueError, match="no boxes field"):
+        check_lists({"train": [labelled]}, camera="rgb", test_place="Baker")
+    boxed = [_record(f"{BELLINGHAM}5.jpg")]
+    with pytest.raises(ValueError, match="boxes in the unlabelled"):
+        check_lists({"unlabelled": boxed}, camera="rgb", test_place=None)
+    with pytest.raises(ValueError, match="Unknown role"):
+        check_lists({"tuning": []}, camera="rgb", test_place="Baker")
+
+
+def test_an_empty_label_is_refused_from_where_labelling_stops() -> None:
+    clip = "220109_Baker_Enterprise_IR_1/x_"
+    before, after = (_record(f"{clip}{n}.jpg", boxes=[]) for n in (2050, 2051))
+    check_lists({"train": [before]}, camera="thermal", test_place="FHL")
+    with pytest.raises(ValueError, match="not trusted"):
+        check_lists({"train": [after]}, camera="thermal", test_place="FHL")
+
+
+@pytest.mark.parametrize("name", [None, "baker", "220109_Baker", "Karen"])
+def test_a_wrong_or_missing_test_place_is_refused(name: str | None) -> None:
+    """Otherwise the real test place would pass as a training place."""
+    lists = {"train": [_record(f"{BAKER}1.jpg")]}
+    check_lists(lists, camera="rgb", test_place="final")
+    with pytest.raises(ValueError, match="is not one of"):
+        check_lists(lists, camera="rgb", test_place=name)
+
+
+@pytest.mark.parametrize("path", ["../200402_Karen_Inspire_VIS/x_9.jpeg", "/x_9.jpeg"])
+def test_a_path_that_leaves_its_clip_is_refused(path: str) -> None:
+    lists = _round()
+    lists["train"].append(_record(f"{ERIE_3}9.jpeg"))
+    lists["train"][-1]["image"] = f"210417_MtErie_Enterprise_VIS_0003/{path}"
+    with pytest.raises(ValueError, match="clip/file"):
+        check_lists(lists, camera="rgb", test_place="Baker")
