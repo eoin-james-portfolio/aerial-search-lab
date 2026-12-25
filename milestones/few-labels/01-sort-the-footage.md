@@ -80,15 +80,6 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
 
 - 2026-12-25 · Drafted and approved with the plan. Nothing has run. Next: step 1, the list
   of clips. Blocked: nothing.
-- 2026-12-25 · Before the first draw: each few-label set holds 60 training pictures (20 per
-  training place; 15 per place for the final test) and 100 tuning pictures. Next: the
-  draws. Blocked: nothing.
-- 2026-12-25 · Steps 1 to 3 built, not yet independently reviewed: 80 clips listed with
-  one job per place; rounds, draws and learning lists written by
-  `aerial-search few-label-lists` and pinned in `few_labels.tsv`; the guard refuses each
-  planted leak. The 609 empty label files of `220109_Baker_Enterprise_IR_2` are not
-  trusted, because people are in view. Next: step 4, the label, scoring and dataset
-  checks. Blocked: nothing.
 
 ## Result
 
