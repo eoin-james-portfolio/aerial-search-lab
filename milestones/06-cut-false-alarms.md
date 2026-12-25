@@ -1,8 +1,9 @@
 # 06 Cut false alarms
 
-**Proposed**, prepared from 2026-12-25. Tasks:
-[#423](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/423). The project's new plan is not agreed yet, so
-the name, targets and dates may change.
+**Not started as a milestone.** Part of the [archived plan](../docs/archive/plan-2026-12/plan.md).
+The second look may be tried as one of the fixes in milestone 5 of the
+[few-labels initiative](../initiatives/few-labels/initiative.md). Tasks:
+[#423](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/423).
 
 ## In plain words
 

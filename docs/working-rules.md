@@ -21,4 +21,4 @@ Carries what the 148-line CLAUDE.md held that is not needed every session.
 - Report negative results: what was expected, what happened, the likely reason.
 
 ## Documentation homes
-Why and the milestone plan: `project.md`. How the project is run: `docs/stepping-stones.md`. Status: the live milestone's Log in `milestones/`. Tasks: the board. Decisions: `docs/decisions.md`. Evidence: `docs/<topic>-review.md`. Guide notes: `docs/guide/notes/<issue>.md`, deleted once in a chapter. Changelog: `recipes.md`, "Write a changelog entry".
+Why: `project.md`. The plan: `initiatives/<name>/initiative.md`. Status: the live milestone's Log in `milestones/<name>/`. Tasks: the board. Decisions: `docs/decisions.md`. Evidence: `docs/<topic>-review.md`. Guide notes: `docs/guide/notes/<issue>.md`, deleted once in a chapter. Changelog: `recipes.md`, "Write a changelog entry".
