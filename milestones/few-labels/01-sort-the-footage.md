@@ -204,6 +204,27 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
     as one person (#365), set before any score exists.
   - Next: merge the sorting code, then the map of places and the write-up. NOMAD, the fourth
     public dataset, is still not downloaded. Blocked: nothing.
+- 2026-12-25 · **Colour has to be checked again. Rule and removal fixed before the fresh sample
+  is drawn.** An independent check of this milestone found that the colour pass (9.9%) does not
+  hold.
+  - **Why:** three people in two Baker ski pictures, cut by the picture's edge or half hidden,
+    were called unclear. The heat judges had counted people showing as little as missed. With
+    the three counted, colour is 48 of 458, 10.5%, over the 10% limit. The blind second look at
+    colour could not have shown this, because it held no picture with a fault.
+  - **At the check-up places alone** colour is worse: 32 of 210, 15.2%.
+  - **Rule for people cut off or half hidden, the same for both cameras:** a person counts as
+    clear when a part of the body can be named in the picture itself, such as a head, an arm or
+    two legs, whatever its size. If no part can be named, the person is unclear. The rate is
+    also given with every unclear person counted as missed.
+  - **Kill rule, step 1, for colour:** the stretches with unlabelled people in two clips are
+    removed. `220109_Baker_Enterprise_VIS_1` shows a crowd of unlabelled skiers in frames 522 to
+    797 (276 pictures); `210924_FHL_Enterprise_VIS_0407` from frame 869 was removed earlier.
+  - **Heat:** `220109_Baker_Enterprise_IR_1` films the same slope at the same moment, so the
+    same frames are removed, and with them two single pictures that miss a clear person: its
+    frame 324, and frame 215 of `210924_FHL_Enterprise_IR_0404`. The fresh heat sample held
+    none of these pictures, so its 6.5% stands.
+  - Next: a fresh sample of 200 colour pictures from what is left (seed 20261228), judged by the
+    same rules. Over 10% ends colour. Blocked: nothing.
 
 ## Result
 
