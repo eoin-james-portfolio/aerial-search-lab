@@ -1,6 +1,7 @@
 # 06 Cut false alarms
 
-**Proposed**, prepared from 2026-12-25. The project's new plan is not agreed yet, so
+**Proposed**, prepared from 2026-12-25. Tasks:
+[#423](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/423). The project's new plan is not agreed yet, so
 the name, targets and dates may change.
 
 ## In plain words
@@ -109,7 +110,10 @@ Newest first.
   0.194 to 0.252 in thermal; at 1, from 0.532 to 0.564 and from 0.476 to 0.497.
   `ap_iou25` rises by 0.009 and 0.004, `ap_iou50` falls by 0.014 and 0.019. Merging this
   hard can join two people standing close together. Milestone 05's heat result stays a no
-  with it. These rescored numbers have not had their separate check.
+  with it. A separate scorer gives the same numbers.
+  The gain is uneven: RGB Baker (+0.112) and thermal MtErie (+0.180) give most of it,
+  and some correct boxes are lost.
+  **Repeat it:** `tools/merge_rule.py`, both commands in its first lines.
   Next: build the second look, then the trial. Blocked: nothing.
 
 ## Owner
