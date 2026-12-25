@@ -1,8 +1,8 @@
 """Draw the project page's pictures from real frames and saved predictions.
 
-    uv run python status/make_pictures.py [--root <checkout with data/ and outputs/>]
+    uv run python docs/archive/plan-2026-12/status/make_pictures.py [--root <checkout with data/ and outputs/>]
 
-Writes to status/img/, which git ignores until publishing is approved. Boxes are
+Writes to img/ beside this file, which git ignores until publishing is approved. Boxes are
 drawn at the score cutoff of the number shown beside them: one false alarm per
 picture, or the cutoff milestone 05 chose for self-made labels. Green is a person
 found; red is a person missed, or a wrong box. The frames are fixed below.
@@ -132,7 +132,9 @@ def save(image: Image.Image, name: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=OUT.parents[1])
+    parser.add_argument(
+        "--root", type=Path, default=Path(__file__).resolve().parents[4]
+    )
     root = parser.parse_args().root
     raw = root / "data/raw/wisard-full"
     OUT.mkdir(parents=True, exist_ok=True)

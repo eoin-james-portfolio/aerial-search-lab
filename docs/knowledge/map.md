@@ -34,11 +34,10 @@ outputs/             run artefacts (git-ignored)
 | `projects/second-look/` | A pretrained model scores the detector's boxes again | its `README.md` |
 | `projects/_template/` | Starting point for an approach | `projects/README.md` |
 | `tools/` | Kept one-off scripts (`install_archify.sh`, `pairing_contact_sheets.py`, `sagemaker_entry.py`, ...) | the script |
-| `project.md`, `milestones/` | The charter and milestone table; one file per milestone from 03, the live one is the status | `project.md` |
-| `status/` | The status page: `status.json` is the content, `index.html` draws the timeline | `status/status.json` |
+| `project.md`, `initiatives/`, `milestones/<initiative>/` | The charter, the approved plans, and one file per milestone; the live one is the status | `project.md` |
+| `docs/archive/` | Earlier plans and their status pages, not updated | |
 | `docs/good-enough.md` | Draft finish line for version 2: people found, false alarms, and the sources | |
 | `docs/options.md` | The choices for each part of the pipeline, small to large, and why the first set was picked | |
-| `docs/stepping-stones.md` | How the project is run: milestones, status page, explainers, who decides what | |
 | `docs/milestones/` | Write-ups of milestones 01 and 02 | |
 | `docs/guide/` | Step-by-step build guide; `notes/<issue>.md` is raw material until in a chapter | `docs/guide/README.md` |
 | `docs/blog/`, `docs/figures/` | Blog drafts; Archify figures and source JSON | |

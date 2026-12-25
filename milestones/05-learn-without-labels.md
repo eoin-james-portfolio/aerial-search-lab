@@ -1,6 +1,6 @@
 # 05 Learn without labels
 
-**Answered** (2026-12-25): no, for both cameras. Live until the owner's three lines. Tasks: [#372](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/372).
+**Answered** (2026-12-25): no, for both cameras. Finished; part of the [archived plan](../docs/archive/plan-2026-12/plan.md). Tasks: [#372](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/372).
 
 ## In plain words
 
