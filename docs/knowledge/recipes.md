@@ -162,6 +162,18 @@ uv run python tools/pairing_contact_sheets.py data/raw/wisard-full \
   data/manifests/wisard-full/all_pairs.jsonl outputs/pairing-check
 ```
 
+## Write the few-labels lists
+
+```bash
+uv run aerial-search few-label-lists data/raw/wisard-full data/manifests/few-labels
+```
+
+Which place has which job is in `data/footage.py` and `data/clips.tsv`; how the
+sets are drawn is in `data/few_labels.py` (all in `shared/aerial_search/`). Read
+the lists with `few_labels.load_lists` and `load_unlabelled`, which refuse a list
+that mixes jobs or differs from the committed `few_labels.tsv`. `--accept`
+replaces that file: only for a change of the draws that milestone 1 or 2 allows.
+
 ## Run an experiment
 
 - **No "works on my machine".** A run whose result is quoted anywhere comes

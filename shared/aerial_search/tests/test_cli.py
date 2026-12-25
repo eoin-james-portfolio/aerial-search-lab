@@ -2,7 +2,9 @@ import json
 from pathlib import Path
 
 import pytest
+from aerial_search import cli
 from aerial_search.cli import build_parser
+from aerial_search.data import few_labels
 
 
 def test_fetch_command_parses() -> None:
@@ -473,3 +475,20 @@ def test_head_table_prints_the_table_of_a_runs_directory(tmp_path, capsys) -> No
     cli.main(["head-table", str(tmp_path), "--json", str(tmp_path / "t.json")])
     assert "0.200 / 0.100" in capsys.readouterr().out
     assert json.loads((tmp_path / "t.json").read_text())["rgb"]["100"]["n_folds"] == 1
+
+
+def test_few_label_lists_are_written_or_refused(monkeypatch, capsys) -> None:
+    calls = []
+
+    def fake(*args, accept):
+        calls.append(accept)
+        if not accept:
+            raise ValueError("drift")
+        return {"rgb/unlabelled.jsonl": (3, "a", "b")}
+
+    monkeypatch.setattr(few_labels, "write_lists", fake)
+    cli.main(["few-label-lists", "raw", "out", "--accept"])
+    assert "3 rgb/unlabelled.jsonl" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="refusing to write lists: drift"):
+        cli.main(["few-label-lists", "raw", "out"])
+    assert calls == [True, False]
