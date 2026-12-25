@@ -29,6 +29,7 @@ from aerial_search import runner
 from aerial_search.data import few_labels, tiling
 from aerial_search.data.footage import CHECK_UP_PLACES
 from aerial_search.data.records import select_records, subsample
+from aerial_search.evaluation import alert_level
 from aerial_search.evaluation.detection import (
     DetectionReport,
     Prediction,
@@ -36,7 +37,9 @@ from aerial_search.evaluation.detection import (
 from aerial_search.evaluation.predictions import (
     PREDICTIONS_FILENAME,
     PredictionLog,
+    complete_predictions,
     score_file,
+    truths,
 )
 from torch.utils.data import DataLoader
 
@@ -907,6 +910,18 @@ def run_baseline(
                         workers=recipe.workers,
                         frame_top_k=recipe.frame_cap,
                     )
+            if labels:
+                tuning = (records["validation"], directory / VALIDATION_PREDICTIONS)
+                test_set = (records["test"], predictions)
+                alert_level.write_json(
+                    alert_level.both_levels(
+                        *(
+                            (truths(rows), list(complete_predictions(p, rows).values()))
+                            for rows, p in (tuning, test_set)
+                        )
+                    ),
+                    directory,
+                )
             history["validation_frames"] = len(val)
             if labels_from is not None:
                 history["self_labels"] = used

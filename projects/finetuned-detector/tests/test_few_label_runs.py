@@ -10,7 +10,7 @@ import pytest
 import torch
 from aerial_search.data import few_labels
 from aerial_search.data.records import LeakError
-from aerial_search.evaluation import predictions
+from aerial_search.evaluation import alert_level, predictions
 from aerial_search.run import ProvenanceError
 from finetuned_detector import cli
 from finetuned_detector import experiment as be
@@ -104,8 +104,18 @@ def train(
 
 
 @pytest.mark.parametrize("labels", ["few", "every"])
-def test_a_run_trains_tunes_and_is_scored_on_the_pinned_lists(labels, lists, tmp_path):
+def test_a_run_trains_tunes_and_is_scored_on_the_pinned_lists(
+    labels, lists, tmp_path, monkeypatch
+):
     root, raw = lists(ROUND)
+    handed: list[Any] = []
+    both_levels = alert_level.both_levels
+
+    def noted(tuning, test):
+        handed.extend((tuning, test))
+        return both_levels(tuning, test)
+
+    monkeypatch.setattr(alert_level, "both_levels", noted)
     summary = train(root, raw, tmp_path, labels=labels)
     directory = Path(summary["run"])
     run = json.loads((directory / "run.json").read_text())
@@ -127,6 +137,13 @@ def test_a_run_trains_tunes_and_is_scored_on_the_pinned_lists(labels, lists, tmp
     assert {p.image_id for p in tuning} == {
         r["image"] for r in ROUND["validation_draw7"]
     }
+    levels = json.loads((directory / alert_level.FILENAME).read_text())
+    assert set(levels) == {"0.1", "1.0"}
+    # The level comes from the tuning pictures and the counts from the test pictures.
+    for given, chosen in zip(handed, ("validation_draw7", "test"), strict=True):
+        images = [r["image"] for r in ROUND[chosen]]
+        assert [t.image_id for t in given[0]] == images
+        assert {p.image_id for p in given[1]} == set(images)
 
 
 def test_a_run_that_would_skip_tuning_pictures_is_refused(lists, tmp_path):
