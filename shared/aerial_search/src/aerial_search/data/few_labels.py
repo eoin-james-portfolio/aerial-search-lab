@@ -41,12 +41,16 @@ from aerial_search.data.footage import (
     pictures_by_clip,
     place_of,
 )
-from aerial_search.data.wisard import load_boxes
+from aerial_search.data.wisard import BoundingBox, load_boxes
 
 CAMERAS = ("rgb", "thermal")
 SEEDS = (7, 8, 9)  # one draw per repeat
 TRAIN = 60
 TUNING = 100
+# Two boxes that overlap this much (IoU) are one person labelled twice. By eye,
+# all 25 pairs from 0.80 to 0.85 were one person, and so were 20 of 23 from 0.75
+# to 0.80, but one of those was a real group.
+SAME_PERSON = 0.8
 PINS_FILE = Path(__file__).resolve().parent / "few_labels.tsv"
 
 Flights = dict[str, list[Picture]]
@@ -249,10 +253,30 @@ def _record(source: Path, picture: Picture, image_size: ImageSize) -> Record:
     label = (source / picture.image).with_suffix(".txt")
     if _sha256(label) != picture.label:
         raise ValueError(f"{label} differs from the pinned list")
-    boxes = [asdict(box) for box in load_boxes(label)]
+    boxes = [asdict(box) for box in one_box_each(load_boxes(label))]
     if bool(boxes) != picture.boxed:
         raise ValueError(f"{label}: no box is left, but the file is not empty")
     return record | {"boxes": boxes}
+
+
+def one_box_each(boxes: Iterable[BoundingBox]) -> list[BoundingBox]:
+    """The boxes without second copies: the first box of a person is kept."""
+    kept: list[BoundingBox] = []
+    for box in boxes:
+        if all(_overlap(box, other) < SAME_PERSON for other in kept):
+            kept.append(box)
+    return kept
+
+
+def _overlap(a: BoundingBox, b: BoundingBox) -> float:
+    def shared(a_mid: float, a_size: float, b_mid: float, b_size: float) -> float:
+        low = max(a_mid - a_size / 2, b_mid - b_size / 2)
+        return max(0.0, min(a_mid + a_size / 2, b_mid + b_size / 2) - low)
+
+    both = shared(a.x_center, a.width, b.x_center, b.width) * shared(
+        a.y_center, a.height, b.y_center, b.height
+    )
+    return both / (a.width * a.height + b.width * b.height - both)
 
 
 def _shares(count: int, parts: int) -> list[int]:

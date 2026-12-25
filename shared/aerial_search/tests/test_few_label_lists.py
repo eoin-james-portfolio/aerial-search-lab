@@ -8,6 +8,7 @@ import pytest
 from aerial_search.data import checksums, few_labels, footage
 from aerial_search.data.few_labels import load_lists, load_unlabelled, write_lists
 from aerial_search.data.records import LeakError, record_boxes
+from aerial_search.data.wisard import BoundingBox
 
 BOX = b"0 0.5 0.5 0.1 0.1\n"
 
@@ -154,3 +155,19 @@ def test_a_label_file_that_loses_all_its_boxes_stops_the_build(tmp_path) -> None
     picture = footage.Picture(image, 1, hashlib.sha256(text).hexdigest(), True)
     with pytest.raises(ValueError, match="no box is left"):
         few_labels._record(tmp_path, picture, _size)
+
+
+def test_a_person_boxed_twice_is_kept_once_and_two_people_stay_two() -> None:
+    person = BoundingBox(0.5, 0.5, 0.10, 0.2)
+    copy = BoundingBox(0.505, 0.5, 0.10, 0.2)  # IoU 0.095 / 0.105 = 0.90
+    child = BoundingBox(0.515, 0.5, 0.10, 0.2)  # IoU 0.085 / 0.115 = 0.74
+    assert few_labels._overlap(person, copy) == pytest.approx(0.095 / 0.105)
+    assert few_labels.one_box_each([person, copy, person]) == [person]
+    assert few_labels.one_box_each([person, child]) == [person, child]
+    assert few_labels._overlap(person, BoundingBox(0.9, 0.5, 0.1, 0.2)) == 0
+    # A shift by a share d of the width gives an overlap of (1 - d) / (1 + d).
+    above, below = (BoundingBox(0.5 + d, 0.5, 0.10, 0.2) for d in (0.0105, 0.0117))
+    assert few_labels._overlap(person, above) == pytest.approx(0.81, abs=0.001)
+    assert few_labels._overlap(person, below) == pytest.approx(0.79, abs=0.001)
+    assert few_labels.one_box_each([person, above]) == [person]
+    assert few_labels.one_box_each([person, below]) == [person, below]
