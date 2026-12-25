@@ -41,3 +41,4 @@ with `uv add --package <name> <dependency>`.
 |---|---|---|
 | [finetuned-detector](finetuned-detector/) | COCO-pretrained detector fine-tuned on few labels: the bar | Results at the cache's input size; tiled runs next |
 | [frozen-head](frozen-head/) | Person-centre head on frozen SigLIP 2 features | Results in; below the bar where labels are scarce |
+| [second-look](second-look/) | SigLIP 2 scores the detector's boxes again, up close | Trial next |

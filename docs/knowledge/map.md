@@ -31,6 +31,7 @@ outputs/             run artefacts (git-ignored)
 | `shared/aerial_search/tests/fixtures/gpu_request.json` | Pins the GPU job request | `recipes.md` (cloud run) |
 | `projects/finetuned-detector/` | The bar: a fine-tuned detector | its `README.md` |
 | `projects/frozen-head/` | A detection head on frozen features, feature cache | its `README.md`, `docs/detection-head-design.md` |
+| `projects/second-look/` | A pretrained model scores the detector's boxes again | its `README.md` |
 | `projects/_template/` | Starting point for an approach | `projects/README.md` |
 | `tools/` | Kept one-off scripts (`install_archify.sh`, `pairing_contact_sheets.py`, `sagemaker_entry.py`, ...) | the script |
 | `project.md`, `milestones/` | The charter and milestone table; one file per milestone from 03, the live one is the status | `project.md` |

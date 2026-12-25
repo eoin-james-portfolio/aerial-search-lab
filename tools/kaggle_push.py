@@ -4,8 +4,8 @@
 
 Needs the `kaggle` command signed in, and the private dataset. One fold and one
 seed is four runs, or two for `milestone-05-room-1pct` and `milestone-05-labels`;
-`milestone-05-trial` is two per camera. `--cap` stops new runs after that many
-seconds; `--dry-run` writes the job without starting it.
+`milestone-05-trial` is two per camera and `milestone-06-trial` three. `--cap` stops
+new runs after that many seconds; `--dry-run` writes the job without starting it.
 """
 
 import argparse
@@ -34,6 +34,7 @@ def main() -> None:
             "milestone-05-labels",
             "milestone-05-trial",
             "milestone-05-trial-small",
+            "milestone-06-trial",
         ),
         default="milestone-04",
     )
