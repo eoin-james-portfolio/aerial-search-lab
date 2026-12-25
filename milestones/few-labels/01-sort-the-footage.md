@@ -1,4 +1,4 @@
-# 1. Sort the footage and check the labels
+# 1. Sort the footage into learning and testing places, and check the labels
 
 **Proposed.** Part of [Find people in drone footage with few labels](../../initiatives/few-labels/initiative.md).
 
