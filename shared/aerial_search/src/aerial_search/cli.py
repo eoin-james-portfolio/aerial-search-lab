@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from aerial_search.data import checksums
+from aerial_search.data import checksums, few_labels
 from aerial_search.data.fetch import WISARD_FULL, WISARD_SAMPLE, fetch_dataset
 from aerial_search.data.folds import (
     PERCENTS,
@@ -24,6 +24,7 @@ from aerial_search.data.folds import (
     write_folds,
 )
 from aerial_search.data.folds import SEED as FOLD_SEED
+from aerial_search.data.records import LeakError
 from aerial_search.data.wisard import (
     WISARD_COLLECTIONS,
     prepare_manifests,
@@ -328,6 +329,15 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("manifests", type=Path, help="output of prepare")
     folds.add_argument("--seed", type=int, default=FOLD_SEED)
 
+    few = subcommands.add_parser(
+        "few-label-lists", help="write the few-labels rounds, draws and learning lists"
+    )
+    few.add_argument("source", type=Path, help="raw images and label files")
+    few.add_argument("output", type=Path, help="for example data/manifests/few-labels")
+    few.add_argument(
+        "--accept", action="store_true", help="pin these lists in few_labels.tsv"
+    )
+
     train = subcommands.add_parser("train-ssl", help="run the paired SSL experiment")
     train.add_argument("--data-root", type=Path, default=Path("data/raw/wisard-sample"))
     train.add_argument(
@@ -520,6 +530,21 @@ def main(argv: list[str] | None = None) -> None:
             seed=args.seed,
         )
         print(fold_table(summary))
+        return
+
+    if args.command == "few-label-lists":
+        try:
+            pins = few_labels.write_lists(
+                args.source,
+                args.output,
+                checksums.committed_list(),
+                _image_size(args.source),
+                accept=args.accept,
+            )
+        except (LeakError, ValueError) as error:
+            raise SystemExit(f"refusing to write lists: {error}") from error
+        for name, (pictures, _, _) in pins.items():
+            print(f"{pictures:>6} {name}")
         return
 
     if args.command == "check-folds":
