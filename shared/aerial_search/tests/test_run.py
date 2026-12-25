@@ -549,3 +549,13 @@ def test_outputs_dir_refuses_a_normal_run_outside_git(tmp_path: Path) -> None:
     with pytest.raises(ProvenanceError, match="git"):
         run_module.outputs_dir(scratch=False, repo=tmp_path)
     assert run_module.outputs_dir(scratch=True, repo=tmp_path) == tmp_path / "outputs"
+
+
+def test_a_run_on_pinned_lists_verifies_the_directories_it_names(repo: Path) -> None:
+    out = run(repo, manifests=None, directories=["d1"])
+    data = json.loads((out / "run.json").read_text())
+    assert data["data"] == {"directories": ["d1"]}
+    assert data["data_verified_at"]
+    (DATA["data_root"] / "d1" / "f.jpg").write_bytes(b"edited")
+    with pytest.raises(ProvenanceError, match=r"changed d1/f\.jpg"):
+        run(repo, name="again", manifests=None, directories=["d1"])

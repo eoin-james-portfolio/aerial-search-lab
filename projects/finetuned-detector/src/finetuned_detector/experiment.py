@@ -26,7 +26,8 @@ from typing import Any, cast
 import numpy as np
 import torch
 from aerial_search import runner
-from aerial_search.data import tiling
+from aerial_search.data import few_labels, tiling
+from aerial_search.data.footage import CHECK_UP_PLACES
 from aerial_search.data.records import select_records, subsample
 from aerial_search.evaluation.detection import (
     DetectionReport,
@@ -74,6 +75,7 @@ ARCHITECTURES = (
 # baseline the same pixels the head's features were computed from.
 CACHE_INPUT = {"rgb": (672, 384), "thermal": (560, 448)}
 INPUTS = ("cache", "native", "tiled")
+LABELS = ("few", "every")  # of the few-labels lists (#441)
 # Tiled input (#96): overlapping tiles of the source frame at native resolution,
 # each tile the size of the camera's cache input so the model is unchanged.
 # The overlap (pixels between neighbouring tiles) is chosen so that most people
@@ -587,11 +589,34 @@ def evaluate(
 
 
 def default_run_name(
-    recipe: BaselineRecipe, camera: str, fold: str, percent: int, seed: int
+    recipe: BaselineRecipe,
+    camera: str,
+    fold: str,
+    percent: int | None,
+    seed: int,
+    labels: str | None = None,
 ):
     zoom = f"-x{recipe.tile_zoom}" if recipe.tile_zoom != 1 else ""
     prefix = f"detection-baseline/{recipe.arch}-{recipe.input}{zoom}"
+    if percent is None:
+        return f"{prefix}/{camera}-{fold}-{labels}-{recipe.steps}steps-seed{seed}"
     return runner.run_name(prefix, camera, fold, percent, seed)
+
+
+def few_label_records(
+    root: Path, camera: str, place: str, seed: int, labels: str
+) -> tuple[dict[str, Path], dict[str, list[dict]]]:
+    """The pinned files and records of one round of the few-labels test (#441)."""
+    if labels not in LABELS or place not in CHECK_UP_PLACES:
+        raise ValueError(f"no round tests {place!r} with {labels!r} labels")
+    every = labels == "every"
+    records = few_labels.load_lists(root, camera, place, seed, every_label=every)
+    files = {
+        "train": "train_all" if every else f"train_draw{seed}",
+        "validation": f"validation_draw{seed}",
+        "test": "test",
+    }
+    return {r: root / camera / place / f"{f}.jsonl" for r, f in files.items()}, records
 
 
 def run_baseline(
@@ -600,7 +625,7 @@ def run_baseline(
     data_root: Path,
     fold: str,
     camera: str,
-    percent: int,
+    percent: int | None = None,
     seed: int,
     recipe: BaselineRecipe,
     scratch: bool,
@@ -616,8 +641,15 @@ def run_baseline(
     labels_from: Path | None = None,
     small_unknown: bool = False,
     box_labelled: bool = False,
+    labels: str | None = None,
 ) -> dict[str, Any]:
     """One run: fine-tune at `percent`, select on validation, score on test.
+
+    `labels` ("few" or "every") reads the pinned few-label lists under
+    `manifests` in place of a fold at `percent`: `fold` is then the check-up
+    place, and `seed` also picks the draw. Boxes made by another model are
+    refused. The final weights' boxes on the tuning pictures are written too,
+    so that an alert level can be fixed there.
 
     `limit_frames` (scratch only) keeps that many frames of each split, for a
     timing or pipeline check. `limit_test_frames` (scratch only) samples the
@@ -652,7 +684,11 @@ def run_baseline(
         raise ValueError("limit_test_frames needs a scratch run")
     if limit_frames and limit_test_frames:
         raise ValueError("give limit_frames or limit_test_frames, not both")
+    if (labels is None) == (percent is None):
+        raise ValueError("give either percent or labels")
     uses_unlabelled = label_unlabelled or labels_from is not None
+    if labels and (uses_unlabelled or box_labelled or small_unknown):
+        raise ValueError("the few-label lists take no boxes from another model")
     if uses_unlabelled and percent == 100:
         raise ValueError("unlabelled frames need a percent below 100")
     if labels_from is not None and not (
@@ -669,7 +705,12 @@ def run_baseline(
             )
         warnings.warn(f"{device.type} is unreliable for this baseline", stacklevel=2)
     recipe = replace(recipe, device=device.type)
-    paths, records = select_records(manifests, fold, camera, percent)
+    if labels:
+        paths, records = few_label_records(manifests, camera, fold, seed, labels)
+    else:
+        assert percent is not None
+        paths, records = select_records(manifests, fold, camera, percent)
+    used_clips = sorted({r["collection_id"] for rs in records.values() for r in rs})
     if uses_unlabelled:
         full_paths, full = select_records(manifests, fold, camera, 100)
         labelled = {r["image"] for r in records["train"]}
@@ -703,6 +744,8 @@ def run_baseline(
         config["label_unlabelled"] = True
     if box_labelled:
         config["box_labelled"] = True
+    if labels:
+        config["labels"] = labels
     commit = run_module.code_state(scratch=scratch, repo=repo)["commit"]
     hashes = {
         role: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -739,7 +782,7 @@ def run_baseline(
         if checkpoints is not None:
             state = checkpoints.load()  # refuses another run's before anything
         with runner.experiment_run(
-            run_name or default_run_name(recipe, camera, fold, percent, seed),
+            run_name or default_run_name(recipe, camera, fold, percent, seed, labels),
             config,
             seed,
             device=str(device),
@@ -751,6 +794,7 @@ def run_baseline(
             view=camera,
             manifests=manifests,
             data_root=data_root,
+            directories=used_clips if labels else None,
         ) as directory:
             if checkpoints is None:
                 checkpoints = Checkpoints(
@@ -779,6 +823,9 @@ def run_baseline(
                 top_k=recipe.top_k,
             )
             val_records = subsample(records["validation"], recipe.val_frames)
+            if labels and len(val_records) < len(records["validation"]):
+                # The alert level is set on these pictures, so none may be left out.
+                raise ValueError("a few-label run needs every tuning picture")
             train: Frames | TiledTrainSet
             if spec is None:
                 train = Frames(records["train"], data_root, size)
@@ -837,7 +884,7 @@ def run_baseline(
                 shutil.copyfile(checkpoints.predictions, predictions)
             report = score_file(predictions, records["test"])
             report.write_json(directory)
-            if label_unlabelled or box_labelled:
+            if label_unlabelled or box_labelled or labels:
 
                 def whole(rows: list[dict]) -> Frames | TiledFrames:
                     if spec is None:
