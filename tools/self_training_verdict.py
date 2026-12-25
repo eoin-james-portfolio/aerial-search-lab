@@ -1,11 +1,14 @@
 """Go or stop for one camera of the self-training trial (milestone 05, step 3).
 
     uv run python tools/self_training_verdict.py thermal 210417_MtErie
+    uv run python tools/self_training_verdict.py rgb 210924_FHL --changed
 
 Arm C (labels plus self-made labels) against arm B (labels only), seeds 7, 8
 and 9. Every run is checked and re-scored from its predictions first. The rule
 is the milestone's Kill section: `stop`, `go`, or `change` (the gain holds but
 small people are lost, so one change is allowed). A missing seed is an error.
+`--changed` reads the trial of that one change (`--small-unknown`), where losing
+small people is a `stop`.
 """
 
 import argparse
@@ -70,10 +73,14 @@ def load(run_dir: Path, camera: str, fold: str, seed: int, manifests: Path) -> d
     return {"run": run, "metrics": saved}
 
 
-def check_arms(labeller: dict, b: dict, c: dict, drawn: Path) -> None:
+def check_arms(
+    labeller: dict, b: dict, c: dict, drawn: Path, changed: bool = False
+) -> None:
     """The arms may differ only in the labeller's steps and in C's self-made
     labels, which must be the ones in `drawn`, the labeller's own file."""
     config = c["config"]
+    if bool(config.get("small_unknown")) != changed:
+        raise ValueError(f"arm C must {'' if changed else 'not '}have the change")
     shorter = {**config, "recipe": {**config["recipe"], "steps": LABELLER_STEPS}}
     hashes = {Path(i["path"]).name: i["sha256"] for i in c["inputs"]}
     for name, run, wanted in (("B", b, config), ("the labeller", labeller, shorter)):
@@ -92,16 +99,27 @@ def check_arms(labeller: dict, b: dict, c: dict, drawn: Path) -> None:
         raise ValueError(f"arm C did not learn from {drawn}")
 
 
-def decide(gains: list[float], small_changes: list[float]) -> str:
+def decide(
+    gains: list[float], small_changes: list[float], changed: bool = False
+) -> str:
     """The rule. Both lists hold C minus B, one value per seed."""
     if len(gains) != len(SEEDS) or len(small_changes) != len(SEEDS):
         raise ValueError(f"the rule is read on {len(SEEDS)} seeds, not {len(gains)}")
     if mean(gains) < MIN_GAIN:
         return "stop"
-    return "change" if mean(small_changes) < 0 else "go"
+    if mean(small_changes) < 0:
+        return "stop" if changed else "change"
+    return "go"
 
 
-def judge(camera: str, fold: str, trial: Path, baseline: Path, manifests: Path) -> dict:
+def judge(
+    camera: str,
+    fold: str,
+    trial: Path,
+    baseline: Path,
+    manifests: Path,
+    changed: bool = False,
+) -> dict:
     rows = []
     for seed in SEEDS:
         labeller_dir = trial / f"{camera}-{fold}-labeller-seed{seed}"
@@ -112,7 +130,8 @@ def judge(camera: str, fold: str, trial: Path, baseline: Path, manifests: Path) 
         }
         runs = {k: load(d, camera, fold, seed, manifests) for k, d in dirs.items()}
         records = [runs[name]["run"] for name in ("labeller", "b", "c")]
-        check_arms(*records, labeller_dir / "unlabelled_predictions.jsonl")
+        drawn = labeller_dir / "unlabelled_predictions.jsonl"
+        check_arms(*records, drawn, changed)
         row: dict = {"seed": seed}
         for name, r in runs.items():
             overall = r["metrics"]["overall"]
@@ -127,7 +146,8 @@ def judge(camera: str, fold: str, trial: Path, baseline: Path, manifests: Path) 
     return {
         "camera": camera,
         "fold": fold,
-        "verdict": decide(gains, small),
+        "changed": changed,
+        "verdict": decide(gains, small, changed),
         "gain_ap_iou25": mean(gains),
         "gain_ap_iou50": mean(change("ap_iou50", "b")),
         "gain_over_labeller_ap_iou25": mean(change("ap_iou25", "labeller")),
@@ -140,9 +160,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("camera", choices=("rgb", "thermal"))
     parser.add_argument("fold")
-    parser.add_argument(
-        "--trial", type=Path, default=Path("outputs/milestone-05-trial")
-    )
+    parser.add_argument("--changed", action="store_true")
+    parser.add_argument("--trial", type=Path, help="default: this trial's outputs")
     parser.add_argument(
         "--baseline", type=Path, default=Path("outputs/milestone-05-room-1pct")
     )
@@ -150,7 +169,11 @@ def main(argv: list[str] | None = None) -> None:
         "--manifests", type=Path, default=Path("data/manifests/wisard-full")
     )
     args = parser.parse_args(argv)
-    result = judge(args.camera, args.fold, args.trial, args.baseline, args.manifests)
+    plan = "milestone-05-trial-small" if args.changed else "milestone-05-trial"
+    trial = args.trial or Path("outputs") / plan
+    result = judge(
+        args.camera, args.fold, trial, args.baseline, args.manifests, args.changed
+    )
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

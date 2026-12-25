@@ -144,8 +144,8 @@ Newest first.
   spread between seeds, but the line says any fall, so it is applied as written.
   **Why, on validation frames only:** no person under 32 px gets a self-made box, and
   82 to 85% of them lie where the tool is taught "background" (people over 32 px: 35 to
-  38%). **The change, fixed before its runs:** on self-labelled tiles, regions under
-  32 px without a self-made box are left out of the loss. The labelled half of each
+  38%). **The change, fixed before its runs:** on self-labelled tiles, regions up
+  to 32 px without a self-made box are left out of the loss. The labelled half of each
   batch still teaches small background.
   **Rule:** same fold, seeds and lines against the same arm B. A gain under 0.02, or
   any fall in recall under 32 px, stops the colour camera. It is a second look at

@@ -153,17 +153,18 @@ def ignore_doubtful(model) -> None:
     never sampled). A background one is made ignored if a doubtful box holds half
     of its own area (which covers anchors far smaller than the box, whose IoU is
     near 0), or their IoU reaches the stage's background threshold (it would not
-    be background were the box a person). A target's "unknown_under" also ignores
-    every background region of a smaller side (square root of the area): there,
-    a missing box says nothing. People stay positives.
+    be background were the box a person). A target's "unknown_up_to" also ignores
+    every background region up to that side (square root of the area): there, a
+    missing box says nothing. The limit itself is included, because the 32 px
+    anchor is the one that matches people of 23 to 32 px. People stay positives.
     """
     rpn, heads = model.rpn, model.roi_heads
     current: list = []
 
     def ignore(labels, regions, target, threshold: float) -> None:
-        if "unknown_under" in target:
+        if "unknown_up_to" in target:
             side = (regions[:, 2:] - regions[:, :2]).prod(dim=1).sqrt()
-            labels[(labels == 0) & (side < target["unknown_under"])] = -1
+            labels[(labels == 0) & (side <= target["unknown_up_to"])] = -1
         doubtful = target.get("doubtful")
         if doubtful is None or not len(doubtful):
             return
@@ -237,7 +238,7 @@ class SelfTrainSet(TiledTrainSet):
             local = self.doubtful[index - self.n_labelled] * self.spec.zoom
             target["doubtful"] = torch.as_tensor(local, dtype=torch.float32)
             if self.small_unknown:
-                target["unknown_under"] = torch.tensor(SMALL_SIDE * self.spec.zoom)
+                target["unknown_up_to"] = torch.tensor(SMALL_SIDE * self.spec.zoom)
         return image, target, scale
 
     def batches(self, batch_size: int, steps: int, seed: int, start: int = 0):

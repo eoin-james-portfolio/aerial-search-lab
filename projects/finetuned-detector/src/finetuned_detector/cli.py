@@ -75,7 +75,7 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
         base.add_argument(
             "--small-unknown",
             action="store_true",
-            help="with --labels-from: on self-labelled tiles, regions under 32 px "
+            help="with --labels-from: on self-labelled tiles, regions up to 32 px "
             "without a box are left out of the loss, not taught as background",
         )
         base.add_argument(

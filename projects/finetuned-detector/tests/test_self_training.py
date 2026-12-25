@@ -63,29 +63,31 @@ def test_a_doubtful_region_adds_no_second_stage_loss(model):
 
 
 def test_small_regions_without_a_box_are_unknown_when_asked(model):
-    # On the kept box; far from it, just under and exactly 32 px.
-    regions = torch.tensor(
-        [KEPT, [200.0, 200.0, 231.0, 232.0], [200.0, 200.0, 232.0, 232.0]]
+    # On a small kept box; then 32 px and just over, far from it.
+    small = torch.tensor([0.0, 0.0, 16.0, 16.0])
+    regions = torch.stack(
+        [
+            small,
+            torch.tensor([200.0, 200, 232, 232]),
+            torch.tensor([200.0, 200, 233, 232]),
+        ]
     )
-    unknown = target(False) | {"unknown_under": torch.tensor(32.0)}
+    known = {"boxes": small[None], "labels": torch.ones(1, dtype=torch.int64)}
+    unknown = known | {"unknown_up_to": torch.tensor(32.0)}
+    seen: list = []
+    assign = model.roi_heads.assign_targets_to_proposals
 
-    def labels(t: dict) -> tuple[list, list]:
-        anchors, _ = model.rpn.assign_targets_to_anchors([regions], [t])
-        seen: list = []
-        assign = model.roi_heads.assign_targets_to_proposals
+    def spy(*args):
+        matched, found = assign(*args)
+        seen[:] = [f.tolist()[:3] for f in found]
+        return matched, found
 
-        def spy(*args):
-            matched, found = assign(*args)
-            seen.append(found[0].tolist())
-            return matched, found
-
-        model.roi_heads.assign_targets_to_proposals = spy
-        model.roi_heads.select_training_samples([regions], [t])
-        model.roi_heads.assign_targets_to_proposals = assign
-        return anchors[0].tolist(), seen[0][:3]
-
-    assert labels(target(False)) == ([1, 0, 0], [1, 0, 0])
-    assert labels(unknown) == ([1, -1, 0], [1, -1, 0])
+    model.roi_heads.assign_targets_to_proposals = spy
+    pair = [known, unknown]  # each image follows its own target
+    anchors, _ = model.rpn.assign_targets_to_anchors([regions] * 2, pair)
+    model.roi_heads.select_training_samples([regions] * 2, pair)
+    assert [a.tolist() for a in anchors] == [[1, 0, 0], [1, -1, 0]]
+    assert seen == [[1, 0, 0], [1, -1, 0]]
 
 
 def test_boxes_split_at_the_cutoff_and_a_box_inside_a_better_one_is_doubtful():
@@ -127,13 +129,13 @@ def test_each_batch_is_half_labelled_and_self_tiles_hold_a_kept_box(tmp_path):
     own = train[len(labelled)][1]
     assert own["boxes"].tolist() == [[10, 10, 20, 20]]
     assert own["doubtful"].tolist() == [[50, 30, 64, 40]]  # clipped to the tile
-    assert "unknown_under" not in own
+    assert "unknown_up_to" not in own
     twice = TiledTrainSet(
         labelled.records, tmp_path, be.TileSpec((64, 64), 0, 0.5, 1.0, zoom=2), 7
     )
     train_x2 = st.SelfTrainSet(twice, unlabelled, [found] * 3, small_unknown=True)
-    assert "unknown_under" not in train_x2[0][1]  # labelled tiles teach as before
-    assert train_x2[len(twice)][1]["unknown_under"] == 64  # 32 source pixels
+    assert "unknown_up_to" not in train_x2[0][1]  # labelled tiles teach as before
+    assert train_x2[len(twice)][1]["unknown_up_to"] == 64  # 32 source pixels
     batches = list(train.batches(4, 6, 7))
     assert all(sum(i < len(labelled) for i in b) == 2 and len(b) == 4 for b in batches)
     assert list(train.batches(4, 6, 7, start=4)) == batches[4:]

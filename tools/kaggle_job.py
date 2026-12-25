@@ -150,7 +150,7 @@ def camera_runs(gpu, camera):
         for fold in FOLDS:
             # Arm C reads the labeller's run directory of this fold and seed.
             labeller = REPO / "outputs" / PLAN / f"{camera}-{fold}-labeller-seed{seed}"
-            for arm, flags in PLANS[PLAN][camera].items():
+            for arm, flags in PLANS[PLAN].get(camera, {}).items():
                 label = f"{camera}-{fold}-{arm}-seed{seed}"
                 if time.time() - T0 > CAP:
                     with lock:
