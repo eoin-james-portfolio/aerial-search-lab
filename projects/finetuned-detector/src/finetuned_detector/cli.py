@@ -135,6 +135,12 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
             type=float,
             help="DINOv2 only: its own rate, below that of the new layers",
         )
+        base.add_argument(
+            "--studied",
+            type=Path,
+            help="DINOv2 only: start from this study run (tools/study_dinov2.py) of "
+            "the same camera and seed",
+        )
     base.add_argument(
         "--limit-frames",
         type=int,
@@ -283,6 +289,7 @@ def main(argv: list[str]) -> None:
                 small_unknown=args.small_unknown,
                 box_labelled=args.box_labelled,
                 labels=args.labels,
+                studied=args.studied,
             )
         except (run.ProvenanceError, ValueError) as error:
             raise SystemExit(f"refusing to start: {error}") from error

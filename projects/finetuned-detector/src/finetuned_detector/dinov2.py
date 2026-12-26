@@ -7,7 +7,10 @@ round 3.5 down to 3 when it places anchors, so the finest ones would miss the ri
 a tile, and to 4 when it cuts out a box's features. Both are given the exact steps.
 """
 
+import hashlib
+import json
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 import torch
@@ -25,6 +28,29 @@ PATCH = 14
 STEPS = (3.5, 7.0, 14.0, 28.0, 56.0)
 POOLED = STEPS[:4]  # the grids a box's features are cut from
 CHANNELS = 256
+
+
+def read_study(folder: Path, camera: str, seed: int, *, scratch: bool) -> dict:
+    """What a detector's record says of the study run it starts from (milestone 4).
+
+    Refused: another camera or repeat, another first model, weights that are not the
+    ones the study run recorded, and, for a normal run, uncommitted study code.
+    """
+    study = json.loads((folder / "study.json").read_text())
+    weights = (folder / "dinov2/model.safetensors").read_bytes()
+    wanted = {
+        "camera": camera,
+        "seed": seed,
+        "model": [MODEL, REVISION],
+        "weights_sha256": hashlib.sha256(weights).hexdigest(),
+    }
+    wrong = {k: study.get(k) for k, v in wanted.items() if study.get(k) != v}
+    if wrong:
+        raise ValueError(f"{folder} is not the study run this one needs: {wrong}")
+    if study["commit"].endswith("-dirty") and not scratch:
+        raise ValueError(f"{folder} was made by uncommitted code")
+    kept = ("camera", "seed", "commit", "settings", "batch", "weights_sha256")
+    return {k: study[k] for k in kept}
 
 
 class Pyramid(nn.Module):
@@ -80,6 +106,18 @@ class Pyramid(nn.Module):
             )
             for _ in POOLED
         )
+
+    def load_study(self, folder: Path) -> None:
+        """Replace DINOv2's weights by those of a study run."""
+        from transformers import Dinov2Model
+
+        loaded: Any = Dinov2Model.from_pretrained(
+            folder / "dinov2", dtype=torch.float32, output_loading_info=True
+        )
+        vit, info = loaded
+        if any(info[k] for k in ("missing_keys", "unexpected_keys", "mismatched_keys")):
+            raise ValueError(f"{folder} did not fill every weight: {info}")
+        self.vit.load_state_dict(vit.state_dict())
 
     def forward(self, x: Tensor) -> dict[str, Tensor]:
         rows, columns = x.shape[-2] // PATCH, x.shape[-1] // PATCH

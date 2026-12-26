@@ -39,6 +39,7 @@ def test_every_train_baseline_flag_the_job_does_not_set_is_forwarded() -> None:
     assert "tile_zoom" not in {a.dest for a in parser(cloud=True)._actions}
     local_only = {"tile_zoom", "label_unlabelled", "labels_from", "small_unknown"}
     local_only |= {"box_labelled", "labels", "optimiser", "backbone_learning_rate"}
+    local_only |= {"studied"}
     forwarded = {*cli.BASELINE_FLAG_NAMES, "camera", "scratch"}
     assert flags - JOB_SETS - local_only == forwarded
 

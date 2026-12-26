@@ -219,9 +219,21 @@ for steps, every in LENGTHS.items():
         }
         for camera, flags in TILED.items()
     }
+# Milestone 4 (#443): the same, started from the study run of the same camera and draw.
+STUDY = "/results/study-{camera}-s{seed}-{study}"  # as `study_job.py` names it
+for steps in LENGTHS:
+    PLANS[f"few-labels-studied-{steps}"] = {
+        camera: {"studied": f"{runs['dinov2']} --studied {STUDY}"}
+        for camera, runs in PLANS[f"few-labels-dinov2-{steps}"].items()
+    }
 PLAN = JOB["plan"]
 # Reading 4K pictures held the GPU up. The number of readers does not change a result.
-FOUR = ("few-labels-main", "few-labels-longer", "few-labels-dinov2-")
+FOUR = (
+    "few-labels-main",
+    "few-labels-longer",
+    "few-labels-dinov2-",
+    "few-labels-studied-",
+)
 WORKERS = 4 if PLAN.startswith(FOUR) else 2
 
 
@@ -234,6 +246,7 @@ def camera_runs(gpu, camera):
                 arm: REPO / "outputs" / PLAN / f"{camera}-{fold}-{arm}-seed{seed}"
                 for arm in ("labeller", "detector")
             }
+            study = {"camera": camera, "seed": seed, "study": JOB.get("study")}
             for arm, flags in PLANS[PLAN].get(camera, {}).items():
                 label = f"{camera}-{fold}-{arm}-seed{seed}"
                 if time.time() - T0 > CAP:
@@ -244,7 +257,7 @@ def camera_runs(gpu, camera):
                     flags = f"train-baseline {camera} --fold {fold} {flags}"
                 command = (  # each 4K picture read ahead holds 72 files open
                     "ulimit -n $(ulimit -Hn) && "
-                    f"/tmp/repo/.venv/bin/aerial-search {flags.format(**earlier)}"
+                    f"/tmp/repo/.venv/bin/aerial-search {flags.format(**earlier, **study)}"
                     f" --device cuda --seed {seed}"
                     f" --workers {WORKERS} --run-name {PLAN}/{label}"
                 )
