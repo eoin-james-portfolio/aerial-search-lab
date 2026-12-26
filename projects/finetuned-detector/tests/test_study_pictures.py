@@ -28,7 +28,8 @@ def heat(tool, tmp_path, monkeypatch):
     """Two WiSARD clips of 1 and 3 pictures, two POP flights, one other dataset."""
     names = ["a/1.jpg", "b/1.jpg", "b/2.jpg", "b/3.jpg"]
     records = [{"image": n, "collection_id": n[0]} for n in names]
-    monkeypatch.setattr(tool, "load_unlabelled", lambda *_: records)
+    lists = {"thermal": records}
+    monkeypatch.setattr(tool, "load_unlabelled", lambda _, camera: lists[camera])
     folder = "pop/files/POP/{}/JPEGImages/"
     pop = [folder.format("train") + f"F1_{k}_30.5.JPG" for k in range(4)]
     pop += [folder.format("val") + "F12_0_30.5.JPG"]
@@ -40,9 +41,10 @@ def heat(tool, tmp_path, monkeypatch):
         path.write_bytes(b"")
     pins = {}
     for source, made in (("pop", pop), ("rgbtdroneperson", other)):
-        names_hash = hashlib.sha256("\n".join(sorted(made)).encode()).hexdigest()
+        lines = "\n".join(f"{name} 0" for name in sorted(made))
+        files_hash = hashlib.sha256(lines.encode()).hexdigest()
         was = tool.PUBLIC["thermal"][source]
-        pins[source] = replace(was, count=len(made), names=names_hash)
+        pins[source] = replace(was, count=len(made), files=files_hash)
     monkeypatch.setitem(tool.PUBLIC, "thermal", pins)
     roots = {"wisard": tmp_path / "wisard", "public": tmp_path / "public"}
     return lambda: tool.study_pictures("thermal", lists=tmp_path, **roots)
@@ -60,8 +62,32 @@ def test_a_clip_counts_by_the_square_root_of_its_length(heat):
         clips[picture.source, picture.clip] += picture.chance
     assert clips["wisard", "b"] == pytest.approx(3**0.5 * clips["wisard", "a"])
     assert clips["pop", "F1"] == pytest.approx(2 * clips["pop", "F12"])
-    assert clips["pop", "F1"] + clips["pop", "F12"] == pytest.approx(0.45)
+    assert clips["pop", "F1"] + clips["pop", "F12"] == pytest.approx(0.55)
     assert sum(clips.values()) == pytest.approx(1)
+
+
+def test_each_source_has_its_written_share_and_real_files(tool, heat):
+    shares = {
+        camera: {"wisard": tool.WISARD[camera]}
+        | {name: source.share for name, source in sources.items()}
+        for camera, sources in tool.PUBLIC.items()
+    }
+    assert shares == {
+        "rgb": {"wisard": 0.40, "nomad": 0.25, "sard": 0.25, "rgbtdroneperson": 0.10},
+        "thermal": {"wisard": 0.15, "pop": 0.55, "rgbtdroneperson": 0.30},
+    }
+    drawn: dict = defaultdict(float)
+    for picture in heat():
+        assert picture.path.is_file()
+        drawn[picture.source] += picture.chance
+    assert drawn == pytest.approx(shares["thermal"])
+
+
+def test_a_cut_off_copy_is_refused(heat, tmp_path):
+    first = tmp_path / "public/pop/files/POP/train/JPEGImages/F1_0_30.5.JPG"
+    first.write_bytes(b"x")
+    with pytest.raises(ValueError, match="names and sizes"):
+        heat()
 
 
 def test_pictures_nobody_counted_are_refused(heat, tmp_path):
