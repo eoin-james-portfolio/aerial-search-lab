@@ -31,7 +31,7 @@ colour and 39.2 in heat at the check-up places ([milestone 2](02-first-tool.md))
   | Fix | What it does | Why | Cost |
   |---|---|---|---|
   | 1. Merge marks harder | Joins two marks that overlap less than today's limit of 0.5. Four rules: overlap 0.3 and 0.1, or more than half of the smaller mark covered, or both of the last two | In heat 33% of the false alarms are a second or loose mark on a person who was found | None: saved marks |
-  | 2. Show it empty pictures | Adds pictures without people to its training (*provisional*: NOMAD's 500 for colour; for heat, none has been found yet) | It has seen few rocks, gear and tree gaps | Training again |
+  | 2. Show it empty pictures | Adds pictures without people to its training (*provisional*: NOMAD's 500). Colour only: no heat pictures qualify | It has seen few rocks, gear and tree gaps | Training again |
   | 3. A second look | A larger model scores each mark again from a close-up. The code exists ([earlier milestone 06](../06-cut-false-alarms.md)) and has never finished a run | The detector is as sure of a rock as of a person | About 7 GPU hours, by the earlier estimate |
 
 - **A fix is kept** if, on top of those kept before it, people found at 1 false alarm per 10
@@ -71,6 +71,22 @@ any person lost.
 4. When the best detector is known: the fixes in order, then the one score at the check-up places.
 
 ## Log
+
+- 2026-12-26 · **Fix 2 is for colour only: no heat pictures qualify.** A picture qualifies when it is
+  known to be empty without anyone labelling it, because training and tuning may use fewer than 200
+  labelled pictures.
+
+  | Source | Pictures without people | Usable |
+  |---|---|---|
+  | NOMAD, colour | 500, filmed with nobody there, by the archive's file list | Yes, licence CC BY 4.0 |
+  | POP, heat | 0 of 8,768, by its label files | No |
+  | RGBTDronePerson, heat | 7 of 6,125, by its label files | No |
+  | [Caltech Aerial](https://github.com/aerorobotics/caltech-aerial-rgbt-dataset), heat | Some of 4,195, known only from masks drawn by hand | No; also non-commercial, and not named in the plan |
+
+  - **NOMAD's are not here yet.** One was fetched and shows nobody; Google then refused the next six.
+    The archive is 3.4 GB.
+  - Heat keeps fixes 1 and 3.
+  - Next: nothing before the best detector is known. Blocked: step 4, by milestones 3 and 4.
 
 - 2026-12-26 · **What the simple detector's false alarms are.** Few labels, 12 runs for each
   camera, tuning pictures only, 1,200 pictures counted with repeats:
