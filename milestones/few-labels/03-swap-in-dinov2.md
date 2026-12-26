@@ -105,6 +105,13 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     and the results table refuses mixed code.
   - Next: the real weights on the laptop, then a comparison script for the two detectors.
     Blocked: that, until mains power; GPU runs, by the credit.
+- 2026-12-26 · **The comparison script is written, before any DINOv2 score exists.**
+  `tools/compare_detectors.py` applies the initiative's three conditions for a win and prints
+  the same tables for both detectors.
+  - It refuses missing runs, mixed settings within a detector, and detectors that saw other
+    tiles, batches or tuning pictures, or were checked on them more often than planned.
+  - An independent review found that rounding could count an exact tie as better. Fixed.
+  - Not yet run on real runs: that waits for the laptop to be free.
 
 ## Result
 
