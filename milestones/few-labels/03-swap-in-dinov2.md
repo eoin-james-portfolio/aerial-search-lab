@@ -33,7 +33,8 @@ The runs are not repeated. Their code, lists and marks are checked again when th
   scoring, and the figures shown beside each score.
 - **Model** (*provisional*): the smallest DINOv2 (22 million weights, Apache 2.0) as the backbone
   of the same kind of detector, Faster R-CNN. Several picture sizes are made from its one grid
-  of patches, as in [ViTDet](https://arxiv.org/abs/2203.16527). Every weight is trained.
+  of patches, as in [ViTDet](https://arxiv.org/abs/2203.16527). Every weight is
+  trained except its position table, which cannot be trained repeatably on a GPU.
 - **Picture size:** the tiles cover the same ground as the simple detector's. Colour tiles are
   padded from 384 to 392 pixels high, because DINOv2 reads squares of 14 pixels. They are not
   enlarged.
