@@ -174,6 +174,49 @@ training.
     have not yet passed the footage check on the GPU machine.
   - Next: those two jobs, then the other 22. Blocked: nothing.
 
+- 2026-12-26 · **Main runs started, and how to collect them.** All 24 jobs were launched from
+  commit `13fc417c59878cede00f972e57a13bf8589552b3` by 03:32 UTC. They do not need the machine
+  that launched them: in a small test, jobs still in the queue ran to the end after the local
+  program was killed. Each job writes its results to the Modal volume
+  `aerial-search-lab-results`.
+
+  | Camera | Place | Draws | Modal app |
+  |---|---|---|---|
+  | rgb | Baker | 7, 8, 9 | `ap-QVumpS2dSFqHtGINA4kFmV` |
+  | rgb | Carnation | 7, 8, 9 | `ap-mb7QuxZ8lhw9dXkn4Q0G2u` |
+  | rgb | FHL | 7 | `ap-AvjM9jv2XfEqWMh1b0sZNe` |
+  | rgb | FHL | 8, 9 | `ap-gtVMldqW1htW6ZrIPrhS5L` |
+  | rgb | MtErie | 7, 8, 9 | `ap-uJibtp23EyKYM6xZgD41rq` |
+  | thermal | Baker | 7, 8, 9 | `ap-nMQpWRVSBbF7Yk3rok9nb5` |
+  | thermal | Carnation | 7, 8, 9 | `ap-q2aOrMOi323Bg6brJKSOfP` |
+  | thermal | FHL | 7 | `ap-iiY2NonwsRKanU40kV6laY` |
+  | thermal | FHL | 8, 9 | `ap-dtyBLCAztlvMckM8SEEcoj` |
+  | thermal | MtErie | 7, 8, 9 | `ap-3MCBP3SKFbaw9VnKI4Fpq5` |
+
+  - **Done and checked:** draw 7 at FHL, both cameras. All four runs load, give their saved
+    scores again and include their weights. The month stood at $14.08 of $30 after them, and
+    the other 22 jobs are estimated at $11.
+  - **Collect** (outside the sandbox, from a clean checkout; one download at a time, because two
+    of eight failed when run together):
+
+    ```
+    for c in rgb thermal; do for p in MtErie Baker Carnation FHL; do for s in 7 8 9; do
+      n=$c-$p-s$s-13fc417-main; mkdir -p outputs/main/$n
+      modal volume get --force aerial-search-lab-results \
+        $n/few-labels-main/runs.tar.gz outputs/main/$n/runs.tar.gz
+      tar -xzf outputs/main/$n/runs.tar.gz -C outputs/main/$n
+    done; done; done
+    uv run python tools/few_label_table.py outputs/main
+    ```
+
+  - **If a job is missing:** read `<name>/few-labels-main/log.txt` on the volume, check
+    `modal app list` and the month's spend, then launch only that job again with
+    `tools/modal_job.py` at the same commit and a new `--suffix`. A finished job is never run
+    twice. No comparison is made until all 48 runs are in.
+  - Next: collect, print the table, name the hardest places and apply the stop line and the
+    proposed small-gap rule. Then mark a real clip from a place its model never saw, have the
+    result checked independently, and close the milestone. Blocked: nothing.
+
 ## Result
 
 Not started.
