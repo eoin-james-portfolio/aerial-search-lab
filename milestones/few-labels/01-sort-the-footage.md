@@ -276,6 +276,17 @@ A map of places by job, a sheet of pictures with their boxes, and the few-label 
   - **Correction:** the note of 5 labelled pictures a second is right for most clips only. The
     file times show 7.2 a second for `200910_Carnation_FLIR` and 7.5 for `200929_Karen_FLIR`.
   - Next: milestone 2. Blocked: nothing.
+- 2026-12-26 · **After closing: NOMAD can be downloaded, and SARD's 16 extra pictures were looked
+  at.** Google no longer refuses the files. The result below stands as it was at closing.
+  - **NOMAD:** the archives' contents lists hold 42,825 pictures, the authors' count, and 500 more
+    without people. The whole set is about 300 GB. One picture from the middle of each of the 500
+    clips (100 people, five heights) was fetched, 3.2 GB, because pictures of one clip look
+    alike. In 24 drawn at random: woods, snow, beach, farmland, wetland and buildings.
+  - **SARD:** 16 more pictures, drawn at random without the `Corr` folder. All 16 are usable drone
+    views of grass, woods, rocks and tracks, most with people.
+  - The pictures and the scripts are in `outputs/few-labels/public-datasets/` of the main
+    checkout (git-ignored).
+  - They were looked at by an AI agent.
 
 ## Result
 
