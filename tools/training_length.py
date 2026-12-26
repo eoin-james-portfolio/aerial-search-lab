@@ -21,6 +21,7 @@ from aerial_search.evaluation.predictions import (
     read_model_id,
     truths,
 )
+from few_label_runs import code_of
 
 PLACES = {"MtErie", "Baker"}
 LENGTHS = (300, 1000, 3000)
@@ -59,7 +60,7 @@ def settings(run: dict) -> dict:
     return {
         "recipe": recipe,
         "tiling": run["config"]["tiling"],
-        "commit": run["commit"],
+        "code": code_of(run["commit"]),
     }
 
 

@@ -3,11 +3,13 @@
 import hashlib
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
 PATH = Path(__file__).parents[3] / "tools/training_length.py"
+sys.path.insert(0, str(PATH.parent))  # as when the script is run
 spec = importlib.util.spec_from_file_location("training_length", PATH)
 assert spec
 assert spec.loader
@@ -92,6 +94,7 @@ def test_mixed_or_unfinished_trials_stop_the_script(
     change, message, tmp_path, monkeypatch
 ):
     monkeypatch.setattr(tool, "people_found", lambda *_: 50.0)
+    monkeypatch.setattr(tool, "code_of", lambda commit: commit)
     for number, extra in enumerate(({}, change)):
         run: dict = {"status": "completed", "dirty": "", "seed": 7, "commit": "a"}
         run |= {"fold": ("Baker", "MtErie")[number]}
