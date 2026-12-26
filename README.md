@@ -49,7 +49,7 @@ the model has never seen.
 | [3. Swap in DINOv2, a large pretrained model](milestones/few-labels/03-swap-in-dinov2.md) | Test and code ready, nothing scored |
 | [4. Teach it from footage nobody labelled](milestones/few-labels/04-learn-from-unlabelled-footage.md) | Test written, training code in progress |
 | [5. Cut the false alarms](milestones/few-labels/05-cut-the-false-alarms.md) | Test written, first fix rehearsed on tuning pictures |
-| 6. The final test at hidden places | Not started |
+| [6. The final test at hidden places](milestones/few-labels/06-test-on-hidden-places.md) | Test written |
 
 The dated log is [docs/progress.md](docs/progress.md).
 
