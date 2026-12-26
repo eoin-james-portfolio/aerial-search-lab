@@ -52,4 +52,5 @@ def load(run_dir: Path, lists: Path) -> tuple[Key, dict]:
     scores = json.loads(json.dumps(both_levels(*pairs)))
     if scores != json.loads((run_dir / FILENAME).read_text()):
         raise SystemExit(f"{run_dir} does not give its saved scores again")
-    return key, {"scores": scores, "recipe": config["recipe"], "commit": run["commit"]}
+    kept = {k: config.get(k) for k in ("recipe", "weights", "tiling")}
+    return key, {"scores": scores, "commit": run["commit"], **kept}
