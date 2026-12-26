@@ -7,7 +7,7 @@
  },
  "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
  "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
- "now": "Preparing DINOv2, the large pretrained model, on the laptop. The free GPU credit is used up for this month.",
+ "now": "Writing the code that lets DINOv2, the large pretrained model, learn from unlabelled pictures. The free GPU credit is used up for this month.",
  "next": "With new credit: train colour for longer, then try even fewer labels.",
  "about": {
   "why": "A rescue team can film for hours, but nobody has time to draw boxes around thousands of people to teach a model. This tests how far a large pretrained model and unlabelled footage can go instead.",
@@ -32,7 +32,7 @@
   "blocks": [{"type": "text", "text": "What counts as a win: at least 5 more people found per 100 than the version before it, at one false alarm per picture, better at 3 of 4 places, and ahead in all three repeats."}],
   "others": [{"option": "Large model only re-checks the small detector's marks", "why_not": "It can't find anyone the small detector missed. It may still help cut false alarms."}, {"option": "Fine-tune a ready-made detector", "why_not": "Leaves out learning from unlabelled footage."}, {"option": "Let the detector label footage for itself", "why_not": "Tried before this plan, with no clear gain on either camera."}]
  },
- "changes": [{"date": "2026-12-26", "what": "What happens if every label barely helps", "before": "Try fewer labels once, then drop that camera", "after": "First train longer with every label, and report both", "why": "Short training sees only 4% to 16% of the labelled picture tiles, so the gap may look too small", "state": "proposed"}, {"date": "2026-12-26", "what": "What happens if DINOv2 fails its small trial twice", "before": "Stop DINOv2 for that camera", "after": "First test both models at a place left out of training", "why": "The trial only uses places the model has trained on, so it cannot show a gain at a new place", "state": "proposed"}],
+ "changes": [{"date": "2026-12-26", "what": "What happens if every label barely helps", "before": "Try fewer labels once, then drop that camera", "after": "First train longer with every label, and report both", "why": "Short training sees only 4% to 16% of the labelled picture tiles, so the gap may look too small", "state": "proposed"}, {"date": "2026-12-26", "what": "What happens if DINOv2 fails its small trial twice", "before": "Stop DINOv2 for that camera", "after": "First test both models at a place left out of training", "why": "The trial only uses places the model has trained on, so it cannot show a gain at a new place", "state": "proposed"}, {"date": "2026-12-26", "what": "How often DINOv2 studies the unlabelled footage", "before": "One long run per camera", "after": "Three shorter runs per camera, one for each repeat", "why": "One lucky run could decide the result", "state": "proposed"}],
  "say_back": [
   {"date": "2026-12-25", "about": "Asked before milestone 1", "question": "What do you expect to be the hardest part, and why?"},
   {"date": "2026-12-25", "about": "After milestone 1", "question": "Why was the colour pass taken back, and what was changed before the second check?"},
@@ -52,7 +52,7 @@
    "end": "2026-12-25",
    "outcome": "partly",
    "takeaway": "In a few clips, people in view have no boxes for long stretches. Those are now left out.",
-   "went_wrong": "Both cameras failed their first label check, and colour was first recorded as a pass. Google blocks downloads of NOMAD.",
+   "went_wrong": "Both cameras failed their first label check, and colour was first recorded as a pass. NOMAD arrived a day late.",
    "verdict": {"result": "holds", "why": "A checker that did not do the work went through the new colour pictures. Counting more strictly gives 7.8, still under 10."}
   },
   {
@@ -103,6 +103,7 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-26", "kind": "decision", "text": "Milestone 4's test is written before any studying. A review dropped one vague check and asked for three study runs, not one.", "milestone": 4},
   {"date": "2026-12-26", "kind": "result", "text": "Google unblocked NOMAD. 500 varied colour pictures, one from each clip, are ready for learning without labels.", "milestone": 4},
   {"date": "2026-12-26", "kind": "built", "text": "DINOv2 runs with its real weights, and learned two training pictures by heart. It has not been tested on new pictures.", "milestone": 3},
   {"date": "2026-12-26", "kind": "decision", "text": "DINOv2's settings, its small trial and the script that judges it are fixed before any DINOv2 score exists.", "milestone": 3},

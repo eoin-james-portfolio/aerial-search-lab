@@ -4,6 +4,30 @@ Key changes to the project, newest first. Routine fixes and wording changes
 are left out; the git log has those. Entries are grouped by epic and date, and
 each links to the issue or pull request that holds the detail.
 
+## Initiative: few labels (in progress)
+
+### 2026-12-26
+
+**Result**
+- The small detector trained on 60 pictures finds 53.6 people per 100 in colour and 66.6 in heat, at
+  1 false alarm per picture. Every label gives 58.6 and 63.6, and heat reaches 68.6 with ten times
+  longer training. No verdict yet: colour's longer runs are still to come.
+  ([#441](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/441))
+
+**New capability**
+- `aerial-search mark` marks the people in a video or a folder of pictures. ([#441](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/441))
+
+**Change of method**
+- The tests of milestones 3 and 4 (DINOv2, then learning from unlabelled footage) were written
+  before any of their models was scored. ([#442](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/442), [#443](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/443))
+
+### 2026-12-25
+
+**Change of direction**
+- The few-labels initiative replaced the earlier plan. Tests are split by place, and four places
+  stay hidden until the end. Clips' stretches where people have no box are left out, after both
+  cameras failed a label check. ([#440](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/440))
+
 ## Across epics
 
 ### 2026-11-14
