@@ -1,5 +1,6 @@
 """Training on the pinned few-label lists (#441)."""
 
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -12,7 +13,7 @@ from aerial_search.data import few_labels
 from aerial_search.data.records import LeakError
 from aerial_search.evaluation import alert_level, predictions
 from aerial_search.run import ProvenanceError
-from finetuned_detector import cli
+from finetuned_detector import cli, mark
 from finetuned_detector import experiment as be
 from finetuned_detector.checkpoints import weights_id
 from PIL import Image
@@ -149,6 +150,31 @@ def test_a_run_trains_tunes_and_is_scored_on_the_pinned_lists(
         images = [r["image"] for r in ROUND[chosen]]
         assert [t.image_id for t in given[0]] == images
         assert {p.image_id for p in given[1]} == set(images)
+
+
+def test_the_tool_marks_what_the_run_was_scored_on(lists, tmp_path):
+    """Same boxes as the test pass: tiles, enlargement and anchors all as trained."""
+    root, raw = lists(ROUND)
+    recipe = be.BaselineRecipe(
+        input="tiled", tile_zoom=2, steps=1, batch_size=2, eval_every=1, workers=0
+    )
+    run_dir = Path(train(root, raw, tmp_path, recipe=recipe)["run"])
+    path = run_dir / alert_level.FILENAME
+    levels = json.loads(path.read_text())
+    levels["1.0"]["tuning_level"]["level"] = 0.0
+    path.write_text(json.dumps(levels))
+    mark.mark_clip(raw / BAKER, run_dir, tmp_path / "marked.mp4")
+    shown = list(csv.DictReader((tmp_path / "marked.csv").open()))
+    scored = [
+        (Path(p.image_id).name, *box, score)
+        for p in predictions.read_predictions(run_dir / "test_predictions.jsonl")
+        for box, score in zip(np.asarray(p.boxes), np.asarray(p.scores), strict=True)
+    ]
+    assert len(shown) == len(scored) > 0
+    sides = ("left", "top", "right", "bottom", "score")
+    for row, (name, *numbers) in zip(shown, scored, strict=True):
+        assert row["picture"] == name
+        assert [float(row[k]) for k in sides] == pytest.approx(numbers, abs=0.051)
 
 
 def test_a_run_that_would_skip_tuning_pictures_is_refused(lists, tmp_path):

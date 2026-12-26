@@ -50,6 +50,7 @@ def test_people_found_allows_one_false_alarm_per_picture(tmp_path):
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     run = {"inputs": [{"path": f"/elsewhere/{path}", "sha256": digest}]}
+    run["model_id"] = "m"
     person, wrong = [10, 10, 30, 30], [60, 60, 80, 80]
     marks = [
         ([wrong, wrong, person], [0.9, 0.8, 0.7]),  # found after two false alarms
@@ -64,3 +65,41 @@ def test_people_found_allows_one_false_alarm_per_picture(tmp_path):
     path.write_text(path.read_text() + "\n")
     with pytest.raises(ValueError, match="not the run's"):
         tool.people_found(tmp_path, run, tmp_path)
+
+
+def test_marks_of_another_model_are_refused(tmp_path):
+    path = tmp_path / "rgb/Baker/validation_draw7.jsonl"
+    path.parent.mkdir(parents=True)
+    path.write_text("")
+    digest = hashlib.sha256(b"").hexdigest()
+    run = {"inputs": [{"path": str(path), "sha256": digest}], "model_id": "mine"}
+    (tmp_path / "validation_predictions.jsonl").write_text('{"model_id": "other"}\n')
+    with pytest.raises(ValueError, match="not made by this run"):
+        tool.people_found(tmp_path, run, tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"seed": 8}, "not a finished"),
+        ({"status": "failed"}, "not a finished"),
+        ({"dirty": " M x"}, "not a finished"),
+        ({"commit": "b"}, "other settings"),
+        ({}, "missing: rgb few, rgb every, thermal few, thermal every"),
+    ],
+)
+def test_mixed_or_unfinished_trials_stop_the_script(
+    change, message, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(tool, "people_found", lambda *_: 50.0)
+    for number, extra in enumerate(({}, change)):
+        run: dict = {"status": "completed", "dirty": "", "seed": 7, "commit": "a"}
+        run |= {"fold": ("Baker", "MtErie")[number]}
+        recipe = {"steps": 300, "eval_every": 100, "tile_zoom": 1}
+        run["config"] = {"camera": "rgb", "labels": "few", "recipe": recipe}
+        run["config"]["tiling"] = {}
+        (tmp_path / str(number)).mkdir()
+        (tmp_path / str(number) / "run.json").write_text(json.dumps(run | extra))
+    monkeypatch.setattr("sys.argv", ["training_length", str(tmp_path)])
+    with pytest.raises(SystemExit, match=message):
+        tool.main()

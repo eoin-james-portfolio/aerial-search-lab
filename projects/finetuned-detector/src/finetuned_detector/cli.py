@@ -189,7 +189,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="allowed per picture, on the run's tuning pictures; fewer finds fewer",
     )
     mark.add_argument("--device", default="cpu")
-    mark.add_argument("--workers", type=int, default=0)
 
     cloud = commands.add_parser("sagemaker-train", help=HELP["sagemaker-train"].help)
     add_baseline_flags(cloud, cloud=True)
@@ -291,7 +290,6 @@ def main(argv: list[str]) -> None:
                 out,
                 false_alarms=args.false_alarms,
                 device=args.device,
-                workers=args.workers,
             )
         except (OSError, ValueError) as error:
             raise SystemExit(f"cannot mark the clip: {error}") from error

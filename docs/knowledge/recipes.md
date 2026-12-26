@@ -384,3 +384,13 @@ trusted, a result (positive or negative), a change of direction or method, a
 new capability, dataset or model, a rule that changes how work is done,
 something tried and dropped. Leave out routine fixes, refactors and wording
 changes.
+
+## Mark the people in a clip
+
+```bash
+uv run aerial-search mark <video or folder of pictures> --run <a few-label run's directory>
+```
+
+Writes `outputs/marked/<name>.mp4` and a `.csv` of every mark. The run must be of the
+same camera as the clip. `--false-alarms 0.1` shows fewer, surer marks. A 4K picture takes
+about 4 seconds on a laptop's processor, and a video is read at 5 pictures a second.

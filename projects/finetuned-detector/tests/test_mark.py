@@ -3,6 +3,7 @@
 import csv
 import json
 from dataclasses import asdict
+from fractions import Fraction
 
 import av
 import numpy as np
@@ -51,12 +52,12 @@ def test_only_marks_at_the_alert_level_are_kept(run_dir, clip, tmp_path, monkeyp
     assert (summary["pictures"], summary["marks"]) == (3, 3)
     rows = list(csv.DictReader(out.with_suffix(".csv").open()))
     assert [r["picture"] for r in rows] == ["x_2.png", "x_10.png", "x_100.png"]
-    assert rows[1]["seconds"] == "0.2"
+    assert rows[1]["seconds"] == "0.20"
     assert [rows[0][k] for k in ("left", "top", "right", "bottom")] == [
-        "10",
-        "10",
-        "40",
-        "60",
+        "10.0",
+        "10.0",
+        "40.0",
+        "60.0",
     ]
     with av.open(str(out)) as video:
         shown = [f.to_ndarray(format="rgb24") for f in video.decode(video=0)]
@@ -66,18 +67,42 @@ def test_only_marks_at_the_alert_level_are_kept(run_dir, clip, tmp_path, monkeyp
     assert shown[0][14:16, 85:95, 0].max() < 100  # and none for the weaker mark
 
 
-def test_the_saved_detector_runs_on_a_video(run_dir, tmp_path):
-    source = tmp_path / "flight.mp4"
-    with av.open(str(source), "w") as video:
+def video_of(path, times: list[float]) -> None:
+    """A small video with a frame at each of `times`, in seconds."""
+    with av.open(str(path), "w") as video:
         stream = video.add_stream("libx264", rate=30)
-        size = stream.cctx
+        size = stream.codec_context
         size.width, size.height, size.pix_fmt = 160, 128, "yuv420p"
-        for _ in range(30):
+        size.time_base = Fraction(1, 1000)
+        for seconds in times:
             frame = av.VideoFrame.from_ndarray(np.zeros((128, 160, 3), dtype="u1"))
+            frame.pts, frame.time_base = round(seconds * 1000), Fraction(1, 1000)
             video.mux(stream.encode(frame))
         video.mux(stream.encode())
+
+
+@pytest.mark.parametrize(
+    ("times", "read"),
+    [
+        ([k / 30 for k in range(30)], [0, 0.2, 0.4, 0.6, 0.8]),
+        ([10 + k / 30 for k in range(30)], [0, 0.2, 0.4, 0.6, 0.8]),  # starts late
+        ([k / 2 for k in range(4)], [0, 0.5, 1, 1.5]),  # slower than 5 a second
+        ([0, 0.1, 0.2, 5, 5.1, 5.2, 5.3], [0, 0.2, 5, 5.2]),  # a gap
+    ],
+)
+def test_a_video_is_read_at_five_pictures_a_second_and_keeps_its_times(
+    times, read, run_dir, tmp_path
+):
+    source, scratch = tmp_path / "flight.mkv", tmp_path / "scratch"
+    video_of(source, times)
+    scratch.mkdir()
+    seen = [seconds for _, seconds, _ in mark.pictures(source, scratch)]
+    assert seen == pytest.approx(read, abs=0.002)
     summary = mark.mark_clip(source, run_dir, tmp_path / "marked.mp4")
-    assert summary["pictures"] == 5  # one second, read at 5 pictures a second
+    assert summary["pictures"] == len(read)
+    with av.open(str(tmp_path / "marked.mp4")) as video:
+        shown = [float(f.time or 0) for f in video.decode(video=0)]
+    assert shown == pytest.approx(read, abs=0.002)
 
 
 def test_a_run_without_an_alert_level_or_an_empty_folder_is_refused(run_dir, tmp_path):
@@ -86,3 +111,12 @@ def test_a_run_without_an_alert_level_or_an_empty_folder_is_refused(run_dir, tmp
     (tmp_path / "empty").mkdir()
     with pytest.raises(ValueError, match="no pictures"):
         mark.mark_clip(tmp_path / "empty", run_dir, tmp_path / "x.mp4")
+
+
+def test_the_original_is_never_replaced(run_dir, tmp_path):
+    source = tmp_path / "flight.mp4"
+    video_of(source, [0, 0.2])
+    before = source.read_bytes()
+    with pytest.raises(ValueError, match="replace the original"):
+        mark.mark_clip(source, run_dir, source)
+    assert source.read_bytes() == before
