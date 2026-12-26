@@ -24,8 +24,9 @@ colour and 39.2 in heat at the check-up places ([milestone 2](02-first-tool.md))
 
 ## Measured how
 
-- **On the tuning pictures only:** four places, three draws, 100 pictures each, people found per 100
-  at both false alarm levels. The alert level is set again after each fix.
+- **On the tuning pictures only:** four rounds, three draws, 100 pictures each, people found per 100
+  at both false alarm levels. A round leaves one check-up place out and takes its pictures from the
+  other three, so rounds share pictures: a gain in all four is not a gain at four places. The alert level is set again after each fix.
 - **The three fixes, in this order** (listed before the first one runs):
 
   | Fix | What it does | Why | Cost |
@@ -35,7 +36,7 @@ colour and 39.2 in heat at the check-up places ([milestone 2](02-first-tool.md))
   | 3. A second look | A larger model scores each mark again from a close-up. The code exists ([earlier milestone 06](../06-cut-false-alarms.md)) and has never finished a run | The detector is as sure of a rock as of a person | About 7 GPU hours, by the earlier estimate |
 
 - **A fix is kept** if, on top of those kept before it, people found at 1 false alarm per 10
-  pictures rises by at least 2 per 100 on the mean, in at least 3 of the 4 places, and people found
+  pictures rises by at least 2 per 100 on the mean, and rises in at least 3 of the 4 rounds, and people found
   at 1 false alarm per picture falls by at most 1. The 2 is a guess, for the wobble of 12 runs.
 - **Tuning pictures flatter:** the alert level and the fixes are both chosen on them. Only the
   check-up score counts as the result.
@@ -107,7 +108,7 @@ any person lost.
 
 - 2026-12-26 · **Rehearsal of fix 1: merging harder would be kept, for both cameras.** The rule
   above was written before this was run. The simple detector's saved marks, tuning pictures, people
-  found per 100, mean of four places and three draws:
+  found per 100, mean of four rounds and three draws:
 
   | Rule | Colour, 1 per 10 | Colour, 1 per picture | Heat, 1 per 10 | Heat, 1 per picture |
   |---|---|---|---|---|
@@ -117,8 +118,17 @@ any person lost.
   | Half of the smaller mark covered | 36.6 | 73.2 | 51.7 | 73.6 |
   | The last two together | 35.3 | 71.1 | 51.7 | 73.7 |
 
-  - **Half of the smaller mark covered** gains 3.3 in colour and 3.2 in heat at the strict level,
-    and gains at all four places. At the loose level Carnation, colour, loses 2.8.
+  - **Half of the smaller mark covered** gains 3.3 in colour and 3.2 in heat at the strict level.
+    At the loose level the colour round without Carnation loses 2.9.
+  - **The colour gain is shaky.** Two of its 12 runs give most of it: the median run gains 0.8, with
+    a standard deviation of 5.5. In heat the median is 3.1 and the deviation 3.4. The 1,200 pictures
+    are about 480 different ones, from 9 clips.
+  - **Checked** by an agent with its own scoring script: the same figures for today's rule and this
+    one. Setting the alert level on half of the pictures and scoring the other half leaves the gain
+    at 3.4 and 3.7, so it does not come from that choice.
+  - **Repeat it:** `tools/choose_merge.py --camera rgb --runs <folder of few-label runs>`. When two
+    rules are level at the strict level, the better one at the loose level is chosen. This was added
+    because heat has such a tie; there it picks the last two together, by 0.1.
   - **Not a result.** These pictures come from the places trained on, and the marks had already been
     merged once at 0.5. No check-up score was read. Milestones 2 to 4 keep today's rule, so
     that their comparisons stay as planned.
