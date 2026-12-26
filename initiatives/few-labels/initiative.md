@@ -156,3 +156,4 @@ exact test, steps, log and result.
 | Date | What | Before | After | Why | State |
 |---|---|---|---|---|---|
 | 2026-12-26 | Milestone 2, when a camera's gap is under 5 | Draw smaller few-label sets once, then drop the camera | First repeat its every-label runs at 3,000 steps and report both gaps | The lengths chosen show a model only 4% to 16% of the every-label tiles, so the gap may look smaller than it is | Proposed |
+| 2026-12-26 | Milestone 3, when DINOv2 fails its small trial twice | Stop that camera's DINOv2 runs | First train both detectors without one training place at a time, score them there, and stop only if DINOv2 gains nothing there either | The trial's pictures come from the places trained on, so it cannot show a gain at a new place | Proposed |

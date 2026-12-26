@@ -32,7 +32,7 @@
   "blocks": [{"type": "text", "text": "What counts as a win: at least 5 more people found per 100 than the version before it, at one false alarm per picture, better at 3 of 4 places, and ahead in all three repeats."}],
   "others": [{"option": "Large model only re-checks the small detector's marks", "why_not": "It can't find anyone the small detector missed. It may still help cut false alarms."}, {"option": "Fine-tune a ready-made detector", "why_not": "Leaves out learning from unlabelled footage."}, {"option": "Let the detector label footage for itself", "why_not": "Tried before this plan, with no clear gain on either camera."}]
  },
- "changes": [{"date": "2026-12-26", "what": "What happens if every label barely helps", "before": "Try fewer labels once, then drop that camera", "after": "First train longer with every label, and report both", "why": "Short training sees only 4% to 16% of the labelled picture tiles, so the gap may look too small", "state": "proposed"}],
+ "changes": [{"date": "2026-12-26", "what": "What happens if every label barely helps", "before": "Try fewer labels once, then drop that camera", "after": "First train longer with every label, and report both", "why": "Short training sees only 4% to 16% of the labelled picture tiles, so the gap may look too small", "state": "proposed"}, {"date": "2026-12-26", "what": "What happens if DINOv2 fails its small trial twice", "before": "Stop DINOv2 for that camera", "after": "First test both models at a place left out of training", "why": "The trial only uses places the model has trained on, so it cannot show a gain at a new place", "state": "proposed"}],
  "say_back": [
   {"date": "2026-12-25", "about": "Asked before milestone 1", "question": "What do you expect to be the hardest part, and why?"},
   {"date": "2026-12-25", "about": "After milestone 1", "question": "Why was the colour pass taken back, and what was changed before the second check?"},
@@ -103,6 +103,7 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-26", "kind": "decision", "text": "DINOv2's settings, its small trial and the script that judges it are fixed before any DINOv2 score exists.", "milestone": 3},
   {"date": "2026-12-26", "kind": "result", "text": "Training ten times longer with every label took heat from 63.6 to 68.6. That is 2 more than few labels, under 5.", "milestone": 2},
   {"date": "2026-12-26", "kind": "problem", "text": "The month's free GPU credit is almost used up: $29.20 of $30. Work that needs no GPU carries on.", "milestone": 2},
   {"date": "2026-12-26", "kind": "result", "text": "Two real clips marked, compared with their labels: 222 of 294 people found in colour, 179 of 292 in heat.", "milestone": 2},

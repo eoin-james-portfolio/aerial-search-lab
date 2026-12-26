@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 from collections import defaultdict
+from collections.abc import Collection
 from pathlib import Path
 from statistics import mean
 
@@ -45,9 +46,10 @@ def people_found(run_dir: Path, run: dict, lists: Path) -> float:
     return 100 * score["found"] / score["people"]
 
 
-def choose(scores: dict[int, dict[str, float]]) -> int:
-    """The shortest length within `MARGIN` of the best mean over the places."""
-    if set(scores) != set(LENGTHS) or any(set(s) != PLACES for s in scores.values()):
+def choose(scores: dict, trials: Collection = PLACES) -> int:
+    """The shortest length within `MARGIN` of the best mean over the trials."""
+    wanted = set(trials)
+    if set(scores) != set(LENGTHS) or any(set(s) != wanted for s in scores.values()):
         raise ValueError(f"a trial is missing: {scores}")
     means = {length: mean(s.values()) for length, s in scores.items()}
     return min(n for n, m in means.items() if m >= max(means.values()) - MARGIN)
