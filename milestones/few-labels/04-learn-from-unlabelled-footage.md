@@ -63,9 +63,10 @@ better at 3 of the 4 check-up places, and ahead on average in each of the three 
   | Added layers | Rank 8, on queries and values | ExPLoRA; the rank is chosen here |
   | Possible answers of the head | 8,192 | [DINOCell](https://arxiv.org/html/2604.10609v1) |
   | Moving average | 0.994, rising to 1; the average is the model kept | ExPLoRA |
-  | Guard on the original's similarities | Weight 2 | [MedDINOv3](https://arxiv.org/html/2509.02379v2) |
-  | Cuts | 2 of 224 and 8 of 98 pixels, from one region: 320 pixels a side in colour, 160 in heat | DINOv2; the region gives a person the size the detector sees |
-  | Changes to a cut | DINOv2's flips, colours and blur; never inverted | Inverting heat turns warm into cold |
+  | Guard on the original's similarities | Weight 2, on the cuts that hide nothing | [MedDINOv3](https://arxiv.org/html/2509.02379v2); the cuts are chosen here |
+  | What hidden parts are filled with | One learned vector that starts as the average part | Chosen here: the released vector is all zeros |
+  | Cuts | 2 of 224 and 8 of 98 pixels, from one region. Colour: 320 pixels a side, 640 for NOMAD. Heat: 160, 320 for POP | DINOv2; the region gives a person about the size the detector sees |
+  | Changes to a cut | DINOv2's flips, colours and blur; never inverted, and heat's brightness changed half as much | Either could hide a warm person |
 
 - **Small trial, for each camera:** the two places, three draws and tuning pictures of milestone
   3's trial, at milestone 3's length only, against milestone 3's models of that length. With no
@@ -128,6 +129,17 @@ three models.
     passed.
   - **The review found no check-up or hidden place in the study pictures,** by list, by file or
     among about 3,700 sampled frames compared as thumbnails.
+  - **The training code was reviewed before any GPU run,** by an agent that did not write it. It
+    found three faults that raise no error:
+    - Hidden parts were filled with zeros, as DINOv2 was released. That spoiled the whole cut: its
+      similarity to the unhidden one was 0.09 in colour and 0.10 in heat. With the average part it
+      is 0.86 and 0.82 (4 pictures each, at random).
+    - People in POP appeared at about twice the size the detector sees, by 13 measured by eye.
+    - A run whose steps were all skipped ended as a success with DINOv2 unchanged. It now stops.
+  - Checked again, the fixes hold. That review also found that a study job which Modal restarts
+    would have refused itself. It now begins again, and ends early enough to keep its log.
+  - Another review found that the scripts that decide a win accepted studies of another length or
+    from code not on `main`. They are now refused.
   - Next: step 2. Blocked: steps 3 to 5, by the GPU credit and milestone 3.
 
 ## Result
