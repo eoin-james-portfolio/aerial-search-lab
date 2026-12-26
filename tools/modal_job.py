@@ -45,7 +45,9 @@ results = modal.Volume.from_name("aerial-search-lab-results", create_if_missing=
 def run_job(name: str, sources: dict[str, str]) -> dict:
     """Run each plan's job file; stop at the first plan with a failed run."""
     out = Path("/results") / name
-    started_by, me = out / "input_id.txt", str(modal.current_input_id())
+    # A restart keeps the part before the colon and gets a new part after it.
+    started_by = out / "input_id.txt"
+    me = str(modal.current_input_id()).split(":")[0]
     if out.exists() and not (started_by.exists() and started_by.read_text() == me):
         return {"name": name, "refused": "already on the results volume"}
     out.mkdir(exist_ok=True)

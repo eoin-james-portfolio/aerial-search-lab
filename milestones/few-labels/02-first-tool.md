@@ -217,6 +217,27 @@ training.
     proposed small-gap rule. Then mark a real clip from a place its model never saw, have the
     result checked independently, and close the milestone. Blocked: nothing.
 
+- 2026-12-26 · **All 48 main runs are in, and both cameras fall under the stop line.** People
+  found per 100 at 1 false alarm per picture, mean of four places (lowest to highest repeat):
+
+  | Camera | Few labels | Every label | Gap | Hardest place, few labels |
+  |---|---|---|---|---|
+  | Colour | 53.6 (51.3 to 55.0) | 58.6 (57.0 to 59.8) | +4.96 | Carnation, 40.8 |
+  | Heat | 66.6 (65.5 to 67.7) | 63.6 (62.6 to 65.1) | -3.03 | FHL, 55.7 |
+
+  - At 1 false alarm per 10 pictures: colour 23.1 and 29.1, heat 39.2 and 30.1.
+  - **Not a verdict yet.** The rule fixed before the runs applies: every label is trained again
+    at 3,000 steps, and both gaps are reported. An independent check of these figures is
+    running.
+  - **One job ran twice:** Baker, colour, draw 9. Modal took the machine back before anything
+    was saved, and the guard against repeated jobs wrongly refused the restart. The guard now
+    compares the part of the job's id that a restart should keep; this has not met a restart.
+  - **Cost:** the main runs took 13.3 GPU hours, about $11.60, at $0.87 an hour with the
+    processors counted. The month stands at $24.60 of $30. The longer check is estimated at
+    $4.45 for heat and $6.23 for colour, so heat runs now and colour on the next free credit.
+  - Next: the longer check for heat (plan `few-labels-longer`), and a marked clip. Blocked:
+    colour's longer check, by the credit.
+
 ## Result
 
 Not started.

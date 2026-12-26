@@ -197,9 +197,16 @@ PLANS["few-labels-main"] = {
     }
     for camera, lengths in CHOSEN.items()
 }
+# The check before a camera with a small gap is dropped: every label, trained longer.
+PLANS["few-labels-longer"] = {
+    camera: {
+        "every": f"--labels every {flags} --steps 3000 --eval-every {LENGTHS[3000]}"
+    }
+    for camera, flags in TILED.items()
+}
 PLAN = JOB["plan"]
 # Reading 4K pictures held the GPU up. The number of readers does not change a result.
-WORKERS = 4 if PLAN == "few-labels-main" else 2
+WORKERS = 4 if PLAN in ("few-labels-main", "few-labels-longer") else 2
 
 
 def camera_runs(gpu, camera):
