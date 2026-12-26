@@ -32,9 +32,6 @@ from finetuned_detector import experiment
 
 SUFFIXES = {".jpg", ".jpeg", ".png"}
 MARK = (255, 60, 40)
-# Candidate boxes checked in each tile. Scoring checks 1,000, which is most of the small
-# detector's work; 300 gave the same marks (milestones/few-labels/03-swap-in-dinov2.md).
-CANDIDATES = 300
 MAX_WIDTH = 1920  # of the marked video; the model still sees every pixel
 
 
@@ -57,7 +54,6 @@ def load_run(run_dir: Path, false_alarms: str) -> tuple[Any, dict, float]:
     )
     weights = run_dir / experiment.WEIGHTS_FILENAME
     model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
-    model.rpn._post_nms_top_n["testing"] = CANDIDATES
     if recipe["arch"] == "fasterrcnn_dinov2_small":
         # Same features, less work. Training needs the slower one to be repeatable.
         model.backbone.vit.set_attn_implementation("sdpa")

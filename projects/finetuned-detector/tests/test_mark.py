@@ -128,7 +128,7 @@ def test_the_original_is_never_replaced(run_dir, tmp_path):
 
 @pytest.mark.parametrize("run_dir", [be.BaselineRecipe.arch, DINOV2], indirect=True)
 def test_the_faster_way_gives_the_same_boxes(run_dir):
-    """The faster attention changes no box; both check the same candidates."""
+    """The faster attention changes no box."""
     config = json.loads((run_dir / "run.json").read_text())["config"]["recipe"]
     fast, _, _ = mark.load_run(run_dir, "1.0")
     slow = be.build_model(
@@ -139,8 +139,6 @@ def test_the_faster_way_gives_the_same_boxes(run_dir):
         top_k=config["top_k"],
     )
     slow.load_state_dict(torch.load(run_dir / "weights.pt", weights_only=True))
-    assert fast.rpn._post_nms_top_n["testing"] == mark.CANDIDATES
-    slow.rpn._post_nms_top_n["testing"] = mark.CANDIDATES
     if config["arch"] == DINOV2:
         assert fast.backbone.vit.config._attn_implementation == "sdpa"
         assert slow.backbone.vit.config._attn_implementation == "eager"
