@@ -1,6 +1,7 @@
 """DINOv2 as the detector's backbone (#442). Nothing is downloaded."""
 
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 import torch
@@ -110,7 +111,7 @@ def test_a_step_trains_dinov2_slower_and_leaves_its_positions_alone(model):
     "left_out", ["optimiser", "learning_rate", "backbone_learning_rate"]
 )
 def test_dinov2_refuses_the_small_detectors_settings(model, left_out):
-    flags = {"optimiser": "adamw", "learning_rate": 1e-4}
+    flags: dict[str, Any] = {"optimiser": "adamw", "learning_rate": 1e-4}
     flags |= {"backbone_learning_rate": 1e-5}
     del flags[left_out]
     with pytest.raises(ValueError, match="DINOv2 needs"):
