@@ -4,7 +4,8 @@ Counting every picture the same would let a few long clips and one city dataset 
 what the model learns: colour's 5,802 WiSARD pictures come from 12 clips. So each source
 has a fixed share, split between its clips by the square root of their lengths: a long clip
 counts for more than a short one, but not in proportion. Equal parts would show the 41
-pictures of the shortest clip about 50 times each in 2,000 steps of 32. The shares were chosen by looking at samples, before any training.
+pictures of the shortest clip about 50 times each in 2,000 steps of 32. The shares were
+chosen by looking at samples, before any training.
 
 WiSARD's pictures come from the pinned list of the four study places. A public source is
 refused unless it holds exactly the pictures that were counted and looked at.
