@@ -1,4 +1,4 @@
-"""The fine-tuned detector's commands: train-baseline and sagemaker-train.
+"""The fine-tuned detector's commands: train-baseline, mark and sagemaker-train.
 
 One definition of train-baseline's flags serves both: sagemaker-train takes
 the same flags, less the paths the job sets, and forwards them to the job,
@@ -174,6 +174,23 @@ def build_parser() -> argparse.ArgumentParser:
     base = commands.add_parser("train-baseline", help=HELP["train-baseline"].help)
     add_baseline_flags(base, cloud=False)
 
+    mark = commands.add_parser("mark", help=HELP["mark"].help)
+    mark.add_argument("clip", type=Path, help="a video, or a folder of pictures")
+    mark.add_argument(
+        "--run", type=Path, required=True, help="a few-label run's directory"
+    )
+    mark.add_argument(
+        "--out", type=Path, help="default: outputs/marked/<name of the clip>.mp4"
+    )
+    mark.add_argument(
+        "--false-alarms",
+        choices=("0.1", "1.0"),
+        default="1.0",
+        help="allowed per picture, on the run's tuning pictures; fewer finds fewer",
+    )
+    mark.add_argument("--device", default="cpu")
+    mark.add_argument("--workers", type=int, default=0)
+
     cloud = commands.add_parser("sagemaker-train", help=HELP["sagemaker-train"].help)
     add_baseline_flags(cloud, cloud=True)
     cloud.add_argument(
@@ -260,6 +277,24 @@ def main(argv: list[str]) -> None:
             )
         except (run.ProvenanceError, ValueError) as error:
             raise SystemExit(f"refusing to start: {error}") from error
+        print(json.dumps(summary, indent=2))
+        return
+
+    if args.command == "mark":
+        from finetuned_detector.mark import mark_clip
+
+        out = args.out or Path("outputs/marked") / f"{args.clip.stem}.mp4"
+        try:
+            summary = mark_clip(
+                args.clip,
+                args.run,
+                out,
+                false_alarms=args.false_alarms,
+                device=args.device,
+                workers=args.workers,
+            )
+        except (OSError, ValueError) as error:
+            raise SystemExit(f"cannot mark the clip: {error}") from error
         print(json.dumps(summary, indent=2))
         return
 
