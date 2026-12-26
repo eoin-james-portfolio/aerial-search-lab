@@ -41,6 +41,7 @@ def sh(name, cmd, cwd=None, env=None):
             "s": round(time.time() - t, 1),
             "end": round(time.time() - T0),
             "err": r.stderr[-1500:] if r.returncode else "",
+            **({"out": r.stdout} if name == "limits" else {}),
         }
         print(name, json.dumps(report[name]), flush=True)
         (W / "report.json").write_text(json.dumps(report, indent=1))
@@ -104,6 +105,7 @@ if JOB["plan"].startswith("few-labels"):  # stop before any paid training
             f"{len(missing)} of {len(listed)} pictures missing: {missing[:3]}"
         )
 report["copy"] = {"files": len(copies), "s": round(time.time() - t, 1)}
+sh("limits", "ulimit -Hn; ulimit -n $(ulimit -Hn); df -h /dev/shm")
 print("copy", report["copy"], flush=True)
 
 # Each arm's name ends the run name; the flags are what differs between arms.
@@ -181,7 +183,23 @@ for labels in ("few", "every"):
         }
         for camera, flags in TILED.items()
     }
+# Milestone 2's main runs, at the lengths the trials picked. Both amounts of labels run
+# in one job: 24 jobs make the 48 runs.
+CHOSEN = {
+    "rgb": {"few": 300, "every": 1000},
+    "thermal": {"few": 1000, "every": 300},
+}
+PLANS["few-labels-main"] = {
+    camera: {
+        labels: f"--labels {labels} {TILED[camera]} --steps {steps}"
+        f" --eval-every {LENGTHS[steps]}"
+        for labels, steps in lengths.items()
+    }
+    for camera, lengths in CHOSEN.items()
+}
 PLAN = JOB["plan"]
+# Reading 4K pictures held the GPU up. The number of readers does not change a result.
+WORKERS = 4 if PLAN == "few-labels-main" else 2
 
 
 def camera_runs(gpu, camera):
@@ -201,10 +219,11 @@ def camera_runs(gpu, camera):
                     continue
                 if not flags.startswith("second-look"):
                     flags = f"train-baseline {camera} --fold {fold} {flags}"
-                command = (
+                command = (  # each 4K picture read ahead holds 72 files open
+                    "ulimit -n $(ulimit -Hn) && "
                     f"/tmp/repo/.venv/bin/aerial-search {flags.format(**earlier)}"
                     f" --device cuda --seed {seed}"
-                    f" --workers 2 --run-name {PLAN}/{label}"
+                    f" --workers {WORKERS} --run-name {PLAN}/{label}"
                 )
                 sh(label, command, REPO, {"CUDA_VISIBLE_DEVICES": str(gpu)})
 

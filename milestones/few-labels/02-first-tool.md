@@ -122,6 +122,58 @@ training.
     code, give exactly their saved scores.
   - Next: the training-length trials. Blocked: nothing.
 
+- 2026-12-26 · **First two of eight trial jobs timed (few labels, Mt Erie, draw 7), and the main
+  runs costed.** Costs only: lengths are compared when all eight are in.
+
+  | Seconds for one run | 300 steps | 1,000 steps | 3,000 steps |
+  |---|---|---|---|
+  | Colour | 415 | 685 | 1,251 |
+  | Heat | 254 | 433 | 927 |
+
+  - **The 48 main runs, estimated** at $0.72 an hour, with the larger test sets of the other
+    places counted: about $9 if every run takes 300 steps, $11 at 1,000 and $16 at 3,000.
+  - **Built:** `aerial-search mark` marks the people in a clip, and `tools/few_label_table.py`
+    prints the results table and refuses missing or mixed runs.
+  - Next: the other six trial jobs, then the lengths. Blocked: nothing.
+
+- 2026-12-26 · **Training lengths chosen by the rule fixed beforehand.** All eight trial jobs
+  finished. People found per 100 on the tuning pictures, at 1 false alarm per picture, mean of
+  Mt Erie and Baker:
+
+  | | 300 steps | 1,000 steps | 3,000 steps | Chosen |
+  |---|---|---|---|---|
+  | Colour, few labels | 76.4 | 76.7 | 70.4 | 300 |
+  | Colour, every label | 68.4 | 79.0 | 74.3 | 1,000 |
+  | Heat, few labels | 71.7 | 74.5 | 74.9 | 1,000 |
+  | Heat, every label | 78.5 | 77.8 | 78.7 | 300 |
+
+  - **Weak evidence:** one draw and 100 pictures a place. The two places disagree by up to 14
+    people per 100, more than most gaps between lengths.
+  - **These are not results.** Each run's best checkpoint was picked on the same tuning
+    pictures, so the figures are flattering. Test pictures were not read.
+  - **Early sign on the stop line:** at the chosen lengths, every label finds only 2.6 more
+    people per 100 in colour and 4.0 in heat, where the line is 5. Only the main runs, on the
+    test pictures, decide it.
+  - **Main runs:** both amounts of labels in one job, 24 jobs, with four processes reading
+    pictures in place of two. On the laptop, none and four gave the same model and marks.
+  - **Cost:** the free credit stands at $12.97 used of $30. The main runs are estimated at $10.
+  - Next: an independent check of the test, then the 48 main runs. Blocked: nothing.
+- 2026-12-26 · **Test checked independently before the main runs.** The checker scored all 24
+  trials again with its own code and got the same means and lengths. No clip or filming day is
+  shared between a round's learning and test pictures. What it changed:
+  - **Every label may be undertrained.** At the chosen lengths a model sees 12% to 16% of its
+    colour tiles and 4% to 6% of its heat tiles, so its score is a lower bound for both cameras.
+  - **Rule for a small gap, fixed before any main run (proposed).** If a camera's gap is under
+    5, its 12 every-label runs are repeated at 3,000 steps before smaller few-label sets are
+    drawn. Both gaps are reported. The stop line itself stays at 5 and is judged on the
+    lengths chosen above until the owner agrees otherwise.
+  - **Disclosed:** each place's tuning flight is also in that place's own test list, so 33 to 65
+    test pictures of each place, 1% to 5%, helped to choose a length or will choose a checkpoint
+    in another round. No model is tested on a picture that its own round used.
+  - **Order:** one job for each camera runs first, because nine heat clips and two colour clips
+    have not yet passed the footage check on the GPU machine.
+  - Next: those two jobs, then the other 22. Blocked: nothing.
+
 ## Result
 
 Not started.

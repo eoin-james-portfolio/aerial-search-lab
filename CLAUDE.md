@@ -9,7 +9,7 @@ A lab of approaches that detect people in drone RGB and thermal footage with few
 - End: add a dated line to that Log (done, next, blocked) and update the initiative's doc. Tooling ideas go on "Meta" (#329). Every new issue goes on the org board: `gh project item-add 15 --owner eoin-james-portfolio --url <issue-url>`.
 
 ## Initiatives
-Big pieces of work are agreed in `initiatives/<name>/initiative.md` and shown in one doc, drawn from `doc.json` beside it. Use the `portfolio-initiatives` skills: `shape-idea` for a new idea; `plan-initiative` to plan it; `update-doc` when a step finishes, a result lands, a run fails, the plan changes or the owner is needed; `close-milestone` and `close-initiative` when one ends. After the plan is approved, nothing waits for the owner.
+Big pieces of work are agreed in `initiatives/<name>/initiative.md` and shown in one doc, drawn from `doc.json` beside it. Use the `initiatives` skills: `shape-idea` for a new idea; `plan-initiative` to plan it; `update-doc` when a step finishes, a result lands, a run fails, the plan changes or the owner is needed; `close-milestone` and `close-initiative` when one ends. After the plan is approved, nothing waits for the owner.
 
 ## Run
 - Set up: `uv sync --dev` (a fresh worktree has no environment)
