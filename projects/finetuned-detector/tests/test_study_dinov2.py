@@ -26,7 +26,7 @@ def tool(monkeypatch, tmp_path):
     module = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, "study_dinov2", module)
     spec.loader.exec_module(module)
-    from study_pictures import Picture
+    picture = importlib.import_module("study_pictures").Picture
 
     pictures = []
     for k in range(4):
@@ -34,7 +34,7 @@ def tool(monkeypatch, tmp_path):
         image = torch.randint(0, 255, (3, 340, 360), dtype=torch.uint8)
         write_jpeg(image, str(tmp_path / f"{k}.jpg"))
         source = "wisard" if k else "sard"
-        pictures.append(Picture(tmp_path / f"{k}.jpg", source, "", 0.25))
+        pictures.append(picture(tmp_path / f"{k}.jpg", source, "", 0.25))
     monkeypatch.setattr(module, "study_pictures", lambda *_, **__: pictures)
     monkeypatch.setattr(module, "commit", lambda: "abc")
 

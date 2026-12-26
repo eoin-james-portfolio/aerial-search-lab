@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +14,7 @@ from aerial_search.data import few_labels
 from aerial_search.data.records import LeakError
 from aerial_search.evaluation import alert_level, predictions
 from aerial_search.run import ProvenanceError
-from finetuned_detector import cli, mark
+from finetuned_detector import cli, dinov2, mark
 from finetuned_detector import experiment as be
 from finetuned_detector.checkpoints import weights_id
 from PIL import Image
@@ -240,3 +241,84 @@ def test_the_command_takes_labels_or_a_percent_never_both(capsys):
     for wrong in ([], ["--labels", "few", "--percent", "10"]):
         with pytest.raises(SystemExit):
             parse([*base, *wrong])
+
+
+# A detector that starts from DINOv2 after it studied unlabelled pictures (#443).
+STUDIED = be.BaselineRecipe(
+    arch="fasterrcnn_dinov2_small",
+    input="native",
+    steps=1,
+    batch_size=2,
+    eval_every=1,
+    workers=0,
+    warmup_steps=1,
+    optimiser="adamw",
+    learning_rate=1e-12,  # so that the weights stay what they started as
+    backbone_learning_rate=1e-12,
+)
+
+
+@pytest.fixture(scope="module")
+def study(tmp_path_factory) -> Path:
+    """The folder of a study run of the heat camera, seed 7."""
+    folder = tmp_path_factory.mktemp("study")
+    torch.manual_seed(3)
+    dinov2.Pyramid(pretrained=False).vit.save_pretrained(folder / "dinov2")
+    weights = (folder / "dinov2/model.safetensors").read_bytes()
+    record = {
+        "camera": "thermal",
+        "seed": 7,
+        "commit": "abc",
+        "model": [dinov2.MODEL, dinov2.REVISION],
+        "settings": {"steps": 2000},
+        "batch": 32,
+        "weights_sha256": hashlib.sha256(weights).hexdigest(),
+        "pictures": {},
+    }
+    (folder / "study.json").write_text(json.dumps(record))
+    return folder
+
+
+def test_the_run_starts_from_the_studied_weights_and_says_so(
+    study,
+    lists,
+    tmp_path,
+):
+    root, raw = lists(ROUND)
+    summary = train(root, raw, tmp_path, recipe=STUDIED, studied=study)
+    directory = Path(summary["run"])
+    weights = torch.load(directory / "weights.pt", weights_only=True)
+    torch.manual_seed(3)
+    wanted = dinov2.Pyramid(pretrained=False).vit.state_dict()
+    for name, weight in wanted.items():
+        found = weights[f"backbone.vit.{name}"]
+        assert torch.allclose(found, weight, atol=1e-6), name
+    config = json.loads((directory / "run.json").read_text())["config"]
+    assert config["studied"]["seed"] == 7
+    sha = json.loads((study / "study.json").read_text())["weights_sha256"]
+    assert config["studied"]["weights_sha256"] == sha
+
+
+@pytest.mark.parametrize(
+    ("camera", "seed", "change", "message"),
+    [
+        ("rgb", 7, {}, "camera"),
+        ("thermal", 8, {}, "seed"),
+        ("thermal", 7, {"weights_sha256": "0"}, "weights_sha256"),
+        ("thermal", 7, {"model": ["other", "x"]}, "model"),
+        ("thermal", 7, {"commit": "abc-dirty"}, "uncommitted"),
+    ],
+)
+def test_another_study_is_refused(study, tmp_path, camera, seed, change, message):
+    record = json.loads((study / "study.json").read_text()) | change
+    (tmp_path / "study.json").write_text(json.dumps(record))
+    (tmp_path / "dinov2").symlink_to(study / "dinov2")
+    with pytest.raises(ValueError, match=message):
+        dinov2.read_study(tmp_path, camera, seed, scratch=False)
+
+
+def test_the_small_detector_takes_no_study(study, lists, tmp_path):
+    root, raw = lists(ROUND)
+    small = replace(STUDIED, arch=be.BaselineRecipe.arch)
+    with pytest.raises(ValueError, match="needs a DINOv2 detector"):
+        train(root, raw, tmp_path, recipe=small, studied=study)
