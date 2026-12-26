@@ -136,7 +136,9 @@ three models.
       is 0.86 and 0.82 (4 pictures each, at random).
     - People in POP appeared at about twice the size the detector sees, by 13 measured by eye.
     - A run whose steps were all skipped ended as a success with DINOv2 unchanged. It now stops.
-  - A second review found that the scripts that decide a win accepted studies of another length or
+  - Checked again, the fixes hold. That review also found that a study job which Modal restarts
+    would have refused itself. It now begins again, and ends early enough to keep its log.
+  - Another review found that the scripts that decide a win accepted studies of another length or
     from code not on `main`. They are now refused.
   - Next: step 2. Blocked: steps 3 to 5, by the GPU credit and milestone 3.
 

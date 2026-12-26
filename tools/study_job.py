@@ -1,13 +1,14 @@
 """Run `study_dinov2.py` on Modal: one Tesla T4 for each study run (milestone 4, #443).
 
-    modal run tools/study_job.py --commit <sha> --camera rgb --seeds 7,8,9
-    modal run tools/study_job.py --commit <sha> --camera rgb --seeds 7 --timing
+    modal run --detach tools/study_job.py --commit <sha> --camera rgb --seeds 7,8,9
+    modal run --detach tools/study_job.py --commit <sha> --camera rgb --seeds 7 --timing
 
 A finished study run goes to the private results volume, in
 `study-<camera>-s<seed>-<commit>`; one that is already there is refused. A run that Modal
-restarts begins again. One that fails leaves only its log, under a name that ends in
-`-failed-<time>`, so the same command can be used again. `--timing` runs 60 steps, keeps
-no model and prints the time. The clips of the study places are checked against the
+restarts begins again. One that fails or runs out of time leaves only its log, under a
+name that ends in `-failed-<time>`, so the same command can be used again. `--timing`
+runs 60 steps, keeps only its log and prints the time. Read every printed line: one
+failed run does not stop the others. The clips of the study places are checked against the
 pinned footage before any training.
 """
 
@@ -48,6 +49,9 @@ results = modal.Volume.from_name("aerial-search-lab-results")
     },
 )
 def study(commit: str, camera: str, seed: int, name: str, timing: bool) -> dict:
+    begun = time.monotonic()
+    if timing:
+        name += f"-timing-{int(time.time())}"
     out, kept = Path("/tmp/study"), Path("/results") / name
     if kept.exists():
         return {"name": name, "refused": "already on the results volume"}
@@ -85,20 +89,24 @@ def study(commit: str, camera: str, seed: int, name: str, timing: bool) -> dict:
     words += ["--head-steps", str(steps // 10)]
     words += ["--wisard", str(clips), "--public", "/public", "--lists", str(lists)]
     words += ["--output", str(out)]
+    # Ends before Modal's own limit, which would lose the log too.
+    left = LIMIT - 120 - (time.monotonic() - begun)
     try:
-        run("uv", "run", "python", "tools/study_dinov2.py", *words)
-    except subprocess.CalledProcessError:
+        train = ["uv", "run", "python", "tools/study_dinov2.py", *words]
+        subprocess.run(train, cwd=repo, check=True, timeout=left)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         if (out / "log.jsonl").exists():
             failed = Path("/results") / f"{name}-failed-{int(time.time())}"
             failed.mkdir()
             shutil.copy(out / "log.jsonl", failed)
             results.commit()
         raise
-    if not timing:  # the name appears only once everything is there
-        partial = Path("/results") / f"{name}-partial"
-        shutil.copytree(out, partial, dirs_exist_ok=True)
-        partial.rename(kept)
-        results.commit()
+    # The name appears only once everything is there.
+    partial = Path("/results") / f"{name}-partial"
+    leave = shutil.ignore_patterns("dinov2", "study.json") if timing else None
+    shutil.copytree(out, partial, ignore=leave, dirs_exist_ok=True)
+    partial.rename(kept)
+    results.commit()
     last = json.loads((out / "log.jsonl").read_text().splitlines()[-1])
     record = json.loads((out / "study.json").read_text())
     return {"name": name, "unpacked_s": ready, "last": last, "study": record}
