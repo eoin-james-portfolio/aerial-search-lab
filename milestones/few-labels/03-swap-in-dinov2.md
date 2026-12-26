@@ -112,6 +112,37 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     tiles, batches or tuning pictures, or were checked on them more often than planned.
   - An independent review found that rounding could count an exact tie as better. Fixed.
   - Not yet run on real runs: that waits for the laptop to be free.
+- 2026-12-26 · **DINOv2's training settings are fixed, before its first trial.** Only the length
+  is still to be chosen. The GPU plan is `few-labels-dinov2-length` in `tools/kaggle_job.py`.
+
+  | Setting | Value | Where it comes from |
+  |---|---|---|
+  | Optimiser | AdamW | [ViTDet](https://arxiv.org/html/2203.16527v2), [RF-DETR](https://github.com/roboflow/rf-detr) |
+  | Learning rate, new layers | 0.0001 | Both use it |
+  | Learning rate, DINOv2 | 0.00001 | ViTDet lowers the rate block by block, by 0.7 each; the geometric mean over its 12 blocks is a tenth of the new layers' |
+  | Weight decay | 0.0001 | RF-DETR, and the simple detector. ViTDet uses 0.1 |
+  | Pictures per step, warm-up, tiles | 8, 50 steps, unchanged | The simple detector's |
+
+  - **Published practice does not agree on DINOv2's rate.** RF-DETR gives it a higher base rate
+    than the new layers, 0.00015, and also lowers it by block. The lower rate is the cautious
+    choice for about 60 pictures. It is the first thing to change if the trial fails, as the
+    Kill line allows one change.
+  - **Differs from ViTDet:** one rate for the whole of DINOv2, no random skipping of blocks, and
+    a warm-up of 50 steps, not 250, because the shortest run is 300.
+  - The DINOv2 paper, as far as it was read, gives no settings for training a detector.
+  - `tools/dinov2_trial.py` picks the length and applies the Kill line, from the marks alone.
+  - **What the trial must beat,** the simple detector on the same tuning pictures, draws 7, 8, 9:
+
+    | Camera | Hardest place | Baker | Mean |
+    |---|---|---|---|
+    | Colour | Carnation 83.5, 70.3, 81.6 | 76.5, 71.6, 67.0 | 75.1 |
+    | Heat | FHL 76.9, 78.3, 81.1 | 78.4, 73.9, 74.5 | 77.2 |
+
+  - **The trial cannot show how DINOv2 does at a new place.** The tuning pictures come from the
+    places trained on. The simple detector finds 78.5 of 100 people on them for Carnation, and
+    40.8 at Carnation itself. A gain that only shows at new places could be stopped here by
+    mistake. The rule stays as written, and a stop is reported with this beside it.
+  - Next: one timing run on the GPU. Blocked: by the credit.
 
 ## Result
 

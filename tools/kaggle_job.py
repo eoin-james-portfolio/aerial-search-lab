@@ -204,9 +204,24 @@ PLANS["few-labels-longer"] = {
     }
     for camera, flags in TILED.items()
 }
+# Milestone 3 (#442): DINOv2 with few labels, at the simple detector's three lengths. The
+# rates come from published practice (milestones/few-labels/03-swap-in-dinov2.md).
+DINOV2 = (
+    "--arch fasterrcnn_dinov2_small --optimiser adamw"
+    " --learning-rate 1e-4 --backbone-learning-rate 1e-5"
+)
+PLANS["few-labels-dinov2-length"] = {
+    camera: {
+        f"dinov2-{steps}steps": f"--labels few {flags} {DINOV2} --steps {steps}"
+        f" --eval-every {every} --scratch --limit-test-frames 20"
+        for steps, every in LENGTHS.items()
+    }
+    for camera, flags in TILED.items()
+}
 PLAN = JOB["plan"]
 # Reading 4K pictures held the GPU up. The number of readers does not change a result.
-WORKERS = 4 if PLAN in ("few-labels-main", "few-labels-longer") else 2
+FOUR = ("few-labels-main", "few-labels-longer", "few-labels-dinov2-length")
+WORKERS = 4 if PLAN in FOUR else 2
 
 
 def camera_runs(gpu, camera):
