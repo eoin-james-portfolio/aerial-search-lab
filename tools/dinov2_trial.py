@@ -5,8 +5,11 @@
 `--before` holds the simple detector's finished few-label runs, `--after` DINOv2's trials
 at three lengths. Both are read at the camera's hardest place and Baker, draws 7, 8 and
 9, on the tuning pictures: people found per 100 at 1 false alarm per picture. The length
-is the shortest within 1 person per 100 of the best. The rules were fixed before the first
-trial (`milestones/few-labels/03-swap-in-dinov2.md`). Test pictures are never read.
+is the shortest within 1 person per 100 of the best. If that one does not beat the simple
+detector and another does, it is the shortest that does. If none does, one change is
+allowed; `--attempt 2` then reads the trials made after it. The rules were fixed before
+the first trial (`milestones/few-labels/03-swap-in-dinov2.md`). Test pictures are never
+read.
 """
 
 import argparse
@@ -14,21 +17,27 @@ import json
 from pathlib import Path
 from statistics import mean
 
+from compare_detectors import CHECKS, TIE, fixed
 from few_label_runs import CLEAN
 from training_length import LENGTHS, choose, people_found, settings
 
 PLACES = {"rgb": ("Carnation", "Baker"), "thermal": ("FHL", "Baker")}
 SEEDS = (7, 8, 9)
 DINOV2 = "fasterrcnn_dinov2_small"
-TIE = 1e-9  # people per 100: a smaller difference is rounding
+FAILED = {
+    1: "no length finds more people: make the one change and try again",
+    2: "stop line met: no length finds more people after the one change",
+}
 
 Scores = dict[int, dict[tuple[str, int], float]]  # length, then place and draw
 
 
-def read(folder: Path, camera: str, lists: Path, *, dinov2: bool) -> Scores:
-    """The score of each trial, refused unless all came from one clean set of runs."""
+def read(
+    folder: Path, camera: str, lists: Path, *, dinov2: bool
+) -> tuple[Scores, dict]:
+    """Each trial's score and the shared settings, refused unless all are one set."""
     scores: Scores = {}
-    first: dict | None = None
+    first: dict = {}
     wanted = [(p, s) for p in PLACES[camera] for s in SEEDS]
     for path in sorted(folder.rglob("run.json")):
         run = json.loads(path.read_text())
@@ -36,16 +45,19 @@ def read(folder: Path, camera: str, lists: Path, *, dinov2: bool) -> Scores:
         kind = (config["camera"], config.get("labels"))
         if kind != (camera, "few") or trial not in wanted:
             continue
-        if (config["recipe"]["arch"] == DINOV2) != dinov2:
+        recipe = config["recipe"]
+        if (recipe["arch"] == DINOV2) != dinov2:
             raise SystemExit(f"{path} is a run of the other detector")
         # A trial scores 20 test pictures only, which makes it a scratch run.
         clean = {k: v for k, v in CLEAN.items() if not (dinov2 and k == "scratch")}
         if any(run.get(k) != v for k, v in clean.items()):
             raise SystemExit(f"{path} is not a clean, finished run from main")
+        if CHECKS.get(recipe["steps"]) != recipe["eval_every"]:
+            raise SystemExit(f"{path} had more or fewer tuning checks than planned")
         first = first or settings(run)
         if settings(run) != first:
             raise SystemExit(f"{path} used other settings than the earlier runs")
-        row = scores.setdefault(config["recipe"]["steps"], {})
+        row = scores.setdefault(recipe["steps"], {})
         if trial in row:
             raise SystemExit(f"{path} repeats a run")
         row[trial] = people_found(path.parent, run, lists)
@@ -54,10 +66,18 @@ def read(folder: Path, camera: str, lists: Path, *, dinov2: bool) -> Scores:
     if set(scores) != lengths or not complete or (not dinov2 and len(scores) != 1):
         have = {n: sorted(row) for n, row in scores.items()}
         raise SystemExit(f"{folder}: runs are missing or too many: {have}")
-    return scores
+    return scores, first
 
 
-def report(before: Scores, after: Scores) -> str:
+def check(before: dict, after: dict) -> None:
+    """The two detectors saw the same tiles, batches and tuning pictures."""
+    old, new = ({**fixed(s["recipe"]), "tiling": s["tiling"]} for s in (before, after))
+    if old != new:
+        names = sorted(k for k in old | new if old.get(k) != new.get(k))
+        raise SystemExit(f"the detectors did not see the same: {names}")
+
+
+def report(before: Scores, after: Scores, attempt: int = 1) -> str:
     ((length, simple),) = before.items()
     rows = [(f"simple detector, {length} steps", simple)]
     rows += [(f"DINOv2, {n} steps", after[n]) for n in sorted(after)]
@@ -67,10 +87,16 @@ def report(before: Scores, after: Scores) -> str:
     for name, row in rows:
         cells = [f"{row[t]:.1f}" for t in trials]
         lines.append(f"| {name} | {' | '.join(cells)} | {mean(row.values()):.1f} |")
+    gains = {n: mean(row[t] - simple[t] for t in trials) for n, row in after.items()}
+    better = [n for n, gain in gains.items() if gain > TIE]
+    if not better:
+        return "\n".join([*lines, "", FAILED[attempt]])
     chosen = choose(after, trials)
-    gain = mean(after[chosen][t] - simple[t] for t in trials)
-    end = "go on to the full score" if gain > TIE else "stop line met: no more people"
-    return "\n".join([*lines, "", f"{chosen} steps chosen, {gain:+.2f} per 100: {end}"])
+    chosen = chosen if chosen in better else min(better)
+    end = (
+        f"{chosen} steps chosen, {gains[chosen]:+.2f} per 100: go on to the full score"
+    )
+    return "\n".join([*lines, "", end])
 
 
 def main() -> None:
@@ -78,11 +104,15 @@ def main() -> None:
     parser.add_argument("--camera", choices=tuple(PLACES), required=True)
     parser.add_argument("--before", type=Path, required=True)
     parser.add_argument("--after", type=Path, required=True)
+    parser.add_argument("--attempt", type=int, choices=tuple(FAILED), default=1)
     parser.add_argument("--lists", type=Path, default=Path("data/manifests/few-labels"))
     args = parser.parse_args()
-    before = read(args.before, args.camera, args.lists, dinov2=False)
-    after = read(args.after, args.camera, args.lists, dinov2=True)
-    print(f"Camera: {args.camera}, tuning pictures\n\n{report(before, after)}")
+    before, old = read(args.before, args.camera, args.lists, dinov2=False)
+    after, new = read(args.after, args.camera, args.lists, dinov2=True)
+    check(old, new)
+    print(f"Camera: {args.camera}, tuning pictures, attempt {args.attempt}")
+    print("DINOv2's settings:", json.dumps(new["recipe"]))
+    print(f"\n{report(before, after, args.attempt)}")
 
 
 if __name__ == "__main__":

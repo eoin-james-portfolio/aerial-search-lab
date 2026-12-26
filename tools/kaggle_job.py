@@ -210,18 +210,19 @@ DINOV2 = (
     "--arch fasterrcnn_dinov2_small --optimiser adamw"
     " --learning-rate 1e-4 --backbone-learning-rate 1e-5"
 )
-PLANS["few-labels-dinov2-length"] = {
-    camera: {
-        f"dinov2-{steps}steps": f"--labels few {flags} {DINOV2} --steps {steps}"
-        f" --eval-every {every} --scratch --limit-test-frames 20"
-        for steps, every in LENGTHS.items()
+# One plan for each length: a job saves its results at the end of each plan.
+for steps, every in LENGTHS.items():
+    PLANS[f"few-labels-dinov2-{steps}"] = {
+        camera: {
+            "dinov2": f"--labels few {flags} {DINOV2} --steps {steps}"
+            f" --eval-every {every} --scratch --limit-test-frames 20"
+        }
+        for camera, flags in TILED.items()
     }
-    for camera, flags in TILED.items()
-}
 PLAN = JOB["plan"]
 # Reading 4K pictures held the GPU up. The number of readers does not change a result.
-FOUR = ("few-labels-main", "few-labels-longer", "few-labels-dinov2-length")
-WORKERS = 4 if PLAN in FOUR else 2
+FOUR = ("few-labels-main", "few-labels-longer", "few-labels-dinov2-")
+WORKERS = 4 if PLAN.startswith(FOUR) else 2
 
 
 def camera_runs(gpu, camera):

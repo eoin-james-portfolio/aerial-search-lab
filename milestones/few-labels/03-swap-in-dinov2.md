@@ -113,7 +113,8 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
   - An independent review found that rounding could count an exact tie as better. Fixed.
   - Not yet run on real runs: that waits for the laptop to be free.
 - 2026-12-26 · **DINOv2's training settings are fixed, before its first trial.** Only the length
-  is still to be chosen. The GPU plan is `few-labels-dinov2-length` in `tools/kaggle_job.py`.
+  is still to be chosen. The GPU plans are `few-labels-dinov2-300`, `-1000` and `-3000` in
+  `tools/kaggle_job.py`.
 
   | Setting | Value | Where it comes from |
   |---|---|---|
@@ -123,14 +124,18 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
   | Weight decay | 0.0001 | RF-DETR, and the simple detector. ViTDet uses 0.1 |
   | Pictures per step, warm-up, tiles | 8, 50 steps, unchanged | The simple detector's |
 
-  - **Published practice does not agree on DINOv2's rate.** RF-DETR gives it a higher base rate
-    than the new layers, 0.00015, and also lowers it by block. The lower rate is the cautious
-    choice for about 60 pictures. It is the first thing to change if the trial fails, as the
-    Kill line allows one change.
-  - **Differs from ViTDet:** one rate for the whole of DINOv2, no random skipping of blocks, and
+  - **RF-DETR also trains DINOv2 more slowly than the new layers.** Its rates average about
+    0.000017 over the blocks, close to the value chosen here. If the trial fails, the one change
+    the Kill line allows is DINOv2's rate. That gives DINOv2 six tries against the simple
+    detector's three, which is stated beside any result that used it.
+  - **Differs from ViTDet:** one rate for the whole of DINOv2, no random skipping of blocks, 8
+    pictures per step and not 64, a smooth decay and not steps, norms and biases decayed too, and
     a warm-up of 50 steps, not 250, because the shortest run is 300.
   - The DINOv2 paper, as far as it was read, gives no settings for training a detector.
-  - `tools/dinov2_trial.py` picks the length and applies the Kill line, from the marks alone.
+  - **How the Kill line is read:** the trial fails only if none of the three lengths beats the
+    simple detector. If the length rule picks one that does not and another does, the shortest
+    that does is used. `tools/dinov2_trial.py` applies this from the saved marks, and
+    refuses trials that saw other tiles, batches or tuning pictures.
   - **What the trial must beat,** the simple detector on the same tuning pictures, draws 7, 8, 9:
 
     | Camera | Hardest place | Baker | Mean |
@@ -141,7 +146,17 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
   - **The trial cannot show how DINOv2 does at a new place.** The tuning pictures come from the
     places trained on. The simple detector finds 78.5 of 100 people on them for Carnation, and
     40.8 at Carnation itself. A gain that only shows at new places could be stopped here by
-    mistake. The rule stays as written, and a stop is reported with this beside it.
+    mistake. A stop is reported as "no gain at known places", never as "no win".
+  - **Proposed, for the owner to agree:** before a stop, train both detectors without one of the
+    three training places at a time and score them there. Stop only if DINOv2 gains nothing there
+    either. It uses no new label and no check-up picture. About 18 short runs, roughly $3, and
+    only if the trial fails twice.
+  - **An independent review** of the trial found that the script could stop although one length
+    was ahead, called a first failure final, and did not compare the two detectors' settings.
+    Fixed. Each length is now its own plan, so a time limit cannot lose finished lengths.
+  - **Real-run check of the scripts:** milestone 2's table came out identical from its 48 runs, and
+    the simple detector compared with itself gives "no win shown".
+  - Trials start only from a commit on `main`; the script refuses others.
   - Next: one timing run on the GPU. Blocked: by the credit.
 
 ## Result
