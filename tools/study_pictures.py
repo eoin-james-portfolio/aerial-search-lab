@@ -2,8 +2,9 @@
 
 Counting every picture the same would let a few long clips and one city dataset decide
 what the model learns: colour's 5,802 WiSARD pictures come from 12 clips. So each source
-has a fixed share, shared equally by its clips, and a clip's share by its pictures. The
-shares were chosen by looking at samples, before any training.
+has a fixed share, split between its clips by the square root of their lengths: a long clip
+counts for more than a short one, but not in proportion. Equal parts would show the 41
+pictures of the shortest clip about 50 times each in 2,000 steps of 32. The shares were chosen by looking at samples, before any training.
 
 WiSARD's pictures come from the pinned list of the four study places. A public source is
 refused unless it holds exactly the pictures that were counted and looked at.
@@ -14,6 +15,7 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from math import sqrt
 from pathlib import Path
 
 from aerial_search.data.few_labels import load_unlabelled
@@ -109,10 +111,11 @@ class Picture:
 def shared_out(
     source: str, share: float, clips: list[tuple[Path, str]]
 ) -> list[Picture]:
-    """The source's share, equal for each clip, then for each picture of a clip."""
+    """The source's share, by the square root of each clip's length."""
     sizes = Counter(clip for _, clip in clips)
+    whole = sum(sqrt(size) for size in sizes.values())
     return [
-        Picture(path, source, clip, share / len(sizes) / sizes[clip])
+        Picture(path, source, clip, share / whole / sqrt(sizes[clip]))
         for path, clip in clips
     ]
 

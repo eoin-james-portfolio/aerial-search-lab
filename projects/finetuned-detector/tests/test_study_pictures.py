@@ -54,13 +54,13 @@ def test_the_shares_of_each_camera_add_up_to_one(tool):
         assert total == pytest.approx(1)
 
 
-def test_a_long_clip_counts_no_more_than_a_short_one(heat):
+def test_a_clip_counts_by_the_square_root_of_its_length(heat):
     clips: dict = defaultdict(float)
     for picture in heat():
         clips[picture.source, picture.clip] += picture.chance
-    assert clips["wisard", "a"] == pytest.approx(clips["wisard", "b"])
-    assert clips["pop", "F1"] == pytest.approx(clips["pop", "F12"])
-    assert clips["pop", "F1"] == pytest.approx(0.45 / 2)
+    assert clips["wisard", "b"] == pytest.approx(3**0.5 * clips["wisard", "a"])
+    assert clips["pop", "F1"] == pytest.approx(2 * clips["pop", "F12"])
+    assert clips["pop", "F1"] + clips["pop", "F12"] == pytest.approx(0.45)
     assert sum(clips.values()) == pytest.approx(1)
 
 
