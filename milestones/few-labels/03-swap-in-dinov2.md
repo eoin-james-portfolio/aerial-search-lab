@@ -1,0 +1,98 @@
+# 3. Swap in a large pretrained model
+
+**Being prepared since 2026-12-26; not live.** Milestone 2 is still live and waits for GPU
+credit. Approved 2026-12-25. Issue [#442](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/442). Part of [Find people in drone footage with few labels](../../initiatives/few-labels/initiative.md).
+
+DINOv2, a large model that learned from millions of ordinary photos without labels, replaces
+the small detector's backbone. It is fine-tuned on the same few labelled pictures.
+
+Choices marked *provisional* were made while preparing. They can change until the first trial
+starts, with the reason in the Log, and not after it.
+
+## Claim
+
+With the same few labels, DINOv2 is a win over the simple detector: at least 5 more people per
+100 on average at 1 false alarm per picture, better at 3 of the 4 check-up places, and ahead
+on average in each of the three repeats.
+
+## Baseline
+
+The simple detector's 24 few-label runs of [milestone 2](02-first-tool.md), people found per
+100 at 1 false alarm per picture:
+
+| Camera | Mean | Mt Erie | Carnation | FHL | Baker | Needed for a win, mean |
+|---|---|---|---|---|---|---|
+| Colour | 53.6 | 66.5 | 40.8 | 42.0 | 65.2 | 58.6 |
+| Heat | 66.6 | 68.8 | 61.3 | 55.7 | 80.6 | 71.6 |
+
+The runs are not repeated. Their code, lists and marks are checked again when they are loaded.
+
+## Measured how
+
+- **The same as milestone 2:** labelled pictures, draws 7, 8 and 9, tiles, tuning pictures,
+  scoring, and the figures shown beside each score.
+- **Model** (*provisional*): the smallest DINOv2 (22 million weights, Apache 2.0) as the backbone
+  of the same kind of detector, Faster R-CNN. Several picture sizes are made from its one grid
+  of patches, as in [ViTDet](https://arxiv.org/abs/2203.16527). Every weight is
+  trained except its position table, which cannot be trained repeatably on a GPU.
+- **Picture size:** the tiles cover the same ground as the simple detector's. Colour tiles are
+  padded from 384 to 392 pixels high, because DINOv2 reads squares of 14 pixels. They are not
+  enlarged.
+- **Tuning tries:** the simple detector had three, its training lengths. DINOv2 gets the same
+  three: 300, 1,000 and 3,000 steps. Its other settings are fixed from published practice
+  before the first trial and written in the Log.
+- **Small trial, for each camera** (*provisional*): the three lengths, at the camera's hardest
+  place and Baker, all three draws. Milestone 2 chose its lengths from one draw and left the
+  hardest places out, and one choice was wrong for FHL. The length is the shortest within 1
+  person per 100 of the best, on the tuning pictures.
+- **Trial against the simple detector:** the same tuning pictures, places and draws, from the
+  marks milestone 2 saved. Both models had their best checkpoint picked on these pictures, so
+  both figures flatter.
+- **Full score:** four places, three repeats, at the chosen length. Each check-up place is
+  scored once.
+- **Order:** colour, then heat.
+
+## Done when
+
+Per camera: a win or no win against the simple detector, or the small trial's stop is recorded.
+The model that comes out of it also runs in the tool, on the same clip as milestone 2.
+
+## Kill
+
+Per camera: the small trial finds no more people than the simple detector, after one change.
+DINOv2 still goes on to milestone 4.
+
+## Deadline
+
+None.
+
+## Deliverable
+
+The same clip side by side, simple detector and DINOv2, and a table of both beside the target.
+
+## Steps
+
+1. Add DINOv2 as a second backbone, with tests, and have it reviewed by an agent that did not
+   write it.
+2. Find a faster way to mark a clip on the laptop. DINOv2 took about 18 seconds for a 4K colour
+   picture, against 4.3 for the simple detector.
+3. Measure one training run and one full test pass on the GPU, and set the trial and the full
+   score against the credit.
+4. Run the small trial for colour, then the full score. Repeat for heat.
+5. Mark the clip, have the result checked, and write it up.
+
+## Log
+
+- 2026-12-26 · **Test written before any DINOv2 score exists.**
+  - **Heat's place in the comparison is not settled.** Milestone 2 may still drop a camera.
+    Colour goes first, so nothing here depends on it yet.
+  - Next: step 1. Blocked: steps 3 to 5, by the GPU credit; model downloads and local trials,
+    until the laptop is on mains power.
+
+## Result
+
+Not started.
+
+## Owner
+
+Not answered yet.
