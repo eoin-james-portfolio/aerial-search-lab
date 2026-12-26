@@ -7,7 +7,7 @@
  },
  "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
  "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
- "now": "Writing the code that lets DINOv2, the large pretrained model, learn from unlabelled pictures. The free GPU credit is used up for this month.",
+ "now": "Checking the code that lets DINOv2, the large pretrained model, learn from unlabelled pictures. The free GPU credit is used up for this month.",
  "next": "With new credit: train colour for longer, then try even fewer labels.",
  "about": {
   "why": "A rescue team can film for hours, but nobody has time to draw boxes around thousands of people to teach a model. This tests how far a large pretrained model and unlabelled footage can go instead.",
@@ -33,11 +33,6 @@
   "others": [{"option": "Large model only re-checks the small detector's marks", "why_not": "It can't find anyone the small detector missed. It may still help cut false alarms."}, {"option": "Fine-tune a ready-made detector", "why_not": "Leaves out learning from unlabelled footage."}, {"option": "Let the detector label footage for itself", "why_not": "Tried before this plan, with no clear gain on either camera."}]
  },
  "changes": [{"date": "2026-12-26", "what": "What happens if every label barely helps", "before": "Try fewer labels once, then drop that camera", "after": "First train longer with every label, and report both", "why": "Short training sees only 4% to 16% of the labelled picture tiles, so the gap may look too small", "state": "proposed"}, {"date": "2026-12-26", "what": "What happens if DINOv2 fails its small trial twice", "before": "Stop DINOv2 for that camera", "after": "First test both models at a place left out of training", "why": "The trial only uses places the model has trained on, so it cannot show a gain at a new place", "state": "proposed"}, {"date": "2026-12-26", "what": "How often DINOv2 studies the unlabelled footage", "before": "One long run per camera", "after": "Three shorter runs per camera, one for each repeat", "why": "One lucky run could decide the result", "state": "proposed"}],
- "say_back": [
-  {"date": "2026-12-25", "about": "Asked before milestone 1", "question": "What do you expect to be the hardest part, and why?"},
-  {"date": "2026-12-25", "about": "After milestone 1", "question": "Why was the colour pass taken back, and what was changed before the second check?"},
-  {"date": "2026-12-26", "about": "Before milestone 2's main runs", "question": "Why is the same small detector trained twice at each place, with few labels and with every label?"}
- ],
  "milestones": [
   {
    "name": "Sort the footage into learning and testing places, and check the labels",
@@ -88,7 +83,7 @@
    "goal": "Keeping false alarms rare; Working at the hardest place",
    "line": "Up to three fixes are listed first, then tried, for things like rocks, plants and dogs being marked as people.",
    "blocks": [{"type": "pics", "items": [{"image": "stump.jpg", "alt": "A bent plant in snow inside a red box", "title": "A false alarm", "caption": "An earlier detector marked this plant as a person.", "tone": "bad"}]}],
-   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "If the tool cries wolf, the person reviewing the footage stops looking."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Choose between fixes on separate tuning pictures, never on the test places. One candidate is a second look, where a large model checks each marked box."}]
+   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "If the tool cries wolf, the person reviewing the footage stops looking."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Three fixes, tried in this order on tuning pictures: join marks that overlap, train on pictures with nobody in them, and have a larger model check each mark up close. A fix stays only if it finds at least 2 more people per 100 when false alarms must be rare."}]
   },
   {
    "name": "Test it on places it has never seen, and record a demo",
@@ -103,6 +98,8 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-26", "kind": "result", "text": "A free fix, joining marks that overlap, found 3 more people per 100 on tuning pictures when false alarms must be rare.", "milestone": 5},
+  {"date": "2026-12-26", "kind": "problem", "text": "A review found three silent faults in the code for learning without labels. They were fixed before any paid run.", "milestone": 4},
   {"date": "2026-12-26", "kind": "decision", "text": "Milestone 4's test is written before any studying. A review dropped one vague check and asked for three study runs, not one.", "milestone": 4},
   {"date": "2026-12-26", "kind": "result", "text": "Google unblocked NOMAD. 500 varied colour pictures, one from each clip, are ready for learning without labels.", "milestone": 4},
   {"date": "2026-12-26", "kind": "built", "text": "DINOv2 runs with its real weights, and learned two training pictures by heart. It has not been tested on new pictures.", "milestone": 3},
