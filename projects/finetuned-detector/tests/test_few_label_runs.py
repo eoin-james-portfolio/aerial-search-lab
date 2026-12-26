@@ -322,3 +322,42 @@ def test_the_small_detector_takes_no_study(study, lists, tmp_path):
     small = replace(STUDIED, arch=be.BaselineRecipe.arch)
     with pytest.raises(ValueError, match="needs a DINOv2 detector"):
         train(root, raw, tmp_path, recipe=small, studied=study)
+
+
+def test_only_a_scratch_run_may_start_from_uncommitted_code(
+    study, lists, tmp_path, monkeypatch
+):
+    asked = []
+    monkeypatch.setattr(dinov2, "read_study", lambda *_, scratch: asked.append(scratch))
+    monkeypatch.setattr(be, "build_model", lambda *_, **__: 1 / 0)
+    root, raw = lists(ROUND)
+    with pytest.raises((ZeroDivisionError, ProvenanceError)):
+        train(root, raw, tmp_path, recipe=STUDIED, studied=study)
+    with pytest.raises(ProvenanceError):
+        train(root, raw, tmp_path, recipe=STUDIED, studied=study, scratch=False)
+    assert asked == [True, False]
+
+
+def test_the_command_hands_the_study_on(monkeypatch):
+    seen: dict = {}
+    monkeypatch.setattr(be, "run_baseline", lambda **given: seen.update(given) or {})
+    words = ["x", "train-baseline", "rgb", "--fold", "Baker", "--labels", "few"]
+    cli.main([*words[1:], "--studied", "some/folder"])
+    assert seen["studied"] == Path("some/folder")
+
+
+def test_a_study_fills_every_weight_and_keeps_what_is_frozen(study, tmp_path):
+    from safetensors.torch import load_file, save_file
+
+    backbone = dinov2.Pyramid(pretrained=False)
+    backbone.load_study(study)
+    assert backbone.vit.config._attn_implementation == "eager"
+    assert not backbone.vit.embeddings.position_embeddings.requires_grad
+    folder = tmp_path / "dinov2"
+    folder.mkdir()
+    (folder / "config.json").write_text((study / "dinov2/config.json").read_text())
+    weights = load_file(study / "dinov2/model.safetensors")
+    weights.pop(sorted(weights)[5])
+    save_file(weights, folder / "model.safetensors", metadata={"format": "pt"})
+    with pytest.raises(ValueError, match="did not fill every weight"):
+        backbone.load_study(tmp_path)

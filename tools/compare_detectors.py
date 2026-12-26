@@ -8,8 +8,8 @@ scored again from its saved marks. A win needs all three: at least 5 more people
 per 100 at 1 false alarm per picture, better at 3 of the 4 places, and ahead in each
 repeat. Anything else is "no win shown".
 
-`--only-study-differs` is for milestone 4: the runs of `--after` must start from studied
-weights, and nothing else may differ from `--before`.
+Two DINOv2 detectors, one of them studied (milestone 4), may differ in nothing but the
+study. `--only-study-differs` also refuses runs that forgot to start from one.
 """
 
 import argparse
@@ -77,8 +77,10 @@ def check(before: Group, after: Group, *, only_study: bool = False) -> None:
     if old != new:
         names = sorted(k for k in old | new if old.get(k) != new.get(k))
         raise SystemExit(f"the detectors did not see the same: {names}")
-    if only_study:
-        old, new = setup(before), setup(after)
+    old, new = setup(before), setup(after)
+    if only_study or (
+        old["arch"] == new["arch"] and (old["studied"] or new["studied"])
+    ):
         differs = {k for k in old | new if old.get(k) != new.get(k)} - NO_EFFECT
         if differs != {"studied"} or old["studied"]:
             raise SystemExit(f"only the study may differ, not {sorted(differs)}")

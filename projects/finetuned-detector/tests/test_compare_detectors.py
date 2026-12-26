@@ -241,3 +241,28 @@ def test_each_draw_has_its_own_study_run(tool, change):
         run["studied"]["weights_sha256"] = "one"
     with pytest.raises(SystemExit, match="its own study run"):
         tool.report(side(tool, "dino"), same, only_study=True)
+
+
+def test_two_dinov2_detectors_are_held_to_the_study_without_the_flag(tool):
+    after = studied(tool)
+    for run in after.values():
+        run["recipe"]["learning_rate"] = 1
+    with pytest.raises(SystemExit, match="only the study may differ"):
+        tool.report(side(tool, "dino"), after)
+
+
+def test_studies_of_two_kinds_are_refused(tool):
+    after = studied(tool)
+    after["FHL", 8]["studied"]["commit"] = "other"
+    with pytest.raises(SystemExit, match="different settings"):
+        tool.report(side(tool, "dino"), after)
+
+
+def test_the_command_passes_the_flag_on(tool, monkeypatch):
+    monkeypatch.setattr(tool, "read", lambda folder, *_: side(tool, "dino"))
+    argv = ["compare", "--camera", "rgb", "--before", "a", "--after", "b"]
+    monkeypatch.setattr("sys.argv", argv)
+    tool.main()
+    monkeypatch.setattr("sys.argv", [*argv, "--only-study-differs"])
+    with pytest.raises(SystemExit, match="only the study may differ"):
+        tool.main()

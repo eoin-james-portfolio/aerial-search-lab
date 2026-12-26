@@ -2,11 +2,14 @@
 
 import importlib.util
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
+from finetuned_detector.study import Settings
 
 TOOLS = Path(__file__).parents[3] / "tools"
+STUDY = {"camera": "rgb", "batch": 32, "commit": "s"}
 CHECKS = {300: 100, 1000: 200, 3000: 500}
 
 
@@ -23,6 +26,8 @@ def tool(monkeypatch):
     monkeypatch.setitem(reader, "people_found", lambda _, run, __: run["score"])
     scope = reader["settings"].__globals__
     monkeypatch.setitem(scope, "code_of", lambda commit: commit)
+    scope = reader["check_study"].__globals__
+    monkeypatch.setitem(scope, "on_main", lambda commit: "dirty" not in commit)
     return module
 
 
@@ -35,8 +40,8 @@ def write(folder: Path, steps: int, score: float, edit=None, *, studied=False) -
             config: dict = {"camera": "rgb", "labels": "few", "tiling": {"overlap": 1}}
             config |= {"weights": "w", "recipe": recipe}
             if studied:
-                study = {"seed": seed, "weights_sha256": f"w{seed}", "commit": "s"}
-                config["studied"] = study
+                study = {"seed": seed, "weights_sha256": f"w{seed}"}
+                config["studied"] = STUDY | study | {"settings": asdict(Settings())}
             if edit:
                 edit(config, place, seed)
             run: dict = {"status": "completed", "dirty": "", "commit_on_main": True}
@@ -89,15 +94,20 @@ def one(place, draw, change):
         (lambda c, *_: c.update(weights="x"), r"not \['weights'\]"),
         (lambda c, *_: c.update(tiling={}), r"not \['tiling'\]"),
         (one("Baker", 8, lambda c: c.pop("studied")), "the weights it should"),
-        (one("Baker", 8, lambda c: c["studied"].update(seed=7)), "weights it should"),
+        (one("Baker", 8, lambda c: c["studied"].update(seed=7)), "planned study"),
+        (lambda c, *_: c["studied"].update(camera="thermal"), "planned study"),
+        (lambda c, *_: c["studied"].update(batch=8), "planned study"),
+        (lambda c, *_: c["studied"]["settings"].update(steps=20), "planned study"),
+        (lambda c, *_: c["studied"].update(commit="s-dirty"), "not on main"),
+        (lambda c, *_: c["recipe"].update(learning_rate=1), r"not \['learning_rate'\]"),
         (
             one("Carnation", 8, lambda c: c["studied"].update(weights_sha256="z")),
             "another study run",
         ),
-        (lambda c, *_: c["studied"].update(weights_sha256="z"), "three of one kind"),
+        (lambda c, *_: c["studied"].update(weights_sha256="z"), "share a study run"),
         (
             lambda c, _, seed: c["studied"].update(commit=str(seed)),
-            "three of one kind",
+            "different code",
         ),
     ],
 )
@@ -109,3 +119,18 @@ def test_only_the_study_may_differ(tool, tmp_path, monkeypatch, capsys, edit, me
 def test_trials_that_never_studied_are_refused(tool, tmp_path, monkeypatch, capsys):
     with pytest.raises(SystemExit, match="the weights it should"):
         trial(tool, tmp_path, monkeypatch, capsys, 60, studied=False)
+
+
+def test_studied_trials_are_not_milestone_3s(tool, tmp_path):
+    write(tmp_path, 1000, 60, studied=True)
+    with pytest.raises(SystemExit, match="the weights it should"):
+        tool.read(tmp_path, "rgb", tmp_path, dinov2=True)
+
+
+def test_a_different_number_of_readers_is_no_difference(
+    tool, tmp_path, monkeypatch, capsys
+):
+    def edit(config, *_):
+        config["recipe"]["workers"] = 0
+
+    assert "go on" in trial(tool, tmp_path, monkeypatch, capsys, 60, edit)

@@ -19,7 +19,7 @@ from pathlib import Path
 from statistics import mean
 
 from compare_detectors import CHECKS, TIE, fixed
-from few_label_runs import CLEAN
+from few_label_runs import CLEAN, check_study
 from training_length import LENGTHS, choose, people_found, settings
 
 PLACES = {"rgb": ("Carnation", "Baker"), "thermal": ("FHL", "Baker")}
@@ -60,8 +60,10 @@ def read(
         if (recipe["arch"] == DINOV2) != dinov2:
             raise SystemExit(f"{path} is a run of the other detector")
         study = config.get("studied")
-        if bool(study) != studied or (study and study["seed"] != trial[1]):
+        if bool(study) != studied:
             raise SystemExit(f"{path} did not start from the weights it should")
+        if study:
+            check_study(study, camera, trial[1])
         # A trial scores 20 test pictures only, which makes it a scratch run.
         clean = {k: v for k, v in CLEAN.items() if not (dinov2 and k == "scratch")}
         if any(run.get(k) != v for k, v in clean.items()):
@@ -86,13 +88,11 @@ def read(
         have = {n: sorted(row) for n, row in scores.items()}
         raise SystemExit(f"{folder}: runs are missing or too many: {have}")
     if studied:
-        rules = [
-            {k: v for k, v in s.items() if k != "weights_sha256"}
-            for s in studies.values()
-        ]
-        files = {s["weights_sha256"] for s in studies.values()}
-        if len(files) != len(SEEDS) or any(r != rules[0] for r in rules):
-            raise SystemExit(f"{folder}: the study runs are not three of one kind")
+        if len({s["weights_sha256"] for s in studies.values()}) != len(SEEDS):
+            raise SystemExit(f"{folder}: the draws share a study run")
+        if len({s["commit"] for s in studies.values()}) != 1:
+            raise SystemExit(f"{folder}: the study runs were made with different code")
+        first["studies"] = studies
     return scores, first
 
 

@@ -12,6 +12,7 @@ pass is not evidence of a gain. The rule was fixed before any study run
 """
 
 import argparse
+import json
 from pathlib import Path
 from statistics import mean
 
@@ -77,6 +78,12 @@ def main() -> None:
     print(
         f"Camera: {args.camera}, {args.steps} steps, tuning pictures, attempt {args.attempt}"
     )
+    print(f"Study settings: {json.dumps(new['studies'][7]['settings'])}")
+    for draw, study in sorted(new["studies"].items()):
+        print(
+            f"Study {draw}: commit {study['commit']}, weights {study['weights_sha256']}"
+        )
+    print("The length and the attempt are typed, not checked: see milestone 3's Log.")
     if old["code"] != new["code"]:
         print("The two sides were made with different code.")
     print(f"\n{report(before[args.steps], after[args.steps], args.attempt)}")
