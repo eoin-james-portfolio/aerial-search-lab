@@ -88,6 +88,23 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     Colour goes first, so nothing here depends on it yet.
   - Next: step 1. Blocked: steps 3 to 5, by the GPU credit; model downloads and local trials,
     until the laptop is on mains power.
+- 2026-12-26 · **Step 1: DINOv2 added as a backbone, reviewed, and corrected. No model trained.**
+  - **Exact grid steps.** torchvision assumes powers of two. DINOv2's steps of 3.5 to 28 pixels
+    would have been rounded, which misplaces boxes without an error.
+  - **Found by the independent review and fixed:** no search box fitted people over about 100
+    pixels (19% of colour boxes, 10% of heat), so a fifth, coarser grid was added; the default
+    attention does not train repeatably on a GPU; the run's record named the wrong starting
+    weights. Layer norms were added after the new grids, as ViTDet has them.
+  - **A limit to state beside the result:** the simple detector starts from a detector already
+    trained on COCO, people included. DINOv2's detection layers start from nothing. A loss
+    could mean that, and not worse features.
+  - **Cost is not known yet.** The timing of 0.46 seconds a step used half precision and the
+    faster attention. Real training uses neither.
+  - **Milestone 2's remaining runs** must start from commit
+    `8553c6dbdece2834d56857099fccdaa1c33fcd48`: the detector's code differs after this change,
+    and the results table refuses mixed code.
+  - Next: the real weights on the laptop, then a comparison script for the two detectors.
+    Blocked: that, until mains power; GPU runs, by the credit.
 
 ## Result
 
