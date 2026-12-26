@@ -21,6 +21,7 @@ SEEDS = (7, 8, 9)
 MIN_GAP = 5.0  # people per 100, every label over few labels: the Kill line
 
 Runs = dict[Key, dict]
+Group = dict[tuple[str, int], dict]  # place and draw: the runs of one row
 
 
 def found(
@@ -30,12 +31,18 @@ def found(
     return 100 * score[what] / score["people"]
 
 
-def repeats(runs: Runs, camera: str, labels: str, **how: str) -> list[float]:
+def group(runs: Runs, camera: str, labels: str) -> Group:
+    return {k[2:]: r for k, r in runs.items() if k[:2] == (camera, labels)}
+
+
+def by_place(runs: Group, **how: str) -> dict[str, float]:
+    """The mean of the repeats, for each place."""
+    return {p: mean(found(runs[p, s], **how) for s in SEEDS) for p in PLACES}
+
+
+def repeats(runs: Group, **how: str) -> list[float]:
     """The mean of the four places, for each repeat."""
-    return [
-        mean(found(runs[camera, labels, place, seed], **how) for place in PLACES)
-        for seed in SEEDS
-    ]
+    return [mean(found(runs[p, s], **how) for p in PLACES) for s in SEEDS]
 
 
 def spread(values: list[float]) -> str:
@@ -72,64 +79,44 @@ def table(header: list[str], rows: list[list[str]]) -> list[str]:
     return ["| " + " | ".join(r) + " |" for r in [header, ["---"] * len(header), *rows]]
 
 
-def report(runs: Runs) -> str:
-    check(runs)
+def tables(start: list[str], groups: list[tuple[list[str], Group]]) -> str:
+    """Every figure the plan shows beside a score, one row for each group of runs."""
     main: list[list[str]] = []
-    places, fixed, sizes, ends = [], [], [], []
-    for camera in CAMERAS:
-        for labels in LABELS:
-            mine = {k[2:]: r for k, r in runs.items() if k[:2] == (camera, labels)}
-            name = [camera, labels]
-            main.append(
+    places, fixed, sizes = [], [], []
+    for name, mine in groups:
+        main.append(
+            [
+                *name,
+                spread(repeats(mine)),
+                spread(repeats(mine, budget="0.1")),
+                spread(repeats(mine, what="found_iou50")),
+            ]
+        )
+        for budget in ("1.0", "0.1"):
+            row = by_place(mine, budget=budget)
+            places.append([*name, budget, *(f"{row[p]:.1f}" for p in PLACES)])
+            kept = [r["scores"][budget]["tuning_level"] for r in mine.values()]
+            nobody = sum(len(k["clips_nobody_found"]) for k in kept) / len(SEEDS)
+            clips = sum(k["clips_with_people"] for k in kept) / len(SEEDS)
+            fixed.append(
                 [
                     *name,
-                    spread(repeats(runs, camera, labels)),
-                    spread(repeats(runs, camera, labels, budget="0.1")),
-                    spread(repeats(runs, camera, labels, what="found_iou50")),
+                    budget,
+                    spread(repeats(mine, budget=budget, cut="tuning_level")),
+                    f"{mean(k['false_alarms_per_picture'] for k in kept):.2f}",
+                    f"{mean(k['false_alarms_per_minute'] for k in kept):.0f}",
+                    f"{nobody:.1f} of {clips:.0f}",
                 ]
             )
-            by_place = {
-                budget: {
-                    p: mean(found(mine[p, seed], budget) for seed in SEEDS)
-                    for p in PLACES
-                }
-                for budget in ("1.0", "0.1")
-            }
-            for budget, row in by_place.items():
-                places.append([*name, budget, *(f"{row[p]:.1f}" for p in PLACES)])
-                kept = [r["scores"][budget]["tuning_level"] for r in mine.values()]
-                how = {"budget": budget, "cut": "tuning_level"}
-                nobody = sum(len(k["clips_nobody_found"]) for k in kept) / len(SEEDS)
-                clips = sum(k["clips_with_people"] for k in kept) / len(SEEDS)
-                fixed.append(
-                    [
-                        *name,
-                        budget,
-                        spread(repeats(runs, camera, labels, **how)),
-                        f"{mean(k['false_alarms_per_picture'] for k in kept):.2f}",
-                        f"{mean(k['false_alarms_per_minute'] for k in kept):.0f}",
-                        f"{nobody:.1f} of {clips:.0f}",
-                    ]
-                )
-            pooled = [
-                r["scores"]["1.0"]["test_level"]["by_size"] for r in mine.values()
-            ]
-            cells = []
-            for size in pooled[0]:
-                people = sum(s[size]["people"] for s in pooled)
-                hits = sum(s[size]["found"] for s in pooled)
-                cells.append(f"{100 * hits / people:.1f}" if people else "nobody")
-            sizes.append([*name, *cells])
-            if labels == "few":
-                first = by_place["1.0"]
-                hardest = min(first, key=lambda p: first[p])
-                ends.append(f"{camera}: hardest place {hardest}, {first[hardest]:.1f}")
-        few, every = (repeats(runs, camera, n) for n in ("few", "every"))
-        gap = mean(every) - mean(few)
-        enough = gap >= MIN_GAP - 1e-9  # an exact 5 must not fail on rounding
-        verdict = "there is a gap to close" if enough else "below the stop line"
-        ends.append(f"{camera}: every label finds {gap:+.2f} per 100, {verdict}")
-    start, alarms = ["Camera", "Labels"], "False alarms allowed per picture"
+        pooled = [r["scores"]["1.0"]["test_level"]["by_size"] for r in mine.values()]
+        cells = []
+        for size in pooled[0]:
+            people = sum(s[size]["people"] for s in pooled)
+            hits = sum(s[size]["found"] for s in pooled)
+            cells.append(f"{100 * hits / people:.1f}" if people else "nobody")
+        sizes.append([*name, *cells])
+    alarms = "False alarms allowed per picture"
+    one = next(iter(groups[0][1].values()))
     parts = {
         "People found, mean of the places (lowest to highest repeat)": table(
             [
@@ -155,13 +142,29 @@ def report(runs: Runs) -> str:
         "People found by size, 1 false alarm per picture, all runs pooled": table(
             [
                 *start,
-                *next(iter(runs.values()))["scores"]["1.0"]["test_level"]["by_size"],
+                *one["scores"]["1.0"]["test_level"]["by_size"],
             ],
             sizes,
         ),
     }
     text = [f"{title}:\n\n" + "\n".join(rows) for title, rows in parts.items()]
-    return "\n\n".join([*text, "\n".join(ends)])
+    return "\n\n".join(text)
+
+
+def report(runs: Runs) -> str:
+    check(runs)
+    rows = [([c, n], group(runs, c, n)) for c in CAMERAS for n in LABELS]
+    ends = []
+    for camera in CAMERAS:
+        few, every = (group(runs, camera, n) for n in LABELS)
+        first = by_place(few)
+        hardest = min(first, key=lambda p: first[p])
+        ends.append(f"{camera}: hardest place {hardest}, {first[hardest]:.1f}")
+        gap = mean(repeats(every)) - mean(repeats(few))
+        enough = gap >= MIN_GAP - 1e-9  # an exact 5 must not fail on rounding
+        verdict = "there is a gap to close" if enough else "below the stop line"
+        ends.append(f"{camera}: every label finds {gap:+.2f} per 100, {verdict}")
+    return "\n\n".join([tables(["Camera", "Labels"], rows), "\n".join(ends)])
 
 
 def main() -> None:
