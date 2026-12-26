@@ -70,7 +70,9 @@ def study(commit: str, camera: str, seed: int, name: str, timing: bool) -> dict:
         run("uv", "run", "aerial-search", "check-data", str(clips), "--directory", clip)
     ready = round(time.monotonic() - started)
     kind = "timing" if timing else "study"
-    words = ["--camera", camera, "--seed", str(seed), "--steps", str(STEPS[kind])]
+    steps = STEPS[kind]
+    words = ["--camera", camera, "--seed", str(seed), "--steps", str(steps)]
+    words += ["--head-steps", str(steps // 10)]
     words += ["--wisard", str(clips), "--public", "/public", "--lists", str(lists)]
     run("uv", "run", "python", "tools/study_dinov2.py", *words, "--output", str(out))
     results.commit()

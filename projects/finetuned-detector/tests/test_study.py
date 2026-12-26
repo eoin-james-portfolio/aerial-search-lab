@@ -1,13 +1,17 @@
 """DINOv2 learning from pictures without labels (#443)."""
 
+from dataclasses import replace
+
 import pytest
 import torch
 from finetuned_detector.study import (
     Settings,
     Study,
     Target,
+    average_part,
     crowding,
     drift,
+    entropy,
     hide,
     mismatch,
 )
@@ -34,6 +38,10 @@ def cuts(pictures=3):
     return torch.rand(2 * pictures, 3, 56, 56), torch.rand(8 * pictures, 3, 28, 28)
 
 
+def build(vit, settings=SETTINGS):
+    return Study(vit, settings, average_part(vit, cuts()[0]))
+
+
 def run(study, steps):
     optimiser = torch.optim.AdamW(study.groups())
     large, small = cuts()
@@ -46,7 +54,7 @@ def run(study, steps):
 
 
 def test_before_any_step_the_result_is_the_original(vit):
-    study = Study(vit, SETTINGS)
+    study = build(vit)
     large, _ = cuts()
     result = study.result()
     assert result.state_dict().keys() == vit.state_dict().keys()
@@ -57,7 +65,7 @@ def test_before_any_step_the_result_is_the_original(vit):
 
 
 def test_folding_the_added_layers_in_changes_no_answer(vit):
-    study = Study(vit, SETTINGS)
+    study = build(vit)
     run(study, 12)
     large, _ = cuts()
     before = study.teacher(pixel_values=large).last_hidden_state
@@ -69,7 +77,7 @@ def test_folding_the_added_layers_in_changes_no_answer(vit):
 
 
 def test_only_the_planned_weights_move(vit):
-    study = Study(vit, SETTINGS)
+    study = build(vit)
     run(study, 12)
     now = study.result().state_dict()
     moved = {n for n, w in vit.state_dict().items() if not torch.equal(w, now[n])}
@@ -87,7 +95,7 @@ def test_only_the_planned_weights_move(vit):
 
 
 def test_dinov2_is_still_while_the_new_head_learns(vit):
-    study = Study(vit, SETTINGS)
+    study = build(vit)
     head = next(study.head.parameters()).detach().clone()
     run(study, SETTINGS.head_steps)
     assert not torch.equal(head, next(study.head.parameters()))
@@ -96,11 +104,11 @@ def test_dinov2_is_still_while_the_new_head_learns(vit):
 
 
 def test_the_teacher_gets_no_gradient_and_follows_slowly(vit):
-    study = Study(vit, SETTINGS)
+    study = build(vit)
     run(study, 12)
     assert all(p.grad is None for p in study.teacher.parameters())
     pairs = zip(study.teacher.parameters(), study.student.parameters(), strict=True)
-    start = Study(vit, SETTINGS).student
+    start = build(vit).student
     far = near = 0.0
     torch.manual_seed(0)
     for (theirs, ours), was in zip(pairs, start.parameters(), strict=True):
@@ -120,7 +128,7 @@ def test_each_cut_is_matched_to_the_other_cut_of_the_same_picture(vit, monkeypat
         "mismatch",
         lambda ours, answers: calls.append(answers) or ours.sum() * 0,
     )
-    study = Study(vit, SETTINGS)
+    study = build(vit)
     marks = torch.eye(32)[:6]  # one answer for each large cut
     monkeypatch.setattr(study.whole, "forward", lambda *_: marks)
     study.losses(*cuts(), 0)
@@ -132,13 +140,129 @@ def test_each_cut_is_matched_to_the_other_cut_of_the_same_picture(vit, monkeypat
         assert torch.equal(calls[k + 1], marks[3:])
 
 
-def test_every_second_large_cut_is_partly_hidden():
+def test_one_large_cut_of_each_picture_is_partly_hidden():
     torch.manual_seed(0)
     hidden = hide(64, 256, (0.1, 0.5), "cpu").float().mean(1)
-    assert (hidden[1::2] == 0).all()
-    assert (hidden[::2] >= 0.09).all()
-    assert (hidden[::2] <= 0.51).all()
-    assert hidden[::2].std() > 0.05
+    first, second = hidden[:32], hidden[32:]
+    assert ((first > 0) != (second > 0)).all()
+    assert (first > 0).sum() == 16
+    share = first + second
+    assert 0.09 <= share.min() < share.max() <= 0.51
+    assert share.std() > 0.05
+
+
+def test_hidden_parts_start_as_the_average_part_and_are_learned(vit):
+    large, _ = cuts()
+    parts = vit.embeddings.patch_embeddings(large)
+    study = build(vit)
+    start = study.student.embeddings.mask_token.detach().clone()
+    assert torch.allclose(start[0], parts.mean((0, 1)), atol=1e-6)
+    run(study, 12)
+    assert not torch.equal(start, study.student.embeddings.mask_token)
+    released = vit.embeddings.mask_token
+    assert torch.equal(study.result().embeddings.mask_token, released)
+
+
+def test_only_the_student_is_shown_hidden_parts_and_must_describe_them(
+    vit, monkeypatch
+):
+    from finetuned_detector import study as module
+
+    study = build(vit)
+    chosen = torch.zeros(6, 16, dtype=torch.bool)
+    chosen[[0, 4, 2], [3, 5, 7]] = True
+    monkeypatch.setattr(module, "hide", lambda *_: chosen)
+    shown = {}
+    for name in ("student", "teacher", "original"):
+        model = getattr(study, name)
+        real = model.forward
+
+        def noted(*args, name=name, real=real, **given):
+            out = real(*args, **given)
+            shown.setdefault(name, []).append((given.get("bool_masked_pos"), out))
+            return out
+
+        monkeypatch.setattr(model, "forward", noted)
+    pairs = []
+    real_mismatch = module.mismatch
+    monkeypatch.setattr(
+        module,
+        "mismatch",
+        lambda a, b: pairs.append((a, b)) or real_mismatch(a, b),
+    )
+    drifts = []
+    monkeypatch.setattr(
+        module, "drift", lambda a, b: drifts.append((a, b)) or drift(a, b)
+    )
+    losses = study.losses(*cuts(), 0)
+    (mask, view), (small_mask, _) = shown["student"]
+    assert mask is chosen
+    assert small_mask is None
+    assert shown["teacher"][0][0] is None
+    assert shown["original"][0][0] is None
+    guess, answers = pairs[-1]
+    at = view.last_hidden_state[:, 1:][chosen]
+    assert torch.allclose(guess, study.head(at))
+    seen = shown["teacher"][0][1].last_hidden_state[:, 1:][chosen]
+    wanted = (study.teacher_head(seen) / 0.04).softmax(-1)
+    assert torch.allclose(answers, wanted, atol=1e-5)
+    assert float(losses["hidden"].detach()) == pytest.approx(
+        float(real_mismatch(guess, answers).detach()) / 2
+    )
+    # The guard looks at the cuts that hide nothing, against the original.
+    ((ours, theirs),) = drifts
+    assert torch.equal(ours, view.last_hidden_state[[1, 3, 5], 1:])
+    original = shown["original"][0][1].last_hidden_state
+    assert torch.equal(theirs, original[[1, 3, 5], 1:])
+
+
+def test_the_total_weighs_the_four_losses_as_planned(vit):
+    names = ("cuts", "hidden", "crowding", "drift", "variety", "doubt")
+    losses = {n: torch.tensor(10.0**k) for k, n in enumerate(names)}
+    settings = replace(SETTINGS, spread=0.1, hold=2.0)
+    assert float(build(vit, settings).total(losses)) == pytest.approx(
+        1 + 10 + 10 + 2000
+    )
+
+
+def test_the_rates_and_the_teacher_follow_the_schedule(vit):
+    study = build(vit, replace(SETTINGS, steps=100, head_steps=10))
+    optimiser = torch.optim.AdamW(study.groups())
+    vit_group, head = optimiser.param_groups
+    assert (vit_group["weight_decay"], head["weight_decay"]) == (0, 0.04)
+    seen = {}
+    for step in range(100):
+        study.set_rates(optimiser, step)
+        seen[step] = (vit_group["lr"], head["lr"])
+    assert all(seen[k][0] == 0 for k in range(10))
+    assert 0 < seen[10][0] < 2e-5
+    assert max(v for v, _ in seen.values()) == pytest.approx(1e-4, rel=0.03)
+    assert max(h for _, h in seen.values()) == pytest.approx(5e-4, rel=0.03)
+    assert seen[99][0] < 1e-6
+    assert seen[99][1] < 1e-6
+
+    def moved(step, ours, theirs):
+        with torch.no_grad():
+            ours.fill_(1)
+            theirs.fill_(0)
+        study.follow(step)
+        return float(theirs.flatten()[0])
+
+    pairs = [
+        (study.student.layernorm.weight, study.teacher.layernorm.weight),
+        (study.head.mlp[0].bias, study.teacher_head.mlp[0].bias),
+    ]
+    for ours, theirs in pairs:
+        assert moved(0, ours, theirs) == pytest.approx(0.006, rel=1e-3)
+        assert moved(50, ours, theirs) == pytest.approx(0.003, rel=1e-3)
+        assert moved(99, ours, theirs) < 1e-5
+
+
+def test_the_log_shows_when_every_picture_gets_the_same_answer():
+    same = torch.eye(32)[[0] * 6]
+    each = torch.eye(32)[:6]
+    assert entropy(same.mean(0, keepdim=True)) - entropy(same) < 1e-4
+    assert entropy(each.mean(0, keepdim=True)) - entropy(each) > 1.5
 
 
 def test_the_running_average_stops_one_answer_winning():

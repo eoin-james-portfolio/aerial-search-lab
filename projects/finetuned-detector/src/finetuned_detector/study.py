@@ -9,6 +9,9 @@ and its released code), with two changes for a short run on few pictures:
   on their queries and values, as in ExPLoRA (https://arxiv.org/abs/2406.10973).
 - The similarities between the parts of a picture are held close to those of the original
   model, as in DINOv3 (https://arxiv.org/abs/2508.10104).
+
+Hidden parts are filled with one learned vector. The released one is all zeros, which
+spoils the parts that are not hidden too, so it starts as the average part instead.
 """
 
 import copy
@@ -132,9 +135,10 @@ def mismatch(student: Tensor, answers: Tensor) -> Tensor:
 
 def crowding(features: Tensor) -> Tensor:
     """KoLeo: high when a picture's description is close to its nearest neighbour's."""
-    x = F.normalize(features.float(), dim=-1, eps=1e-8)
-    near = (x @ x.T).fill_diagonal_(-1).argmax(1)
-    return -torch.log(F.pairwise_distance(x, x[near], eps=1e-8) + 1e-8).mean()
+    with torch.autocast(features.device.type, enabled=False):
+        x = F.normalize(features.float(), dim=-1, eps=1e-8)
+        near = (x @ x.T).fill_diagonal_(-1).argmax(1)
+        return -torch.log(F.pairwise_distance(x, x[near], eps=1e-8) + 1e-8).mean()
 
 
 def drift(patches: Tensor, original: Tensor) -> Tensor:
@@ -144,27 +148,49 @@ def drift(patches: Tensor, original: Tensor) -> Tensor:
         x = F.normalize(x.float(), dim=-1)
         return (x @ x.transpose(1, 2)).clamp(min=0)
 
-    return F.mse_loss(alike(patches), alike(original))
+    with torch.autocast(patches.device.type, enabled=False):
+        return F.mse_loss(alike(patches), alike(original))
+
+
+def entropy(answers: Tensor) -> Tensor:
+    return -(answers * torch.log(answers + 1e-12)).sum(-1).mean()
 
 
 def hide(cuts: int, parts: int, share: tuple[float, float], device: Any) -> Tensor:
-    """Which parts of each large cut are hidden: every second cut, a random share."""
+    """Which parts are hidden: a random share of one of each picture's two large cuts."""
     hidden = torch.zeros(cuts, parts, dtype=torch.bool, device=device)
-    for row in range(0, cuts, 2):
+    pictures = cuts // 2
+    for picture in range(pictures):
+        row = picture + pictures * (picture % 2)
         count = round(parts * float(torch.empty(1).uniform_(*share)))
         hidden[row, torch.randperm(parts, device=device)[:count]] = True
     return hidden
 
 
-class Study(nn.Module):
-    """The student, its teacher and the original, and one step of learning."""
+@torch.no_grad()
+def average_part(vit: Any, large: Tensor) -> Tensor:
+    """The average embedding of the parts of some cuts, before any block."""
+    return vit.embeddings.patch_embeddings(large).mean((0, 1))
 
-    def __init__(self, vit: Any, settings: Settings):
+
+class Study(nn.Module):
+    """The student, its teacher and the original, and one step of learning.
+
+    `filler` is what hidden parts are filled with at first: see `average_part`.
+    """
+
+    def __init__(self, vit: Any, settings: Settings, filler: Tensor):
         super().__init__()
+        if not 0 <= settings.head_steps < settings.steps:
+            raise ValueError("the head's own steps must leave some for DINOv2")
         self.settings = settings
         self.original = copy.deepcopy(vit).requires_grad_(False).eval()
         self.student = copy.deepcopy(vit)
         add_layers(self.student, settings.rank)
+        token = self.student.embeddings.mask_token
+        with torch.no_grad():
+            token.copy_(filler.reshape(token.shape))
+        token.requires_grad_(True)
         self.head = Head(vit.config.hidden_size, settings.prototypes)
         self.teacher = copy.deepcopy(self.student).requires_grad_(False).eval()
         self.teacher_head = copy.deepcopy(self.head).requires_grad_(False)
@@ -193,11 +219,17 @@ class Study(nn.Module):
         pairs = [mismatch(ours[:n], second), mismatch(ours[n:], first)]
         for one in self.head(tiny).split(n):
             pairs += [mismatch(one, first), mismatch(one, second)]
+        open_cuts = ~hidden.any(1)  # hiding moves similarities too: that is no drift
         return {
             "cuts": torch.stack(pairs).mean(),
-            "hidden": mismatch(self.head(view[:, 1:][hidden]), behind),
+            # Half: DINOv2 divides by all large cuts, and half of them hide nothing.
+            "hidden": mismatch(self.head(view[:, 1:][hidden]), behind) / 2,
             "crowding": crowding(view[:n, 0]) + crowding(view[n:, 0]),
-            "drift": drift(view[:, 1:], before),
+            "drift": drift(view[open_cuts, 1:], before[open_cuts]),
+            # Only for the log. The same answer for every picture: `variety` near 0.
+            # No answer preferred: `doubt` near the log of their number.
+            "variety": entropy(answers.mean(0, keepdim=True)) - entropy(answers),
+            "doubt": entropy(answers),
         }
 
     def total(self, losses: dict[str, Tensor]) -> Tensor:
@@ -260,4 +292,7 @@ class Study(nn.Module):
 
     def result(self) -> Any:
         """The teacher, in the shape DINOv2 came in: what the detector starts from."""
-        return merge_layers(self.teacher)
+        plain = merge_layers(self.teacher)
+        released = self.original.embeddings.mask_token  # a detector hides nothing
+        plain.embeddings.mask_token.data.copy_(released)
+        return plain

@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -97,3 +98,65 @@ def test_a_loss_that_is_not_a_number_stops_the_run(tool, monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="step 0"):
         study(tool, monkeypatch, tmp_path / "a")
     assert not (tmp_path / "a/study.json").exists()
+
+
+def test_the_camera_and_the_shares_reach_the_pictures(tool, monkeypatch, tmp_path):
+    chances = {"sard": 0.0, "wisard": 1 / 3}
+    given = tool.study_pictures()
+    changed = [replace(p, chance=chances[p.source]) for p in given]
+    monkeypatch.setattr(tool, "study_pictures", lambda *_, **__: changed)
+    cameras = []
+    real = tool.Cuts
+    monkeypatch.setattr(
+        tool,
+        "Cuts",
+        lambda paths, camera: cameras.append(camera) or real(paths, camera),
+    )
+    record = study(tool, monkeypatch, tmp_path / "a", "--camera", "thermal")
+    assert cameras == ["thermal"]
+    assert record["drawn"] == {"wisard": 8}
+
+
+def test_each_step_starts_from_no_gradient_and_is_clipped(tool, monkeypatch, tmp_path):
+    sizes, left, studies = [], [], []
+    step, total = torch.optim.AdamW.step, tool.Study.total
+    backward = torch.Tensor.backward
+
+    def stepped(self, *args, **given):
+        for group in self.param_groups:
+            grads = [p.grad.flatten() for p in group["params"] if p.grad is not None]
+            sizes.append(float(torch.cat(grads).norm()))
+        return step(self, *args, **given)
+
+    def weighed(self, losses):
+        studies.append(self)
+        return 1e6 * total(self, losses)
+
+    def back(self, *args, **given):
+        left.extend(p for p in studies[-1].head.parameters() if p.grad is not None)
+        return backward(self, *args, **given)
+
+    monkeypatch.setattr(torch.optim.AdamW, "step", stepped)
+    monkeypatch.setattr(tool.Study, "total", weighed)
+    monkeypatch.setattr(torch.Tensor, "backward", back)
+    study(tool, monkeypatch, tmp_path / "a")
+    assert len(sizes) == 2 * 4
+    assert sizes == pytest.approx([3] * 8, rel=1e-2)
+    assert not left
+
+
+def test_a_run_whose_steps_are_skipped_stops(tool, monkeypatch, tmp_path):
+    def broken(self, large, small, step):
+        weight = self.head.mlp[0].weight
+        zero = (weight - weight.detach()).abs().sum()
+        return {"x": torch.sqrt(zero) * 1.0}  # 0, but its gradient is not a number
+
+    monkeypatch.setattr(tool.Study, "losses", broken)
+    monkeypatch.setattr(tool.Study, "total", lambda _, losses: losses["x"])
+    monkeypatch.setattr(tool, "MAX_SKIPPED", 2)
+    with pytest.raises(ValueError, match="3 steps were skipped"):
+        study(tool, monkeypatch, tmp_path / "a")
+    monkeypatch.setattr(tool, "MAX_SKIPPED", 20)
+    with pytest.raises(ValueError, match="changed nothing"):
+        study(tool, monkeypatch, tmp_path / "b")
+    assert not (tmp_path / "b/study.json").exists()

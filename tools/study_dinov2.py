@@ -4,7 +4,8 @@
         --lists data/manifests/few-labels --output <folder>
 
 Writes `dinov2/` (what the detector starts from: the last step's teacher), `log.jsonl`
-and, last, `study.json`. A folder without `study.json` is an unfinished run.
+and, last, `study.json`. A folder without `study.json` is an unfinished run. The seed
+decides what is drawn; on a GPU two runs of one seed still differ slightly.
 """
 
 import argparse
@@ -20,10 +21,13 @@ from typing import Any
 
 import torch
 from finetuned_detector.dinov2 import MODEL, REVISION
-from finetuned_detector.study import Settings, Study
+from finetuned_detector.study import Settings, Study, average_part
 from finetuned_detector.study_cuts import Cuts, together
 from study_pictures import study_pictures
 from torch.utils.data import DataLoader, WeightedRandomSampler
+
+MAX_SKIPPED = 20
+FILLER_CUTS = 256  # large cuts that the first filler of hidden parts is averaged over
 
 
 def original() -> Any:
@@ -48,11 +52,16 @@ def commit() -> str:
     return git("rev-parse", "HEAD") + ("-dirty" if git("status", "--porcelain") else "")
 
 
-def learn(study: Study, batches: Any, device: str, log: Path) -> None:
-    """Every step of the run; stops at the first loss that is not a number."""
+def learn(study: Study, batches: Any, device: str, log: Path) -> int:
+    """Every step of the run; returns how many were skipped.
+
+    A step whose gradient is not a number is skipped, which half precision needs a few
+    times at the start. More than `MAX_SKIPPED` would pass for a study that taught
+    nothing, so the run stops. A loss that is not a number stops it at once.
+    """
     optimiser = torch.optim.AdamW(study.groups())
     scaler = torch.amp.GradScaler(device, enabled=device == "cuda")
-    started = time.monotonic()
+    started, skipped = time.monotonic(), 0
     for step, (large, small) in enumerate(batches):
         study.set_rates(optimiser, step)
         large, small = large.to(device), small.to(device)
@@ -65,18 +74,27 @@ def learn(study: Study, batches: Any, device: str, log: Path) -> None:
         optimiser.zero_grad()
         scaler.scale(total).backward()
         scaler.unscale_(optimiser)
-        for group in optimiser.param_groups:
-            torch.nn.utils.clip_grad_norm_(group["params"], 3.0)
-        scaler.step(optimiser)
+        norms = [
+            float(torch.nn.utils.clip_grad_norm_(group["params"], 3.0))
+            for group in optimiser.param_groups
+        ]
+        if all(map(math.isfinite, norms)):
+            scaler.step(optimiser)
+            study.follow(step)
+        else:
+            skipped += 1
+            if skipped > MAX_SKIPPED:
+                raise ValueError(f"step {step}: {skipped} steps were skipped")
         scaler.update()
-        study.follow(step)
         if step % 20 == 0 or step == study.settings.steps - 1:
             row = {
                 name: round(float(loss.detach()), 4) for name, loss in losses.items()
             }
             row |= {"step": step, "s": round(time.monotonic() - started, 1)}
+            row |= {"skipped": skipped, "scale": scaler.get_scale()}
             with log.open("a") as file:
                 file.write(json.dumps(row) + "\n")
+    return skipped
 
 
 def main() -> None:
@@ -92,6 +110,7 @@ def main() -> None:
     args = parser.parse_args()
 
     args.output.mkdir(parents=True)  # never over an earlier run
+    code = commit()
     settings = Settings(steps=args.steps, head_steps=args.head_steps)
     pictures = study_pictures(
         args.camera, lists=args.lists, wisard=args.wisard, public=args.public
@@ -112,16 +131,27 @@ def main() -> None:
         generator=order,
     )
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    study = Study(original(), settings).to(device)
-    learn(study, batches, device, args.output / "log.jsonl")
-    study.result().cpu().save_pretrained(args.output / "dinov2")
+    vit = original()
+    sample = [cuts[i][0][0] for i in dict.fromkeys(drawn[:FILLER_CUTS])]
+    study = Study(vit, settings, average_part(vit, torch.stack(sample))).to(device)
+    skipped = learn(study, batches, device, args.output / "log.jsonl")
+    result = study.result().cpu()
+    now = result.state_dict()
+    if all(torch.equal(weight, now[name]) for name, weight in vit.state_dict().items()):
+        raise ValueError("the study changed nothing")
+    result.save_pretrained(args.output / "dinov2")
     weights = args.output / "dinov2/model.safetensors"
     record = {
         "camera": args.camera,
-        "commit": commit(),
+        "commit": code,
         "model": [MODEL, REVISION],
         "settings": asdict(settings),
         "batch": args.batch,
+        "workers": args.workers,  # a different number draws different cuts
+        "skipped_steps": skipped,
+        "gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 1)
+        if device == "cuda"
+        else None,
         "seed": args.seed,
         "pictures": Counter(p.source for p in pictures),
         "drawn": Counter(pictures[i].source for i in drawn),
