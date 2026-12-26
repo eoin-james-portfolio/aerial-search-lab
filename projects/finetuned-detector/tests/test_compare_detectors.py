@@ -44,9 +44,11 @@ def side(tool, arch: str, gain: dict | None = None, draws=(0, 0, 0)) -> dict:
             worse = score(100)  # the other levels must not decide
             levels = {"test_level": hits, "tuning_level": worse}
             tenth = {"test_level": worse, "tuning_level": worse}
-            recipe = {"arch": arch, "steps": 300, "tile_zoom": 1, "batch_size": 8}
+            recipe = {"arch": arch, "steps": 300, "eval_every": 100}
+            recipe |= {"tile_zoom": 1, "batch_size": 8, "val_frames": 60}
             scores = {"1.0": levels, "0.1": tenth}
             runs[place, seed] = {"scores": scores, "recipe": recipe, "commit": arch}
+            runs[place, seed] |= {"weights": f"{arch} weights", "tiling": {"merge": 1}}
     return runs
 
 
@@ -66,7 +68,7 @@ ALL = {"MtErie": 50, "Carnation": 50, "FHL": 50, "Baker": 50}
 )
 def test_a_win_needs_all_three(tool, gain, draws, win, failed):
     text = tool.report(side(tool, "small"), side(tool, "dino", gain, draws))
-    assert text.endswith("A win" if win else "No win shown")
+    assert text.endswith(f"dino over small: {'A win' if win else 'No win shown'}")
     missed = [line for line in text.splitlines() if line.startswith("- NOT met")]
     assert bool(missed) != win
     if failed:
@@ -86,9 +88,21 @@ def test_both_detectors_are_shown_in_order(tool):
         (lambda runs: runs.pop(("FHL", 8)), "after: missing"),
         (lambda runs: runs["FHL", 8].update(commit="x"), "after: runs were made with"),
         (lambda runs: runs["FHL", 8]["recipe"].update(steps=1), "different settings"),
+        (lambda runs: runs["FHL", 8].update(weights="x"), "different settings"),
         (
-            lambda runs: [r["recipe"].update(tile_zoom=2) for r in runs.values()],
-            r"did not see the same: \['tile_zoom'\]",
+            lambda runs: [r["recipe"].update(eval_every=1) for r in runs.values()],
+            "tuning checks",
+        ),
+        *(
+            (
+                lambda runs, k=k: [r["recipe"].update({k: 99}) for r in runs.values()],
+                rf"did not see the same: \['{k}'\]",
+            )
+            for k in ("tile_zoom", "batch_size", "val_frames")
+        ),
+        (
+            lambda runs: [r.update(tiling={"merge": 2}) for r in runs.values()],
+            r"did not see the same: \['tiling'\]",
         ),
     ],
 )
@@ -111,3 +125,59 @@ def test_other_cameras_and_every_label_runs_are_left_out(tool, tmp_path, monkeyp
     monkeypatch.setattr(tool, "load", lambda d, _: (key, seen.append(d.name) or {}))
     assert list(tool.read(tmp_path, "rgb", tmp_path)) == [("FHL", 7)]
     assert seen == ["rgb-few"]
+
+
+def test_an_exact_tie_is_not_better(tool):
+    """The same total in another order differs by rounding when it is averaged."""
+    before, after = side(tool, "small"), side(tool, "dino", ALL)
+    for place in ("MtErie", "Carnation"):
+        for runs, hits in ((before, (400, 400, 420)), (after, (396, 397, 427))):
+            for seed, one in zip(tool.SEEDS, hits, strict=True):
+                runs[place, seed]["scores"]["1.0"]["test_level"] = score(one)
+    text = tool.verdict(before, after)
+    assert "NOT met: better at 3 of 4 places: 2 (" in text
+
+
+def test_places_are_judged_at_overlap_a_quarter(tool):
+    before, after = side(tool, "small"), side(tool, "dino", ALL)
+    for run in after.values():
+        run["scores"]["1.0"]["test_level"]["found_iou50"] = 0
+    assert tool.verdict(before, after).endswith("A win")
+
+
+def write_runs(folder: Path, runs: dict) -> None:
+    for (place, seed), run in runs.items():
+        one = folder / f"{place}-{seed}"
+        one.mkdir(parents=True)
+        config = {"camera": "rgb", "labels": "few"}
+        (one / "run.json").write_text(json.dumps({"config": config, "run": run}))
+
+
+@pytest.fixture
+def saved(tool, tmp_path, monkeypatch):
+    def load(folder, _):
+        place, seed = folder.name.split("-")
+        run = json.loads((folder / "run.json").read_text())["run"]
+        return ("rgb", "few", place, int(seed)), run
+
+    monkeypatch.setattr(tool, "load", load)
+    write_runs(tmp_path / "old", side(tool, "small"))
+    write_runs(tmp_path / "new", side(tool, "dino", ALL))
+    return tmp_path
+
+
+def test_the_command_keeps_before_and_after_apart(tool, saved, monkeypatch, capsys):
+    folders = ["--before", str(saved / "old"), "--after", str(saved / "new")]
+    monkeypatch.setattr("sys.argv", ["compare", "--camera", "rgb", *folders])
+    tool.main()
+    text = capsys.readouterr().out
+    assert text.startswith("Camera: rgb")
+    assert "- weights: small weights before, dino weights after" in text
+    assert "- commits after: dino" in text
+    assert text.endswith("dino over small: A win\n")
+
+
+def test_a_repeated_run_is_refused(tool, saved):
+    write_runs(saved / "old" / "again", side(tool, "small"))
+    with pytest.raises(SystemExit, match="repeats"):
+        tool.read(saved / "old", "rgb", saved)
