@@ -1,16 +1,19 @@
 """DINOv2 as the backbone of the detector (few-labels milestone 3, #442).
 
 DINOv2 gives one grid of features, a square of 14 pixels each. Four grids are made
-from it, as in ViTDet (https://arxiv.org/abs/2203.16527), and Faster R-CNN reads them.
-Their steps are 3.5, 7, 14 and 28 pixels. torchvision assumes powers of two: it would
+from it, as in ViTDet (https://arxiv.org/abs/2203.16527), with steps of 3.5, 7, 14 and
+28 pixels. A fifth, at 56, only proposes boxes, for people over about 100 pixels. torchvision assumes powers of two: it would
 round 3.5 down to 3 when it places anchors, so the finest ones would miss the right of
 a tile, and to 4 when it cuts out a box's features. Both are given the exact steps.
 """
 
 from collections.abc import Sequence
+from typing import Any
 
 import torch
 from torch import Tensor, nn
+from torch.nn.functional import max_pool2d
+from torchvision.models.convnext import LayerNorm2d
 from torchvision.models.detection import FasterRCNN
 from torchvision.models.detection.anchor_utils import AnchorGenerator
 from torchvision.ops import MultiScaleRoIAlign
@@ -19,12 +22,13 @@ from torchvision.ops.poolers import LevelMapper
 MODEL = "facebook/dinov2-small"  # 22M weights, Apache 2.0
 REVISION = "ed25f3a31f01632728cabb09d1542f84ab7b0056"
 PATCH = 14
-STEPS = (3.5, 7.0, 14.0, 28.0)
+STEPS = (3.5, 7.0, 14.0, 28.0, 56.0)
+POOLED = STEPS[:4]  # the grids a box's features are cut from
 CHANNELS = 256
 
 
 class Pyramid(nn.Module):
-    """Four feature grids from DINOv2's one."""
+    """Five feature grids from DINOv2's one."""
 
     out_channels = CHANNELS
 
@@ -32,11 +36,24 @@ class Pyramid(nn.Module):
         super().__init__()
         from transformers import Dinov2Config, Dinov2Model
 
+        # Eager attention: the default one's backward pass is not repeatable on CUDA.
         if pretrained:
-            self.vit = Dinov2Model.from_pretrained(MODEL, revision=REVISION)
+            loaded: Any = Dinov2Model.from_pretrained(
+                MODEL,
+                revision=REVISION,
+                dtype=torch.float32,
+                attn_implementation="eager",
+                output_loading_info=True,
+            )
+            self.vit, info = loaded
+            if info["missing_keys"] or info["mismatched_keys"]:
+                raise ValueError(f"{MODEL} did not fill every weight: {info}")
         else:  # the same shape, untrained: 518-pixel pictures were its last size
             config = Dinov2Config(
-                hidden_size=384, num_attention_heads=6, image_size=518
+                hidden_size=384,
+                num_attention_heads=6,
+                image_size=518,
+                attn_implementation="eager",
             )
             self.vit = Dinov2Model(config)
         # Stretching these to a tile has no repeatable backward pass on a GPU, and a
@@ -60,9 +77,11 @@ class Pyramid(nn.Module):
         self.out = nn.ModuleList(
             nn.Sequential(
                 nn.Conv2d(width, CHANNELS, 1),
+                LayerNorm2d(CHANNELS),
                 nn.Conv2d(CHANNELS, CHANNELS, 3, padding=1),
+                LayerNorm2d(CHANNELS),
             )
-            for _ in STEPS
+            for _ in POOLED
         )
 
     def forward(self, x: Tensor) -> dict[str, Tensor]:
@@ -70,7 +89,9 @@ class Pyramid(nn.Module):
         patches = self.vit(pixel_values=x).last_hidden_state[:, 1:]
         grid = patches.transpose(1, 2).reshape(len(x), -1, rows, columns)
         pairs = zip(self.scales, self.out, strict=True)
-        return {str(i): out(scale(grid)) for i, (scale, out) in enumerate(pairs)}
+        grids = [out(scale(grid)) for scale, out in pairs]
+        grids.append(max_pool2d(grids[-1], 1, 2))
+        return {str(i): one for i, one in enumerate(grids)}
 
 
 class ExactAnchors(AnchorGenerator):
@@ -84,8 +105,8 @@ class ExactAnchors(AnchorGenerator):
 
 def exact_roi_align() -> MultiScaleRoIAlign:
     """torchvision's box pooling, told the scale of each grid."""
-    pool = MultiScaleRoIAlign([str(i) for i in range(len(STEPS))], 7, 2)
-    pool.scales = [1 / step for step in STEPS]
+    pool = MultiScaleRoIAlign([str(i) for i in range(len(POOLED))], 7, 2)
+    pool.scales = [1 / step for step in POOLED]
     pool.map_levels = LevelMapper(2, 5)  # as for the usual steps of 4, 8, 16 and 32
     return pool
 
@@ -106,5 +127,5 @@ def detector(
         box_roi_pool=exact_roi_align(),
         box_score_thresh=score_floor,
         box_detections_per_img=top_k,
-        size_divisible=2 * PATCH,  # the coarsest grid needs whole pairs of squares
+        size_divisible=int(STEPS[-1]),
     )

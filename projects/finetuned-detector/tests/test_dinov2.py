@@ -1,5 +1,7 @@
 """DINOv2 as the detector's backbone (#442). Nothing is downloaded."""
 
+from types import SimpleNamespace
+
 import pytest
 import torch
 from finetuned_detector import dinov2
@@ -30,7 +32,7 @@ def test_grids_and_anchors_cover_the_whole_tile(model, size):
     )
     assert [g.shape[-1] * s for g, s in zip(grids, dinov2.STEPS, strict=True)] == [
         width
-    ] * 4
+    ] * 5
     for level, step in zip(anchors, dinov2.STEPS, strict=True):
         centres = (level[:, :2] + level[:, 2:]) / 2
         assert centres.max(0).values.tolist() == pytest.approx(
@@ -38,10 +40,34 @@ def test_grids_and_anchors_cover_the_whole_tile(model, size):
         )
 
 
+def test_each_square_lands_at_its_own_row_and_column(model, monkeypatch):
+    """Stand-in features hold each square's row and column behind a class token."""
+    rows, columns = torch.meshgrid(torch.arange(28), torch.arange(48), indexing="ij")
+    squares = torch.zeros(1, 1 + 28 * 48, 384)
+    squares[0, 0] = -1  # the class token
+    squares[0, 1:, 0], squares[0, 1:, 1] = rows.flatten(), columns.flatten()
+    pyramid = model.backbone
+    seen = SimpleNamespace(last_hidden_state=squares)
+    monkeypatch.setattr(pyramid.vit, "forward", lambda **_: seen)
+    grids = []
+    hook = pyramid.scales[2].register_forward_hook(lambda *a: grids.append(a[2]))
+    with torch.no_grad():
+        pyramid(torch.zeros(1, 3, 392, 672))
+    hook.remove()
+    assert torch.equal(grids[0][0, 0], rows.float())
+    assert torch.equal(grids[0][0, 1], columns.float())
+
+
+def test_dinov2_gets_the_colours_it_was_trained_on(model):
+    assert model.transform.image_mean == [0.485, 0.456, 0.406]
+    assert model.transform.image_std == [0.229, 0.224, 0.225]
+    assert model.backbone.vit.config._attn_implementation == "eager"
+
+
 def test_box_features_are_cut_from_the_right_place(model):
     """A grid that holds each square's own x must give back the box's x."""
     grids = {}
-    for name, step in enumerate(dinov2.STEPS):
+    for name, step in enumerate(dinov2.POOLED):
         x = torch.arange(int(672 / step)) * step  # torchvision counts from corners
         grids[str(name)] = x.expand(1, 256, int(392 / step), -1).clone()
     for left, size in ((500.0, 20.0), (500.0, 160.0)):
@@ -78,6 +104,17 @@ def test_a_step_trains_dinov2_slower_and_leaves_its_positions_alone(model):
     moved = {n for n, p in model.named_parameters() if not torch.equal(p, before[n])}
     assert "backbone.vit.encoder.layer.0.mlp.fc1.weight" in moved
     assert "backbone.vit.embeddings.position_embeddings" not in moved
+
+
+@pytest.mark.parametrize(
+    "left_out", ["optimiser", "learning_rate", "backbone_learning_rate"]
+)
+def test_dinov2_refuses_the_small_detectors_settings(model, left_out):
+    flags = {"optimiser": "adamw", "learning_rate": 1e-4}
+    flags |= {"backbone_learning_rate": 1e-5}
+    del flags[left_out]
+    with pytest.raises(ValueError, match="DINOv2 needs"):
+        build_optimiser(model, BaselineRecipe(arch=ARCH, **flags))
 
 
 def test_only_dinov2_takes_a_rate_for_its_backbone():

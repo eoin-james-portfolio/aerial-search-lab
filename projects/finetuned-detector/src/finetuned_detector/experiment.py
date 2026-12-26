@@ -98,7 +98,7 @@ MERGE_IOU = 0.5  # class-agnostic NMS over a stitched frame
 ANCHORS: dict[str, tuple[tuple[int, ...], ...]] = {
     "fasterrcnn_resnet50_fpn": tuple((s,) for s in (8, 16, 32, 64, 128)),
     "fasterrcnn_mobilenet_v3_large_fpn": ((8, 16, 32, 64, 128),) * 3,
-    "fasterrcnn_dinov2_small": ((8,), (16,), (32,), (64,)),
+    "fasterrcnn_dinov2_small": ((8,), (16,), (32,), (64,), (128,)),
 }
 
 
@@ -272,6 +272,15 @@ def build_model(
 # --- training and scoring ---------------------------------------------------------
 
 
+def starting_weights(arch: str) -> str:
+    """What the model knew before training, for the run's record."""
+    if arch != "fasterrcnn_dinov2_small":
+        return "torchvision COCO_V1"
+    from finetuned_detector import dinov2
+
+    return f"{dinov2.MODEL}@{dinov2.REVISION} (backbone only)"
+
+
 def build_optimiser(model, recipe: BaselineRecipe) -> torch.optim.Optimizer:
     """The recipe's optimiser, with the backbone at its own learning rate if set."""
     groups: list[dict[str, Any]] = []
@@ -289,6 +298,15 @@ def build_optimiser(model, recipe: BaselineRecipe) -> torch.optim.Optimizer:
             {"params": inner, "lr": recipe.backbone_learning_rate},
         ]
     rate, decay = recipe.learning_rate, recipe.weight_decay
+    if recipe.arch == "fasterrcnn_dinov2_small" and (
+        recipe.optimiser != "adamw"
+        or recipe.backbone_learning_rate is None
+        or rate == BaselineRecipe.learning_rate
+    ):
+        raise ValueError(
+            "DINOv2 needs --optimiser adamw, --learning-rate and "
+            "--backbone-learning-rate: the defaults are the small detector's"
+        )
     if recipe.optimiser == "sgd":
         return torch.optim.SGD(
             groups, lr=rate, momentum=recipe.momentum, weight_decay=decay
@@ -775,7 +793,7 @@ def run_baseline(
         "recipe": asdict(recipe),
         "input_size": size,
         "tiling": asdict(spec) if spec else None,
-        "weights": "torchvision COCO_V1",
+        "weights": starting_weights(recipe.arch),
         "images": {role: len(rs) for role, rs in records.items()},
         "limit_frames": limit_frames,
     }
