@@ -20,11 +20,8 @@ import json
 import random
 import time
 from pathlib import Path
+from typing import Any
 
-try:
-    from torch.utils.data import Dataset
-except ImportError:  # `modal run` starts without torch
-    Dataset = object
 try:
     import modal  # ty: ignore[import-not-found]  (a user-level tool)
 except ImportError:
@@ -140,7 +137,7 @@ def time_detector(camera: str, batch: int = 8, steps: int = 40) -> dict:
     return paced(step, steps, 5)
 
 
-class Crops(Dataset):
+class Crops:
     """Two large crops and eight small ones of one random part of a real picture."""
 
     def __init__(self, pictures: list[Path]):
@@ -243,8 +240,9 @@ def time_unlabelled(
     pictures = sorted(folder.rglob("*.jpg"))
     random.Random(0).shuffle(pictures)
     needed = pictures * (1 + batch * (steps + 5) // len(pictures))
+    crops: Any = Crops(needed)
     loader = torch.utils.data.DataLoader(
-        Crops(needed), batch, num_workers=workers, collate_fn=together, drop_last=True
+        crops, batch, num_workers=workers, collate_fn=together, drop_last=True
     )
     held = [x.cuda() for x in next(iter(loader))]
     alone = paced(lambda _: learn(*held), steps, 5)
