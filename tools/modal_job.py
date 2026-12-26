@@ -8,7 +8,8 @@ separated by commas, run one after another in the same job. The job file is the
 one at <commit>, changed only in the GPU number: Kaggle's machine has two GPUs,
 this one has one. Results go to a private volume; a job already there is refused,
 unless Modal itself restarted it after taking its machine back. `--suffix` gives a
-job a new name, to run it again.
+job a new name, to run it again. `--study` is the end of the study runs' names after
+the seed: their short commit, and a suffix if they had one.
 """
 
 import json
@@ -77,10 +78,18 @@ def run_job(name: str, sources: dict[str, str]) -> dict:
 
 @app.local_entrypoint()
 def main(
-    commit: str, plans: str, camera: str, fold: str, seeds: str, suffix: str = ""
+    commit: str,
+    plans: str,
+    camera: str,
+    fold: str,
+    seeds: str,
+    suffix: str = "",
+    study: str = "",
 ) -> None:
     if len(commit) != 40:
         raise SystemExit("commit must be the full 40-character SHA")
+    if ("-studied-" in plans) != bool(study):
+        raise SystemExit("--study goes with a plan that starts from study runs")
     base = subprocess.run(
         ["git", "show", f"{commit}:tools/kaggle_job.py"],
         text=True,
@@ -104,6 +113,8 @@ def main(
                 "plan": plan,
                 "cameras": [camera],
             }
+            if study:
+                job["study"] = study
             sources[plan] = base.replace(EMPTY_JOB, f"JOB = {job!r}")
         calls.append((f"{camera}-{fold}-s{seed}-{commit[:7]}{suffix}", sources))
     for outcome in run_job.starmap(calls, return_exceptions=True):
