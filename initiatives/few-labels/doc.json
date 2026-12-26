@@ -103,6 +103,7 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-26", "kind": "built", "text": "DINOv2 runs with its real weights, and learned two training pictures by heart. It has not been tested on new pictures.", "milestone": 3},
   {"date": "2026-12-26", "kind": "decision", "text": "DINOv2's settings, its small trial and the script that judges it are fixed before any DINOv2 score exists.", "milestone": 3},
   {"date": "2026-12-26", "kind": "result", "text": "Training ten times longer with every label took heat from 63.6 to 68.6. That is 2 more than few labels, under 5.", "milestone": 2},
   {"date": "2026-12-26", "kind": "problem", "text": "The month's free GPU credit is almost used up: $29.20 of $30. Work that needs no GPU carries on.", "milestone": 2},

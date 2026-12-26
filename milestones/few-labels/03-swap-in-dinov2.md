@@ -170,6 +170,16 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
   - **For a trained DINOv2, to check:** it has no cut-off for weak candidates, where the simple
     detector drops those under 0.05. It may therefore recheck far more than it needs.
   - Next: time DINOv2 on the laptop's graphics chip, when no other work is using it.
+- 2026-12-26 · **DINOv2 runs from start to finish with its real weights, and can learn.** On the
+  laptop's processor; no result here says how good it is.
+  - **All 223 published weights loaded.** Training, saving and marking ran through the normal
+    command. After 60 steps, 50 of them warm-up, it found 0 of 13 people in 6 heat pictures.
+  - **Learning two training tiles by heart,** at the planned learning rates: after 122 steps it
+    marked all 4 people with a score of 0.99 or more, boxes overlapping the labels by 0.90 to
+    0.99. Its strongest wrong mark scored 0.01. The code can therefore learn; whether it finds
+    people in new pictures is what the trial measures.
+  - Next: marking time on the laptop's graphics chip, when free, then one GPU timing run.
+    Blocked: the GPU run, by the credit.
 
 ## Result
 
