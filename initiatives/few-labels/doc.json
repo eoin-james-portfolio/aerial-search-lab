@@ -1,13 +1,13 @@
 {
  "name": "Find people in drone footage with few labels",
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "artifact": {
   "url": "https://claude.ai/artifact/Auh3nh5BZ3VZczHWgLvjYo",
   "slug": "503d9abe-ffa5-47d9-874b-43c20e870134"
  },
  "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
  "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
- "now": "Milestone 2: setting up a small, ordinary detector. Its score is the one every later model has to beat.",
+ "now": "Milestone 2: short runs show how long to train a small, ordinary detector. Later models have to beat its score.",
  "next": "Put that detector in a simple tool and mark the first clip, then swap in DINOv2, the large pretrained model.",
  "about": {
   "why": "A rescue team can film for hours, but nobody has time to draw boxes around thousands of people to teach a model. This tests how far a large pretrained model and unlabelled footage can go instead.",
@@ -62,7 +62,7 @@
    "blocks": [{"type": "pics", "items": [{"image": "clip.jpg", "alt": "Drone view of a green field, people barely visible", "title": "A clip goes in", "caption": "Five people are here."}, {"image": "marked.jpg", "alt": "The same field with five people boxed", "title": "It comes back marked", "caption": "Boxed by hand."}]}],
    "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "Without the score of an ordinary model, nobody can tell whether a clever idea helped."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Train the detector with few labels and with every label, at four places, three times each. Time one run of every kind of training, to see what the GPU credit can cover."}],
    "start": "2026-12-25",
-   "headline": "Setting up the first training",
+   "headline": "Finding how long to train",
    "steps": [{"name": "Read the new lists", "done": true}, {"name": "Time one run of each kind", "done": false}, {"name": "Train at four places", "done": false}, {"name": "Mark a clip", "done": false}]
   },
   {
@@ -102,6 +102,8 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-26", "kind": "built", "text": "The rule for picking the training length was fixed before any run: the shortest within 1 person per 100 of the best.", "milestone": 2},
+  {"date": "2026-12-26", "kind": "problem", "text": "Eight Carnation clips were missing from the GPU storage. They were added, and runs now stop early if a picture is missing.", "milestone": 2},
   {"date": "2026-12-25", "kind": "milestone", "text": "Milestone 1 finished, partly met: places are kept apart and labels passed, but NOMAD, an open dataset, could not be downloaded.", "milestone": 1},
   {"date": "2026-12-25", "kind": "result", "text": "Colour labels passed on 200 fresh pictures: 6.5 of 100 people missed or wrongly boxed. A separate checker agrees that they pass.", "milestone": 1},
   {"date": "2026-12-25", "kind": "problem", "text": "The colour pass was taken back: a separate checker found three missed skiers, which makes 10.5 of 100.", "milestone": 1},

@@ -94,6 +94,18 @@ training.
   - **False alarms per minute:** 5 pictures a second, except two flights with a faster rate in
     their file times. The rate of `200704_Baker_FLIR` is not known; 5 is assumed.
   - Next: time the trials on the GPU. Blocked: nothing.
+- 2026-12-26 · **Trial rule, fixed before the first trial.**
+  - **Places:** Mt Erie and Baker, draw 7, for both cameras. Carnation and FHL are left out
+    because the detector's design was chosen on them.
+  - **Choice:** people found at 1 false alarm per picture on the 100 tuning pictures, from the
+    boxes of each run's best checkpoint, mean of the two places. The shortest length within 1
+    person per 100 of the best is taken, for each camera and amount of labels.
+  - **Known limit:** with every label, 3,000 steps show the model only 0.36 to 0.62 of its
+    picture tiles once. If 3,000 wins there, a longer run could be better still, and the value
+    of every label is a lower bound.
+  - Eight Carnation clips were missing from the GPU storage and are being added. A GPU job
+    now stops before training if a listed picture is missing.
+  - Next: time the few-label trials. Blocked: nothing.
 
 ## Result
 
