@@ -153,4 +153,6 @@ exact test, steps, log and result.
 
 ## Changes
 
-None yet.
+| Date | What | Before | After | Why | State |
+|---|---|---|---|---|---|
+| 2026-12-26 | Milestone 2, when a camera's gap is under 5 | Draw smaller few-label sets once, then drop the camera | First repeat its every-label runs at 3,000 steps and report both gaps | The lengths chosen show a model only 4% to 16% of the every-label tiles, so the gap may look smaller than it is | Proposed |

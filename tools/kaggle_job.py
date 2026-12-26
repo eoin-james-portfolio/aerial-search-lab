@@ -41,6 +41,7 @@ def sh(name, cmd, cwd=None, env=None):
             "s": round(time.time() - t, 1),
             "end": round(time.time() - T0),
             "err": r.stderr[-1500:] if r.returncode else "",
+            **({"out": r.stdout} if name == "limits" else {}),
         }
         print(name, json.dumps(report[name]), flush=True)
         (W / "report.json").write_text(json.dumps(report, indent=1))
@@ -104,6 +105,7 @@ if JOB["plan"].startswith("few-labels"):  # stop before any paid training
             f"{len(missing)} of {len(listed)} pictures missing: {missing[:3]}"
         )
 report["copy"] = {"files": len(copies), "s": round(time.time() - t, 1)}
+sh("limits", "ulimit -Hn; ulimit -n $(ulimit -Hn); df -h /dev/shm")
 print("copy", report["copy"], flush=True)
 
 # Each arm's name ends the run name; the flags are what differs between arms.
@@ -197,7 +199,7 @@ PLANS["few-labels-main"] = {
 }
 PLAN = JOB["plan"]
 # Reading 4K pictures held the GPU up. The number of readers does not change a result.
-WORKERS = 6 if PLAN == "few-labels-main" else 2
+WORKERS = 4 if PLAN == "few-labels-main" else 2
 
 
 def camera_runs(gpu, camera):
@@ -217,7 +219,8 @@ def camera_runs(gpu, camera):
                     continue
                 if not flags.startswith("second-look"):
                     flags = f"train-baseline {camera} --fold {fold} {flags}"
-                command = (
+                command = (  # each 4K picture read ahead holds 72 files open
+                    "ulimit -n $(ulimit -Hn) && "
                     f"/tmp/repo/.venv/bin/aerial-search {flags.format(**earlier)}"
                     f" --device cuda --seed {seed}"
                     f" --workers {WORKERS} --run-name {PLAN}/{label}"

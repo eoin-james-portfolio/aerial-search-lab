@@ -154,10 +154,25 @@ training.
   - **Early sign on the stop line:** at the chosen lengths, every label finds only 2.6 more
     people per 100 in colour and 4.0 in heat, where the line is 5. Only the main runs, on the
     test pictures, decide it.
-  - **Main runs:** both amounts of labels in one job, 24 jobs, with six processes reading
+  - **Main runs:** both amounts of labels in one job, 24 jobs, with four processes reading
     pictures in place of two. On the laptop, none and four gave the same model and marks.
   - **Cost:** the free credit stands at $12.97 used of $30. The main runs are estimated at $10.
   - Next: an independent check of the test, then the 48 main runs. Blocked: nothing.
+- 2026-12-26 · **Test checked independently before the main runs.** The checker scored all 24
+  trials again with its own code and got the same means and lengths. No clip or filming day is
+  shared between a round's learning and test pictures. What it changed:
+  - **Every label may be undertrained.** At the chosen lengths a model sees 12% to 16% of its
+    colour tiles and 4% to 6% of its heat tiles, so its score is a lower bound for both cameras.
+  - **Rule for a small gap, fixed before any main run (proposed).** If a camera's gap is under
+    5, its 12 every-label runs are repeated at 3,000 steps before smaller few-label sets are
+    drawn. Both gaps are reported. The stop line itself stays at 5 and is judged on the
+    lengths chosen above until the owner agrees otherwise.
+  - **Disclosed:** each place's tuning flight is also in that place's own test list, so 33 to 65
+    test pictures of each place, 1% to 5%, helped to choose a length or will choose a checkpoint
+    in another round. No model is tested on a picture that its own round used.
+  - **Order:** one job for each camera runs first, because nine heat clips and two colour clips
+    have not yet passed the footage check on the GPU machine.
+  - Next: those two jobs, then the other 22. Blocked: nothing.
 
 ## Result
 
