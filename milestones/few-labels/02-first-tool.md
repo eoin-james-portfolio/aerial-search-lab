@@ -238,6 +238,30 @@ training.
   - Next: the longer check for heat (plan `few-labels-longer`), and a marked clip. Blocked:
     colour's longer check, by the credit.
 
+- 2026-12-26 · **Main results checked independently: the numbers hold, the reading is narrower.**
+  The checker recomputed every main and place score with its own matching code, and found no
+  mixed-up run and no leak.
+  - **Colour, +4.96, cannot be told from 5.** By draw: 5.29, 5.71 and 3.88. By place: Mt Erie
+    9.6, Carnation 4.5, Baker 3.6, FHL 2.2. By the agreed rule it is just under the line; that
+    is not evidence that the gap is too small. Every label is ahead in 11 of 12 pairs.
+  - **Heat, -3.03, does not show that more labels hurt.** FHL alone makes it negative (-14.7);
+    without FHL it is +0.9. The best explanation is too little training: at FHL the
+    every-label models are unsure of small people even in their own training pictures (23% to
+    29% found, against 32% to 60%), and their last checkpoint was the best in all three draws.
+  - **Still open:** every label also changes the mix of places. Mt Erie gives 44% to 45% of the
+    few-label boxes in the FHL round and 14% of the every-label boxes.
+  - **No camera is dropped yet.** The agreed rule still asks for smaller few-label sets to be
+    drawn once. The longer check cannot replace the main gap, and the better of the two is
+    not to be reported alone.
+  - **Corrected:** every-label colour models see 12% to 19% of their tiles, not 12% to 16%.
+  - **The longer heat check is running** from commit
+    `8553c6dbdece2834d56857099fccdaa1c33fcd48`, draws 7, 8 and 9, without the machine that
+    launched it. Modal apps: MtErie `ap-wSfX36PXltXXTMwI2CegaA`, Baker `ap-Apk9jV7nYEknugNUW80RpE`, Carnation `ap-OLYVttzj402ATiA0kltnDq`, FHL `ap-gDvUFzE08xHKLatofNpKAE`.
+    Collect as for the main runs, with folder names `thermal-<place>-s<draw>-8553c6d-longer`
+    and plan `few-labels-longer`. The month's spend was $24.60 before it; it is estimated at $4.45.
+  - Next: collect the heat check and compare it with the same few-label runs. With the next free
+    credit: colour's longer check, then the smaller few-label sets. Blocked: both, by the credit.
+
 ## Result
 
 Not started.

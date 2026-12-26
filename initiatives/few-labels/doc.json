@@ -7,8 +7,8 @@
  },
  "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
  "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
- "now": "Milestone 2: train the small, ordinary detector 48 times, at four places. Later models have to beat its score.",
- "next": "Put that detector in a simple tool and mark the first clip, then swap in DINOv2, the large pretrained model.",
+ "now": "Milestone 2: checking if longer training helps the heat models taught with every label.",
+ "next": "The same check for colour, once GPU credit is free. Then DINOv2, the large pretrained model.",
  "about": {
   "why": "A rescue team can film for hours, but nobody has time to draw boxes around thousands of people to teach a model. This tests how far a large pretrained model and unlabelled footage can go instead.",
   "how": [{"type": "pics", "items": [{"image": "clip.jpg", "alt": "Drone view of a green field, people barely visible", "title": "A clip goes in", "caption": "Five people are here."}, {"image": "marked.jpg", "alt": "The same field with five people boxed", "title": "It comes back marked", "caption": "An example, with boxes drawn by hand."}]}],
@@ -20,8 +20,8 @@
  "requests": [],
  "goals": [
   {"name": "Finding people with few labels", "now": "Not tested", "target": "As many as the simple detector finds when trained on every label", "state": "untested"},
-  {"name": "Keeping false alarms rare", "now": "Not tested", "target": "40% of people found", "note": "1 false alarm per 10 pictures", "state": "untested"},
-  {"name": "Working at the hardest place", "now": "Not tested", "target": "45% found in colour, 30% in heat", "state": "untested"},
+  {"name": "Keeping false alarms rare", "now": "23% in colour, 39% in heat", "target": "40% of people found", "note": "1 false alarm per 10 pictures", "state": "moving", "source": "milestones/few-labels/02-first-tool.md"},
+  {"name": "Working at the hardest place", "now": "41% in colour, 56% in heat", "target": "45% found in colour, 30% in heat", "state": "moving", "source": "milestones/few-labels/02-first-tool.md"},
   {"name": "Learning from unlabelled footage", "now": "Not tested", "target": "Yes: it is a win, as defined under Route", "state": "untested"},
   {"name": "Someone else can use the tool", "now": "Not tested", "target": "3 of 3 tries, each within 15 minutes", "state": "untested"}
  ],
@@ -59,12 +59,12 @@
    "name": "Build a tool that marks people in a drone clip",
    "state": "live",
    "goal": "Finding people with few labels; Keeping false alarms rare; Working at the hardest place",
-   "line": "Later models have to beat the score of this simple detector.",
-   "blocks": [{"type": "pics", "items": [{"image": "clip.jpg", "alt": "Drone view of a green field, people barely visible", "title": "A clip goes in", "caption": "Five people are here."}, {"image": "marked.jpg", "alt": "The same field with five people boxed", "title": "It comes back marked", "caption": "Boxed by hand."}]}],
-   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "Without the score of an ordinary model, nobody can tell whether a clever idea helped."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Train the detector with few labels and with every label, at four places, three times each. Time one run of every kind of training, to see what the GPU credit can cover."}],
+   "line": "Colour is too close to call. Heat got worse.",
+   "blocks": [{"type": "bars", "title": "People found per 100", "max": 100, "items": [{"label": "Colour, few labels", "value": 53.6, "tone": "done"}, {"label": "Colour, every label", "value": 58.6, "tone": "done"}, {"label": "Heat, few labels", "value": 66.6, "tone": "done"}, {"label": "Heat, every label", "value": 63.6, "tone": "bad"}]}],
+   "story": [{"type": "heading", "text": "The first real clip"}, {"type": "pics", "items": [{"image": "heat-found.jpg", "alt": "Heat picture of a forest with two red boxes, one on a person and one on a tree trunk", "title": "One right, one wrong", "caption": "Left box: a person. Middle box: a tree."}, {"image": "heat-missed.jpg", "alt": "Heat picture of a forest with three bright people close together at the left, not boxed, and one red box on the right", "title": "Three people missed", "caption": "The bright shapes on the left. The box is wrong."}]}, {"type": "text", "text": "Both pictures are from a clip filmed at Mt Erie. The model learned from few labels at the other three places."}, {"type": "heading", "text": "What the scores say"}, {"type": "text", "text": "Each score is the average of four places and three repeats. The plan asks every label to find at least 5 more people per 100 than few labels. Colour gained 4.96, between 3.9 and 5.7 over the three repeats, so the test cannot tell it from 5. Heat lost 3.0. One place, FHL, causes that: without it, heat gains 0.9."}, {"type": "heading", "text": "What happens next"}, {"type": "text", "text": "No camera is dropped yet. Every label is trained again for longer, heat first because it fits the free GPU credit. After that, smaller sets of few labels are drawn once, as agreed."}, {"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "Without the score of an ordinary model, nobody can tell whether a clever idea helped."}],
    "start": "2026-12-25",
-   "headline": "Finding how long to train",
-   "steps": [{"name": "Read the new lists", "done": true}, {"name": "Time each kind of run", "done": true}, {"name": "Pick how long to train", "done": true}, {"name": "Train at four places", "done": false}, {"name": "Mark a clip", "done": false}]
+   "headline": "Every label barely helps",
+   "steps": [{"name": "Read the new lists", "done": true}, {"name": "Time each kind of run", "done": true}, {"name": "Pick how long to train", "done": true}, {"name": "Train everywhere", "done": true}, {"name": "Mark a clip", "done": true}, {"name": "Train longer", "done": false}]
   },
   {
    "name": "Swap in a large pretrained model",
@@ -103,6 +103,10 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-26", "kind": "problem", "text": "With every label, heat found 3 fewer people per 100. One place, FHL, causes it, probably from too little training.", "milestone": 2},
+  {"date": "2026-12-26", "kind": "result", "text": "With every label, colour found 5 more people per 100 (4.96). That is too close to the limit of 5 to call.", "milestone": 2},
+  {"date": "2026-12-26", "kind": "result", "text": "A checker recomputed the scores of all 48 main runs with its own code. The numbers hold.", "milestone": 2},
+  {"date": "2026-12-26", "kind": "built", "text": "The tool marked its first real clip, in heat, at a place its model never saw. It still makes clear mistakes.", "milestone": 2},
   {"date": "2026-12-26", "kind": "result", "text": "A checker got the same training lengths and found no leaks. Every-label models may be undertrained: a longer check is proposed.", "milestone": 2},
   {"date": "2026-12-26", "kind": "decision", "text": "Training lengths picked by the fixed rule. Colour: 300 steps with few labels, 1,000 with every label. Heat: the reverse.", "milestone": 2},
   {"date": "2026-12-26", "kind": "problem", "text": "Early sign: every label finds only 3 to 4 more people per 100. Under 5, a camera leaves the comparison.", "milestone": 2},
