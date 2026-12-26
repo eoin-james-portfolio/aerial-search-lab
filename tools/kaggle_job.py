@@ -90,6 +90,19 @@ shutil.copytree(manifests, REPO / "data/manifests/wisard-full")
 few_labels = few_labels or Path("/tmp/m/manifests/few-labels")
 if few_labels.exists():  # training refuses lists that differ from the pinned ones
     shutil.copytree(few_labels, REPO / "data/manifests/few-labels")
+if JOB["plan"].startswith("few-labels"):  # stop before any paid training
+    lists = [
+        x
+        for camera in JOB["cameras"]
+        for fold in FOLDS
+        for x in (REPO / "data/manifests/few-labels" / camera / fold).glob("*.jsonl")
+    ]
+    listed = {json.loads(line)["image"] for x in lists for line in x.open()}
+    missing = sorted(x for x in listed if not (raw / x).exists())
+    if missing or not listed:
+        raise SystemExit(
+            f"{len(missing)} of {len(listed)} pictures missing: {missing[:3]}"
+        )
 report["copy"] = {"files": len(copies), "s": round(time.time() - t, 1)}
 print("copy", report["copy"], flush=True)
 
