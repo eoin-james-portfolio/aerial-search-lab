@@ -14,6 +14,7 @@ read.
 
 import argparse
 import json
+from collections.abc import Collection
 from pathlib import Path
 from statistics import mean
 
@@ -33,11 +34,21 @@ Scores = dict[int, dict[tuple[str, int], float]]  # length, then place and draw
 
 
 def read(
-    folder: Path, camera: str, lists: Path, *, dinov2: bool
+    folder: Path,
+    camera: str,
+    lists: Path,
+    *,
+    dinov2: bool,
+    lengths: Collection[int] = LENGTHS,
+    studied: bool = False,
 ) -> tuple[Scores, dict]:
-    """Each trial's score and the shared settings, refused unless all are one set."""
+    """Each trial's score and the shared settings, refused unless all are one set.
+
+    `studied` trials started from study runs (milestone 4), each draw from its own.
+    """
     scores: Scores = {}
     first: dict = {}
+    studies: dict[int, dict] = {}
     wanted = [(p, s) for p in PLACES[camera] for s in SEEDS]
     for path in sorted(folder.rglob("run.json")):
         run = json.loads(path.read_text())
@@ -48,24 +59,40 @@ def read(
         recipe = config["recipe"]
         if (recipe["arch"] == DINOV2) != dinov2:
             raise SystemExit(f"{path} is a run of the other detector")
+        study = config.get("studied")
+        if bool(study) != studied or (study and study["seed"] != trial[1]):
+            raise SystemExit(f"{path} did not start from the weights it should")
         # A trial scores 20 test pictures only, which makes it a scratch run.
         clean = {k: v for k, v in CLEAN.items() if not (dinov2 and k == "scratch")}
         if any(run.get(k) != v for k, v in clean.items()):
             raise SystemExit(f"{path} is not a clean, finished run from main")
         if CHECKS.get(recipe["steps"]) != recipe["eval_every"]:
             raise SystemExit(f"{path} had more or fewer tuning checks than planned")
-        first = first or settings(run)
-        if settings(run) != first:
+        used = settings(run) | {"weights": config["weights"]}
+        first = first or used
+        if used != first:
             raise SystemExit(f"{path} used other settings than the earlier runs")
         row = scores.setdefault(recipe["steps"], {})
         if trial in row:
             raise SystemExit(f"{path} repeats a run")
         row[trial] = people_found(path.parent, run, lists)
-    lengths = set(LENGTHS) if dinov2 else set(scores)
+        if study:
+            kept = {k: v for k, v in study.items() if k != "seed"}
+            if studies.setdefault(trial[1], kept) != kept:
+                raise SystemExit(f"{path} started from another study run")
+    planned = set(lengths) if dinov2 else set(scores)
     complete = all(set(row) == set(wanted) for row in scores.values())
-    if set(scores) != lengths or not complete or (not dinov2 and len(scores) != 1):
+    if set(scores) != planned or not complete or (not dinov2 and len(scores) != 1):
         have = {n: sorted(row) for n, row in scores.items()}
         raise SystemExit(f"{folder}: runs are missing or too many: {have}")
+    if studied:
+        rules = [
+            {k: v for k, v in s.items() if k != "weights_sha256"}
+            for s in studies.values()
+        ]
+        files = {s["weights_sha256"] for s in studies.values()}
+        if len(files) != len(SEEDS) or any(r != rules[0] for r in rules):
+            raise SystemExit(f"{folder}: the study runs are not three of one kind")
     return scores, first
 
 

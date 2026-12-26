@@ -37,6 +37,7 @@ def write(folder: Path, arch: str, steps: int, score: float, /, **change) -> Non
             recipe: dict = {"arch": arch, "steps": steps, "eval_every": CHECKS[steps]}
             recipe |= {"batch_size": 8, "learning_rate": 0.1}
             config: dict = {"camera": camera, "labels": "few", "tiling": {"overlap": 1}}
+            config |= {"weights": "w", "studied": None}
             run: dict = {"status": "completed", "dirty": "", "commit_on_main": True}
             run |= {"scratch": arch == DINO, "commit": arch, "fold": place}
             run |= {"seed": seed, "score": score}
