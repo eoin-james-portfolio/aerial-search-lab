@@ -54,6 +54,9 @@ def load_run(run_dir: Path, false_alarms: str) -> tuple[Any, dict, float]:
     )
     weights = run_dir / experiment.WEIGHTS_FILENAME
     model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
+    if recipe["arch"] == "fasterrcnn_dinov2_small":
+        # Same features, less work. Training needs the slower one to be repeatable.
+        model.backbone.vit.set_attn_implementation("sdpa")
     return model, config, float(level)
 
 

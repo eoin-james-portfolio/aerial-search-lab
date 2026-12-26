@@ -158,6 +158,18 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     the simple detector compared with itself gives "no win shown".
   - Trials start only from a commit on `main`; the script refuses others.
   - Next: one timing run on the GPU. Blocked: by the credit.
+- 2026-12-26 · **Step 2, first part: a faster form of attention for marking.** It gives the same
+  boxes. DINOv2 alone went from 1.44 to 0.86 seconds for two tiles on the processor, timed once
+  while other work ran. Training and scoring keep the slower form, which is repeatable on a GPU.
+  - **Tried and dropped: checking 300 candidate boxes in each tile, not 1,000.** It changed none
+    of 304 marks on 136 tuning pictures, but it also saves almost nothing: the trained simple
+    detector averages 10 to 43 candidates in a tile, and passed 300 in 3 of 3,324. In
+    made-up crowds it lost people.
+  - **A first count was misleading.** It put 88% of the simple detector's operations in rechecking
+    candidates, but used an untrained model on noise. The independent review found this.
+  - **For a trained DINOv2, to check:** it has no cut-off for weak candidates, where the simple
+    detector drops those under 0.05. It may therefore recheck far more than it needs.
+  - Next: time DINOv2 on the laptop's graphics chip, when no other work is using it.
 
 ## Result
 
