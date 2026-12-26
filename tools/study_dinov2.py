@@ -59,8 +59,9 @@ def learn(study: Study, batches: Any, device: str, log: Path) -> None:
         with torch.autocast(device, torch.float16, enabled=device == "cuda"):
             losses = study.losses(large, small, step)
             total = study.total(losses)
-        if not math.isfinite(float(total)):
-            raise ValueError(f"step {step}: the loss is {float(total)}")
+        value = float(total.detach())
+        if not math.isfinite(value):
+            raise ValueError(f"step {step}: the loss is {value}")
         optimiser.zero_grad()
         scaler.scale(total).backward()
         scaler.unscale_(optimiser)
@@ -70,7 +71,9 @@ def learn(study: Study, batches: Any, device: str, log: Path) -> None:
         scaler.update()
         study.follow(step)
         if step % 20 == 0 or step == study.settings.steps - 1:
-            row = {name: round(float(loss), 4) for name, loss in losses.items()}
+            row = {
+                name: round(float(loss.detach()), 4) for name, loss in losses.items()
+            }
             row |= {"step": step, "s": round(time.monotonic() - started, 1)}
             with log.open("a") as file:
                 file.write(json.dumps(row) + "\n")
