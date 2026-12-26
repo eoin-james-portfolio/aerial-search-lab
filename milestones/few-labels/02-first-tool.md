@@ -136,6 +136,29 @@ training.
     prints the results table and refuses missing or mixed runs.
   - Next: the other six trial jobs, then the lengths. Blocked: nothing.
 
+- 2026-12-26 · **Training lengths chosen by the rule fixed beforehand.** All eight trial jobs
+  finished. People found per 100 on the tuning pictures, at 1 false alarm per picture, mean of
+  Mt Erie and Baker:
+
+  | | 300 steps | 1,000 steps | 3,000 steps | Chosen |
+  |---|---|---|---|---|
+  | Colour, few labels | 76.4 | 76.7 | 70.4 | 300 |
+  | Colour, every label | 68.4 | 79.0 | 74.3 | 1,000 |
+  | Heat, few labels | 71.7 | 74.5 | 74.9 | 1,000 |
+  | Heat, every label | 78.5 | 77.8 | 78.7 | 300 |
+
+  - **Weak evidence:** one draw and 100 pictures a place. The two places disagree by up to 14
+    people per 100, more than most gaps between lengths.
+  - **These are not results.** Each run's best checkpoint was picked on the same tuning
+    pictures, so the figures are flattering. Test pictures were not read.
+  - **Early sign on the stop line:** at the chosen lengths, every label finds only 2.6 more
+    people per 100 in colour and 4.0 in heat, where the line is 5. Only the main runs, on the
+    test pictures, decide it.
+  - **Main runs:** both amounts of labels in one job, 24 jobs, with six processes reading
+    pictures in place of two. On the laptop, none and four gave the same model and marks.
+  - **Cost:** the free credit stands at $12.97 used of $30. The main runs are estimated at $10.
+  - Next: an independent check of the test, then the 48 main runs. Blocked: nothing.
+
 ## Result
 
 Not started.

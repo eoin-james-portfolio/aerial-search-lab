@@ -181,7 +181,23 @@ for labels in ("few", "every"):
         }
         for camera, flags in TILED.items()
     }
+# Milestone 2's main runs, at the lengths the trials picked. Both amounts of labels run
+# in one job: 24 jobs make the 48 runs.
+CHOSEN = {
+    "rgb": {"few": 300, "every": 1000},
+    "thermal": {"few": 1000, "every": 300},
+}
+PLANS["few-labels-main"] = {
+    camera: {
+        labels: f"--labels {labels} {TILED[camera]} --steps {steps}"
+        f" --eval-every {LENGTHS[steps]}"
+        for labels, steps in lengths.items()
+    }
+    for camera, lengths in CHOSEN.items()
+}
 PLAN = JOB["plan"]
+# Reading 4K pictures held the GPU up. The number of readers does not change a result.
+WORKERS = 6 if PLAN == "few-labels-main" else 2
 
 
 def camera_runs(gpu, camera):
@@ -204,7 +220,7 @@ def camera_runs(gpu, camera):
                 command = (
                     f"/tmp/repo/.venv/bin/aerial-search {flags.format(**earlier)}"
                     f" --device cuda --seed {seed}"
-                    f" --workers 2 --run-name {PLAN}/{label}"
+                    f" --workers {WORKERS} --run-name {PLAN}/{label}"
                 )
                 sh(label, command, REPO, {"CUDA_VISIBLE_DEVICES": str(gpu)})
 
