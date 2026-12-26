@@ -49,12 +49,9 @@ class Pyramid(nn.Module):
             if info["missing_keys"] or info["mismatched_keys"]:
                 raise ValueError(f"{MODEL} did not fill every weight: {info}")
         else:  # the same shape, untrained: 518-pixel pictures were its last size
-            config = Dinov2Config(
-                hidden_size=384,
-                num_attention_heads=6,
-                image_size=518,
-                attn_implementation="eager",
-            )
+            shape: dict[str, Any] = {"hidden_size": 384, "num_attention_heads": 6}
+            shape |= {"image_size": 518, "attn_implementation": "eager"}
+            config = Dinov2Config(**shape)
             self.vit = Dinov2Model(config)
         # Stretching these to a tile has no repeatable backward pass on a GPU, and a
         # few labels cannot improve them. The mask token is for unlabelled learning.
