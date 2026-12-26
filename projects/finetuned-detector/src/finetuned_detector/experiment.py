@@ -66,6 +66,7 @@ from finetuned_detector.self_training import (
     read_labeller,
 )
 
+WEIGHTS_FILENAME = "weights.pt"
 ARCHITECTURES = (
     "fasterrcnn_mobilenet_v3_large_fpn",
     "fasterrcnn_resnet50_fpn",
@@ -652,7 +653,7 @@ def run_baseline(
     `manifests` in place of a fold at `percent`: `fold` is then the check-up
     place, and `seed` also picks the draw. Boxes made by another model are
     refused. The final weights' boxes on the tuning pictures are written too,
-    so that an alert level can be fixed there.
+    so that an alert level can be fixed there. The weights are kept in `weights.pt`.
 
     `limit_frames` (scratch only) keeps that many frames of each split, for a
     timing or pipeline check. `limit_test_frames` (scratch only) samples the
@@ -932,6 +933,8 @@ def run_baseline(
                 history["train_boxes_unlabelled"] = train.n_unlabelled_boxes
             history["test_predictions_tied"] = report.overall.n_predictions_tied
             runner.write_training(directory, history)
+            if labels:  # the tool and later milestones use them
+                torch.save(model.state_dict(), directory / WEIGHTS_FILENAME)
             if checkpoint_dir is None:
                 # Only a stopped run needs it, and it is up to 0.5 GB; the
                 # predictions file stays as the evidence. An explicit

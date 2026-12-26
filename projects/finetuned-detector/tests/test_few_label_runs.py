@@ -14,6 +14,7 @@ from aerial_search.evaluation import alert_level, predictions
 from aerial_search.run import ProvenanceError
 from finetuned_detector import cli
 from finetuned_detector import experiment as be
+from finetuned_detector.checkpoints import weights_id
 from PIL import Image
 
 BAKER = "220109_Baker_Enterprise_IR_1"
@@ -137,6 +138,10 @@ def test_a_run_trains_tunes_and_is_scored_on_the_pinned_lists(
     assert {p.image_id for p in tuning} == {
         r["image"] for r in ROUND["validation_draw7"]
     }
+    # The kept weights are those that made the marks.
+    weights = torch.load(directory / "weights.pt", weights_only=True)
+    made_by = predictions.read_model_id(directory / "validation_predictions.jsonl")
+    assert weights_id(weights) == made_by == run["model_id"]
     levels = json.loads((directory / alert_level.FILENAME).read_text())
     assert set(levels) == {"0.1", "1.0"}
     # The level comes from the tuning pictures and the counts from the test pictures.
