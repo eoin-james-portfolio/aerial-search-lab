@@ -35,7 +35,8 @@
  "changes": [],
  "say_back": [
   {"date": "2026-12-25", "about": "Asked before milestone 1", "question": "What do you expect to be the hardest part, and why?"},
-  {"date": "2026-12-25", "about": "After milestone 1", "question": "Why was the colour pass taken back, and what was changed before the second check?"}
+  {"date": "2026-12-25", "about": "After milestone 1", "question": "Why was the colour pass taken back, and what was changed before the second check?"},
+  {"date": "2026-12-26", "about": "Before milestone 2's main runs", "question": "Why is the same small detector trained twice at each place, with few labels and with every label?"}
  ],
  "milestones": [
   {
@@ -63,7 +64,7 @@
    "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "Without the score of an ordinary model, nobody can tell whether a clever idea helped."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "Train the detector with few labels and with every label, at four places, three times each. Time one run of every kind of training, to see what the GPU credit can cover."}],
    "start": "2026-12-25",
    "headline": "Finding how long to train",
-   "steps": [{"name": "Read the new lists", "done": true}, {"name": "Time one run of each kind", "done": false}, {"name": "Train at four places", "done": false}, {"name": "Mark a clip", "done": false}]
+   "steps": [{"name": "Read the new lists", "done": true}, {"name": "Time each kind of run", "done": false}, {"name": "Pick how long to train", "done": false}, {"name": "Train at four places", "done": false}, {"name": "Mark a clip", "done": false}]
   },
   {
    "name": "Swap in a large pretrained model",
@@ -102,6 +103,9 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-26", "kind": "problem", "text": "DINOv2 is slow on a laptop: 18 seconds per 4K colour picture. Milestone 3 has to find a faster way.", "milestone": 2},
+  {"date": "2026-12-26", "kind": "result", "text": "First two timing runs: the 48 main runs should cost $9 to $16 of free GPU credit, depending on training length.", "milestone": 2},
+  {"date": "2026-12-26", "kind": "built", "text": "The tool that marks a clip is ready. It draws the same boxes that were scored, but needs a properly trained model.", "milestone": 2},
   {"date": "2026-12-26", "kind": "built", "text": "The rule for picking the training length was fixed before any run: the shortest within 1 person per 100 of the best.", "milestone": 2},
   {"date": "2026-12-26", "kind": "problem", "text": "Eight Carnation clips were missing from the GPU storage. They were added, and runs now stop early if a picture is missing.", "milestone": 2},
   {"date": "2026-12-25", "kind": "milestone", "text": "Milestone 1 finished, partly met: places are kept apart and labels passed, but NOMAD, an open dataset, could not be downloaded.", "milestone": 1},

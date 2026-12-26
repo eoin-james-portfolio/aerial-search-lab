@@ -122,6 +122,20 @@ training.
     code, give exactly their saved scores.
   - Next: the training-length trials. Blocked: nothing.
 
+- 2026-12-26 · **First two of eight trial jobs timed (few labels, Mt Erie, draw 7), and the main
+  runs costed.** Costs only: lengths are compared when all eight are in.
+
+  | Seconds for one run | 300 steps | 1,000 steps | 3,000 steps |
+  |---|---|---|---|
+  | Colour | 415 | 685 | 1,251 |
+  | Heat | 254 | 433 | 927 |
+
+  - **The 48 main runs, estimated** at $0.72 an hour, with the larger test sets of the other
+    places counted: about $9 if every run takes 300 steps, $11 at 1,000 and $16 at 3,000.
+  - **Built:** `aerial-search mark` marks the people in a clip, and `tools/few_label_table.py`
+    prints the results table and refuses missing or mixed runs.
+  - Next: the other six trial jobs, then the lengths. Blocked: nothing.
+
 ## Result
 
 Not started.
