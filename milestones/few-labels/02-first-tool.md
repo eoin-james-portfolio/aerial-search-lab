@@ -262,6 +262,37 @@ training.
   - Next: collect the heat check and compare it with the same few-label runs. With the next free
     credit: colour's longer check, then the smaller few-label sets. Blocked: both, by the credit.
 
+- 2026-12-26 · **Longer heat check done: every label was undertrained, and its gap is still under
+  5.** Twelve every-label runs at 3,000 steps, against the same twelve few-label runs. People
+  found per 100 at 1 false alarm per picture:
+
+  | Heat | Mean (lowest to highest repeat) | Gap | Mt Erie | Carnation | FHL | Baker |
+  |---|---|---|---|---|---|---|
+  | Few labels, 1,000 steps | 66.6 (65.5 to 67.7) | | 68.8 | 61.3 | 55.7 | 80.6 |
+  | Every label, 300 steps (the agreed test) | 63.6 (62.6 to 65.1) | -3.03 | 67.9 | 63.2 | 41.0 | 82.3 |
+  | Every label, 3,000 steps (the check) | 68.6 (67.9 to 68.9) | +1.96 | 74.0 | 67.0 | 52.3 | 81.0 |
+
+  - **What it shows:** the deficit at 300 steps came mostly from too little training. FHL gained
+    11 people per 100 and is still 3 behind few labels there. At 1 false alarm per 10 pictures
+    the two are level, 38.7 and 39.2.
+  - **What it does not show:** that every label cannot do better. Three thousand steps show at
+    most 62% of the heat tiles, and few labels got no longer runs of their own.
+  - **Lesson:** the length was chosen on 0.2 people per 100, from one draw at two places. FHL,
+    where it mattered, was not among them.
+  - **First marked clips** (Mt Erie, few labels, draw 7, a place the models never saw, alert
+    level fixed on the tuning pictures for 1 false alarm per picture):
+
+    | Clip of 172 pictures | People found | False alarms per picture | Seconds per picture, laptop |
+    |---|---|---|---|
+    | Colour, `210417_MtErie_Enterprise_VIS_0007` | 222 of 294 | 0.85 | 4.34 |
+    | Heat, `210417_MtErie_Enterprise_IR_0008` | 179 of 292 | 1.88 | 0.69 |
+
+  - **Model size:** 76 MB.
+  - **Cost:** the month stands at $29.20 of $30, so no GPU job fits before the credit renews.
+  - Next: prepare what needs no GPU for milestone 3. With new credit: colour's longer check
+    (about $6.23), then the smaller few-label sets the stop line asks for. Blocked: both, by
+    the credit. No camera is dropped until then.
+
 ## Result
 
 Not started.
