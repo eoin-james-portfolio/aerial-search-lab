@@ -701,6 +701,7 @@ def run_baseline(
     small_unknown: bool = False,
     box_labelled: bool = False,
     labels: str | None = None,
+    studied: Path | None = None,
 ) -> dict[str, Any]:
     """One run: fine-tune at `percent`, select on validation, score on test.
 
@@ -709,6 +710,9 @@ def run_baseline(
     place, and `seed` also picks the draw. Boxes made by another model are
     refused. The final weights' boxes on the tuning pictures are written too,
     so that an alert level can be fixed there. The weights are kept in `weights.pt`.
+
+    `studied` is the folder of a study run (`tools/study_dinov2.py`) of this camera and
+    seed: DINOv2 then starts from its weights, and the record names them.
 
     `limit_frames` (scratch only) keeps that many frames of each split, for a
     timing or pipeline check. `limit_test_frames` (scratch only) samples the
@@ -805,6 +809,12 @@ def run_baseline(
         config["box_labelled"] = True
     if labels:
         config["labels"] = labels
+    if studied is not None:
+        if recipe.arch != "fasterrcnn_dinov2_small" or not labels:
+            raise ValueError("studied needs a DINOv2 detector and labels")
+        from finetuned_detector.dinov2 import read_study
+
+        config["studied"] = read_study(studied, camera, seed, scratch=scratch)
     commit = run_module.code_state(scratch=scratch, repo=repo)["commit"]
     hashes = {
         role: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -881,6 +891,8 @@ def run_baseline(
                 score_floor=recipe.score_floor,
                 top_k=recipe.top_k,
             )
+            if studied is not None:
+                model.backbone.load_study(studied)
             val_records = subsample(records["validation"], recipe.val_frames)
             if labels and len(val_records) < len(records["validation"]):
                 # The alert level is set on these pictures, so none may be left out.

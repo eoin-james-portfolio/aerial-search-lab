@@ -181,3 +181,88 @@ def test_a_repeated_run_is_refused(tool, saved):
     write_runs(saved / "old" / "again", side(tool, "small"))
     with pytest.raises(SystemExit, match="repeats"):
         tool.read(saved / "old", "rgb", saved)
+
+
+def studied(tool, gain=ALL) -> dict:
+    """The runs of `side`, each draw started from its own study run."""
+    runs = side(tool, "dino", gain)
+    for (_, seed), run in runs.items():
+        run["studied"] = {"seed": seed, "weights_sha256": f"w{seed}", "commit": "s"}
+    return runs
+
+
+def test_a_studied_detector_is_compared_with_the_same_one_unstudied(tool):
+    text = tool.report(side(tool, "dino"), studied(tool), only_study=True)
+    assert text.endswith("dino, studied over dino: A win")
+    # And with the small detector, where more may differ.
+    text = tool.report(side(tool, "small"), studied(tool))
+    assert text.endswith("dino, studied over small: A win")
+
+
+@pytest.mark.parametrize("name", ["steps", "learning_rate", "arch", "weights"])
+def test_nothing_but_the_study_may_differ(tool, name):
+    after = studied(tool)
+    for run in after.values():
+        if name == "steps":
+            run["recipe"].update(steps=1000, eval_every=200)
+        elif name == "weights":
+            run["weights"] = "another DINOv2"
+        else:
+            run["recipe"][name] = "x"
+    with pytest.raises(SystemExit, match=f"only the study may differ.*{name}"):
+        tool.report(side(tool, "dino"), after, only_study=True)
+
+
+def test_runs_that_forgot_the_study_are_refused(tool):
+    with pytest.raises(SystemExit, match="only the study may differ"):
+        tool.report(side(tool, "dino"), side(tool, "dino", ALL), only_study=True)
+    with pytest.raises(SystemExit, match="only the study may differ"):
+        tool.report(studied(tool), studied(tool), only_study=True)
+    after = studied(tool)
+    after["FHL", 8]["studied"] = None
+    with pytest.raises(SystemExit, match="different settings"):
+        tool.report(side(tool, "dino"), after, only_study=True)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda s: s.update(seed=7),  # draw 8 from study 7
+        lambda s: s.update(weights_sha256="w9"),  # one place from another study
+    ],
+)
+def test_each_draw_has_its_own_study_run(tool, change):
+    after = studied(tool)
+    change(after["FHL", 8]["studied"])
+    with pytest.raises(SystemExit, match="its own study run"):
+        tool.report(side(tool, "dino"), after, only_study=True)
+    same = studied(tool)
+    for run in same.values():
+        run["studied"]["weights_sha256"] = "one"
+    with pytest.raises(SystemExit, match="its own study run"):
+        tool.report(side(tool, "dino"), same, only_study=True)
+
+
+def test_two_dinov2_detectors_are_held_to_the_study_without_the_flag(tool):
+    after = studied(tool)
+    for run in after.values():
+        run["recipe"]["learning_rate"] = 1
+    with pytest.raises(SystemExit, match="only the study may differ"):
+        tool.report(side(tool, "dino"), after)
+
+
+def test_studies_of_two_kinds_are_refused(tool):
+    after = studied(tool)
+    after["FHL", 8]["studied"]["commit"] = "other"
+    with pytest.raises(SystemExit, match="different settings"):
+        tool.report(side(tool, "dino"), after)
+
+
+def test_the_command_passes_the_flag_on(tool, monkeypatch):
+    monkeypatch.setattr(tool, "read", lambda folder, *_: side(tool, "dino"))
+    argv = ["compare", "--camera", "rgb", "--before", "a", "--after", "b"]
+    monkeypatch.setattr("sys.argv", argv)
+    tool.main()
+    monkeypatch.setattr("sys.argv", [*argv, "--only-study-differs"])
+    with pytest.raises(SystemExit, match="only the study may differ"):
+        tool.main()

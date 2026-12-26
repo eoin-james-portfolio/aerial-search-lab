@@ -3,6 +3,7 @@
 import hashlib
 import json
 import subprocess
+from dataclasses import asdict
 from pathlib import Path
 
 from aerial_search.data.few_labels import load_lists
@@ -12,9 +13,13 @@ from aerial_search.evaluation.predictions import (
     read_model_id,
     truths,
 )
+from finetuned_detector.study import Settings
 
 CLEAN = {"status": "completed", "scratch": False, "dirty": "", "commit_on_main": True}
 RUN_FILES = ("pyproject.toml", "uv.lock")
+
+# Milestone 4's study runs, as its file fixes them before the first one that counts.
+STUDY_BATCH = 32
 
 Key = tuple[str, str, str, int]  # camera, labels, place, draw
 
@@ -29,6 +34,22 @@ def code_of(commit: str) -> str:
     return "\n".join(kept)
 
 
+def on_main(commit: str) -> bool:
+    asked = ["git", "merge-base", "--is-ancestor", commit, "origin/main"]
+    return subprocess.run(asked, capture_output=True, check=False).returncode == 0
+
+
+def check_study(study: dict, camera: str, draw: int) -> None:
+    """Refuse a study run that is not the planned kind, for this camera and draw."""
+    planned = {"camera": camera, "seed": draw, "batch": STUDY_BATCH}
+    planned["settings"] = json.loads(json.dumps(asdict(Settings())))
+    wrong = {k: study.get(k) for k, v in planned.items() if study.get(k) != v}
+    if wrong:
+        raise SystemExit(f"draw {draw} did not start from its planned study: {wrong}")
+    if not on_main(study["commit"]):
+        raise SystemExit(f"the study's commit {study['commit']} is not on main")
+
+
 def load(run_dir: Path, lists: Path) -> tuple[Key, dict]:
     """A run's key and scores, refused unless it is clean and scores the same again."""
     run = json.loads((run_dir / "run.json").read_text())
@@ -37,6 +58,8 @@ def load(run_dir: Path, lists: Path) -> tuple[Key, dict]:
     if wrong:
         raise SystemExit(f"{run_dir} is not a clean, finished run from main: {wrong}")
     key = (config["camera"], config["labels"], run["fold"], run["seed"])
+    if config.get("studied"):
+        check_study(config["studied"], key[0], key[3])
     records = load_lists(lists, key[0], key[2], key[3], every_label=key[1] == "every")
     for source in run["inputs"]:  # the lists here are the pinned ones
         here = lists / Path(*Path(source["path"]).parts[-3:])
@@ -52,5 +75,5 @@ def load(run_dir: Path, lists: Path) -> tuple[Key, dict]:
     scores = json.loads(json.dumps(both_levels(*pairs)))
     if scores != json.loads((run_dir / FILENAME).read_text()):
         raise SystemExit(f"{run_dir} does not give its saved scores again")
-    kept = {k: config.get(k) for k in ("recipe", "weights", "tiling")}
+    kept = {k: config.get(k) for k in ("recipe", "weights", "tiling", "studied")}
     return key, {"scores": scores, "commit": run["commit"], **kept}
