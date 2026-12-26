@@ -106,6 +106,21 @@ training.
   - Eight Carnation clips were missing from the GPU storage and are being added. A GPU job
     now stops before training if a listed picture is missing.
   - Next: time the few-label trials. Blocked: nothing.
+- 2026-12-26 · **DINOv2 timed (`tools/dinov2_timing.py`, smallest model, one T4 at about $0.72 an
+  hour).** These are costs only; nothing trained is kept.
+
+  | Kind of run | Seconds a step | GPU memory | 1,000 steps |
+  |---|---|---|---|
+  | Fine-tuning a DINOv2 detector, colour, 8 tiles | 0.46 | 4.3 GB | $0.09 |
+  | The same, heat | 0.44 | 4.2 GB | $0.09 |
+  | Learning from unlabelled footage, 32 pictures, both cameras | 0.61 | 10.3 GB | $0.12 |
+
+  - **On the laptop's processor:** about 18 seconds for a 4K colour picture (72 tiles) and 3
+    seconds for a heat picture (12 tiles). A one-minute colour clip read at 5 pictures a second
+    would take about 90 minutes, so milestone 3 has to find a faster way to run it.
+  - **Nothing else changed:** four saved runs of the earlier plan, scored again with today's
+    code, give exactly their saved scores.
+  - Next: the training-length trials. Blocked: nothing.
 
 ## Result
 
