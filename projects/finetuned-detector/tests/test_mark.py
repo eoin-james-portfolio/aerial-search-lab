@@ -14,10 +14,13 @@ from finetuned_detector import experiment as be
 from finetuned_detector import mark
 from PIL import Image
 
+DINOV2 = "fasterrcnn_dinov2_small"
+
 
 @pytest.fixture
-def run_dir(tmp_path):
-    recipe = be.BaselineRecipe(input="tiled")
+def run_dir(tmp_path, request):
+    arch = getattr(request, "param", be.BaselineRecipe.arch)
+    recipe = be.BaselineRecipe(arch=arch, input="tiled")
     config = {"camera": "thermal", "recipe": asdict(recipe)}
     folder = tmp_path / "run"
     folder.mkdir()
@@ -25,7 +28,8 @@ def run_dir(tmp_path):
     levels = {"1.0": {"tuning_level": {"level": 0.5}}}
     levels["0.1"] = {"tuning_level": {"level": None}}
     (folder / "alert_level_scores.json").write_text(json.dumps(levels))
-    model = be.build_model(recipe.arch, pretrained=False)
+    sizes = be.ANCHORS.get(arch, ())
+    model = be.build_model(arch, pretrained=False, anchor_sizes=sizes)
     torch.save(model.state_dict(), folder / "weights.pt")
     return folder
 
@@ -120,3 +124,29 @@ def test_the_original_is_never_replaced(run_dir, tmp_path):
     with pytest.raises(ValueError, match="replace the original"):
         mark.mark_clip(source, run_dir, source)
     assert source.read_bytes() == before
+
+
+@pytest.mark.parametrize("run_dir", [be.BaselineRecipe.arch, DINOV2], indirect=True)
+def test_the_faster_way_gives_the_same_boxes(run_dir):
+    """The faster attention changes no box; both check the same candidates."""
+    config = json.loads((run_dir / "run.json").read_text())["config"]["recipe"]
+    fast, _, _ = mark.load_run(run_dir, "1.0")
+    slow = be.build_model(
+        config["arch"],
+        pretrained=False,
+        anchor_sizes=be.ANCHORS.get(config["arch"], ()),
+        score_floor=config["score_floor"],
+        top_k=config["top_k"],
+    )
+    slow.load_state_dict(torch.load(run_dir / "weights.pt", weights_only=True))
+    assert fast.rpn._post_nms_top_n["testing"] == mark.CANDIDATES
+    slow.rpn._post_nms_top_n["testing"] = mark.CANDIDATES
+    if config["arch"] == DINOV2:
+        assert fast.backbone.vit.config._attn_implementation == "sdpa"
+        assert slow.backbone.vit.config._attn_implementation == "eager"
+    picture = torch.rand(3, 112, 168, generator=torch.Generator().manual_seed(0))
+    with torch.no_grad():
+        (new,), (old,) = fast.eval()([picture]), slow.eval()([picture])
+    assert len(old["boxes"])
+    torch.testing.assert_close(new["boxes"], old["boxes"], atol=0.01, rtol=0)
+    torch.testing.assert_close(new["scores"], old["scores"], atol=1e-4, rtol=0)

@@ -158,6 +158,18 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     the simple detector compared with itself gives "no win shown".
   - Trials start only from a commit on `main`; the script refuses others.
   - Next: one timing run on the GPU. Blocked: by the credit.
+- 2026-12-26 · **Step 2, first part: marking does less work for the same marks.**
+  - **Where the work goes, for one colour tile:** 31 billion operations for the simple detector, 88%
+    of them on rechecking 1,000 candidate boxes; 202 billion for DINOv2, of which 45% is DINOv2
+    itself, about 35% its finest grid, and 14% the candidates.
+  - **300 candidates, not 1,000.** On 136 tuning pictures, four places and both cameras, with
+    milestone 2's few-label models of draw 8, all 304 marks above the alert level were the same.
+    So were all 446 above half of it. With 100 candidates some marks were lost.
+  - **A faster form of attention** gives the same DINOv2 features. Training keeps the slower one,
+    which is repeatable on a GPU.
+  - Only the marking tool uses these. Scoring still checks 1,000, so all scores stay comparable.
+  - Not known: the time saved, and whether 300 is enough for a trained DINOv2. Next: time both,
+    and try the laptop's graphics chip, when no other work is using it.
 
 ## Result
 
