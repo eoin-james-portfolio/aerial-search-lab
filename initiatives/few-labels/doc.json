@@ -98,6 +98,7 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-26", "kind": "result", "text": "The final test is still fair: none of the 466 saved runs has used the four hidden places.", "milestone": 6},
   {"date": "2026-12-26", "kind": "result", "text": "A free fix, joining marks that overlap, found 3 more people per 100 on tuning pictures when false alarms must be rare.", "milestone": 5},
   {"date": "2026-12-26", "kind": "problem", "text": "A review found three silent faults in the code for learning without labels. They were fixed before any paid run.", "milestone": 4},
   {"date": "2026-12-26", "kind": "decision", "text": "Milestone 4's test is written before any studying. A review dropped one vague check and asked for three study runs, not one.", "milestone": 4},
