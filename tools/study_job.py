@@ -3,13 +3,16 @@
     modal run tools/study_job.py --commit <sha> --camera rgb --seeds 7,8,9
     modal run tools/study_job.py --commit <sha> --camera rgb --seeds 7 --timing
 
-A study run goes to the private results volume, in `study-<camera>-s<seed>-<commit>`; one
-that is already there is refused. `--timing` runs 60 steps, keeps no model and prints the
-time. The clips of the study places are checked against the pinned footage before any
-training. An unfinished run has no `study.json`: run it again with a new `--suffix`.
+A finished study run goes to the private results volume, in
+`study-<camera>-s<seed>-<commit>`; one that is already there is refused. A run that Modal
+restarts begins again. One that fails leaves only its log, under a name that ends in
+`-failed-<time>`, so the same command can be used again. `--timing` runs 60 steps, keeps
+no model and prints the time. The clips of the study places are checked against the
+pinned footage before any training.
 """
 
 import json
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -45,8 +48,8 @@ results = modal.Volume.from_name("aerial-search-lab-results")
     },
 )
 def study(commit: str, camera: str, seed: int, name: str, timing: bool) -> dict:
-    out = Path("/tmp/timing" if timing else f"/results/{name}")
-    if out.exists():
+    out, kept = Path("/tmp/study"), Path("/results") / name
+    if kept.exists():
         return {"name": name, "refused": "already on the results volume"}
     repo, clips = Path("/tmp/repo"), Path("/tmp/wisard")
     clips.mkdir()
@@ -58,14 +61,21 @@ def study(commit: str, camera: str, seed: int, name: str, timing: bool) -> dict:
     run("git", "checkout", "-q", commit)
     run("git", "merge-base", "--is-ancestor", commit, "origin/main")
     run("uv", "sync", "-q", "--frozen")
+    check = "import torch, sys; sys.exit(not torch.cuda.is_available())"
+    run("uv", "run", "python", "-c", check)  # not a slow run on the processor
     started = time.monotonic()
     run("tar", "-xf", "/footage/manifests-few-labels.tar", "-C", "/tmp")
     lists = Path("/tmp/manifests/few-labels")
     with (lists / camera / "unlabelled.jsonl").open() as rows:
         needed = {json.loads(row)["collection_id"] for row in rows}
+    places = [Path("/public/wisard-study"), Path("/footage")]
+    tars = {}
     for clip in sorted(needed):  # only study places are unpacked
-        places = [Path("/public/wisard-study"), Path("/footage")]
-        (tar, *_) = [p / f"{clip}.tar" for p in places if (p / f"{clip}.tar").exists()]
+        found = [p / f"{clip}.tar" for p in places if (p / f"{clip}.tar").exists()]
+        if not found:
+            raise FileNotFoundError(f"{clip}.tar is on neither volume")
+        tars[clip] = found[0]
+    for clip, tar in tars.items():
         run("tar", "-xf", str(tar), "-C", str(clips))
         run("uv", "run", "aerial-search", "check-data", str(clips), "--directory", clip)
     ready = round(time.monotonic() - started)
@@ -74,8 +84,21 @@ def study(commit: str, camera: str, seed: int, name: str, timing: bool) -> dict:
     words = ["--camera", camera, "--seed", str(seed), "--steps", str(steps)]
     words += ["--head-steps", str(steps // 10)]
     words += ["--wisard", str(clips), "--public", "/public", "--lists", str(lists)]
-    run("uv", "run", "python", "tools/study_dinov2.py", *words, "--output", str(out))
-    results.commit()
+    words += ["--output", str(out)]
+    try:
+        run("uv", "run", "python", "tools/study_dinov2.py", *words)
+    except subprocess.CalledProcessError:
+        if (out / "log.jsonl").exists():
+            failed = Path("/results") / f"{name}-failed-{int(time.time())}"
+            failed.mkdir()
+            shutil.copy(out / "log.jsonl", failed)
+            results.commit()
+        raise
+    if not timing:  # the name appears only once everything is there
+        partial = Path("/results") / f"{name}-partial"
+        shutil.copytree(out, partial, dirs_exist_ok=True)
+        partial.rename(kept)
+        results.commit()
     last = json.loads((out / "log.jsonl").read_text().splitlines()[-1])
     record = json.loads((out / "study.json").read_text())
     return {"name": name, "unpacked_s": ready, "last": last, "study": record}

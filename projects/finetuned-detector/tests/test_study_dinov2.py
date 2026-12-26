@@ -117,6 +117,68 @@ def test_the_camera_and_the_shares_reach_the_pictures(tool, monkeypatch, tmp_pat
     assert record["drawn"] == {"wisard": 8}
 
 
+@pytest.fixture
+def scaled(tool, monkeypatch):
+    """The loss is scaled up, as in half precision on a GPU; returns the scaler."""
+    made = []
+    real = torch.amp.GradScaler
+
+    def scaler(device, enabled):
+        made.append(real(device, enabled=True))
+        return made[-1]
+
+    monkeypatch.setattr(tool.torch.amp, "GradScaler", scaler)
+    return made
+
+
+def test_a_step_with_a_broken_gradient_changes_nothing(
+    tool, scaled, monkeypatch, tmp_path
+):
+    total, follow = tool.Study.total, tool.Study.follow
+    weighed, followed = [], []
+
+    def broken_twice(self, losses):
+        weighed.append(1)
+        value = total(self, losses)
+        if len(weighed) in (2, 3):
+            weight = self.head.mlp[0].weight
+            value = value + torch.sqrt((weight - weight.detach()).abs().sum())
+        return value
+
+    def noted(self, step):
+        followed.append(step)
+        follow(self, step)
+
+    monkeypatch.setattr(tool.Study, "total", broken_twice)
+    monkeypatch.setattr(tool.Study, "follow", noted)
+    record = study(tool, monkeypatch, tmp_path / "a", "--steps", "6")
+    assert followed == [0, 3, 4, 5]
+    assert record["skipped_steps"] == 2
+    assert scaled[0].get_scale() == 65536 / 4
+
+
+def test_hidden_parts_are_first_filled_with_the_average_part(
+    tool, monkeypatch, tmp_path
+):
+    fillers = []
+    real = tool.Study
+
+    def noted(vit, settings, filler):
+        fillers.append(filler)
+        return real(vit, settings, filler)
+
+    seen = []
+    average = tool.average_part
+    monkeypatch.setattr(
+        tool, "average_part", lambda *a: seen.append(average(*a)) or seen[-1]
+    )
+    monkeypatch.setattr(tool, "Study", noted)
+    study(tool, monkeypatch, tmp_path / "a")
+    assert fillers[0] is seen[0]
+    assert fillers[0].abs().sum() > 0
+
+
+@pytest.mark.usefixtures("scaled")
 def test_each_step_starts_from_no_gradient_and_is_clipped(tool, monkeypatch, tmp_path):
     sizes, left, studies = [], [], []
     step, total = torch.optim.AdamW.step, tool.Study.total

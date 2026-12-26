@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 import torch
 from finetuned_detector.study import (
+    Head,
     Settings,
     Study,
     Target,
@@ -212,6 +213,9 @@ def test_only_the_student_is_shown_hidden_parts_and_must_describe_them(
     # The guard looks at the cuts that hide nothing, against the original.
     ((ours, theirs),) = drifts
     assert torch.equal(ours, view.last_hidden_state[[1, 3, 5], 1:])
+    apart = crowding(view.last_hidden_state[:3, 0])
+    apart = apart + crowding(view.last_hidden_state[3:, 0])
+    assert torch.equal(losses["crowding"], apart)
     original = shown["original"][0][1].last_hidden_state
     assert torch.equal(theirs, original[[1, 3, 5], 1:])
 
@@ -282,3 +286,33 @@ def test_losses_point_the_right_way():
     assert drift(torch.ones_like(parts), parts) > 0.1
     answers = torch.eye(4)
     assert mismatch(answers, answers) < mismatch(answers.roll(1, 0), answers)
+
+
+def test_the_mismatch_is_the_one_worked_out_by_hand():
+    # 0.1 and 0, divided by 0.1, are 1 and 0: shares 0.7311 and 0.2689.
+    student, answers = torch.tensor([[0.1, 0.0]]), torch.tensor([[0.25, 0.75]])
+    assert float(mismatch(student, answers)) == pytest.approx(1.06326, abs=1e-4)
+
+
+def test_the_heads_answer_does_not_grow_with_its_features():
+    head = Head(8, 32)
+    x = torch.randn(5, 8)
+    before = head(x)
+    with torch.no_grad():
+        for weight in list(head.mlp.parameters())[-2:]:
+            weight.mul_(1000)
+    assert torch.allclose(head(x), before, atol=1e-5)
+    assert before.abs().max() <= 1
+
+
+def test_the_teachers_answers_soften_over_the_first_part_of_the_run(vit, monkeypatch):
+    study = build(vit, replace(SETTINGS, steps=100, head_steps=10))
+    used = []
+    for target in (study.whole, study.parts):
+        real = target.forward
+        monkeypatch.setattr(
+            target, "forward", lambda x, t, real=real: used.append(t) or real(x, t)
+        )
+    for step in (0, 15, 30, 99):
+        study.losses(*cuts(), step)
+    assert used == pytest.approx([0.04] * 2 + [0.055] * 2 + [0.07] * 4)

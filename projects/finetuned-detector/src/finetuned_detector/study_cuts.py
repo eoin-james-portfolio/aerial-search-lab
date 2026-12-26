@@ -27,7 +27,7 @@ def region_size(camera: str, width: int) -> int:
     """
     if camera == "thermal":
         return 160 * width // 640
-    return 320 if width <= 3840 else 640
+    return 320 if width <= 4096 else 640
 
 
 class Cuts(Dataset):

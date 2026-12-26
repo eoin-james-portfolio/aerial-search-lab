@@ -54,6 +54,7 @@ def test_a_batch_lists_every_first_cut_before_every_second():
         ("rgb", 640, 320),
         ("rgb", 1920, 320),
         ("rgb", 3840, 320),
+        ("rgb", 4096, 320),
         ("rgb", 5472, 640),
         ("thermal", 640, 160),
         ("thermal", 1280, 320),
@@ -100,3 +101,24 @@ def test_the_first_large_cut_is_always_blurred(picture, monkeypatch):
     assert asked == [(224, 1.0), (224, 0.1)] + [(98, 0.5)] * 8
     assert blurred[0] == 224
     assert len(large) == 2
+
+
+def test_the_region_is_taken_by_the_size_of_the_picture_itself(tmp_path, monkeypatch):
+    write_png(torch.zeros(3, 1024, 1280, dtype=torch.uint8), str(tmp_path / "wide.png"))
+    cuts = Cuts([tmp_path / "wide.png"], "thermal")
+    regions = []
+    real = cuts.cut
+    monkeypatch.setattr(
+        cuts, "cut", lambda *a: regions.append(tuple(a[0].shape[1:])) or real(*a)
+    )
+    cuts[0]
+    assert set(regions) == {(320, 320)}
+
+
+def test_heat_is_brightened_or_dimmed_by_a_fifth_at_most():
+    torch.manual_seed(0)
+    cuts = Cuts([], "thermal")
+    flat = torch.full((3, 32, 32), 128, dtype=torch.uint8)
+    levels = [float(cuts.colours(flat).float().mean()) for _ in range(80)]
+    assert 101 <= min(levels) < 115
+    assert 141 < max(levels) <= 155
