@@ -57,22 +57,27 @@ def one_study_a_draw(runs: Group) -> bool:
     return right and len(used) == len({w for *_, w in used}) == len(SEEDS)
 
 
+def one_detector(side: str, runs: Group) -> None:
+    """Refuse runs that are not one detector at every place and draw."""
+    wanted = {(p, s) for p in PLACES for s in SEEDS}
+    if set(runs) != wanted:
+        missing, extra = sorted(wanted - set(runs)), sorted(set(runs) - wanted)
+        raise SystemExit(f"{side}: missing {missing}, extra {extra}")
+    first = setup(runs)
+    if any(setup({k: r}) != first for k, r in runs.items()):
+        raise SystemExit(f"{side}: runs used different settings")
+    if len({code_of(c) for c in {r["commit"] for r in runs.values()}}) > 1:
+        raise SystemExit(f"{side}: runs were made with different code")
+    if CHECKS.get(first["steps"]) != first["eval_every"]:
+        raise SystemExit(f"{side}: more or fewer tuning checks than planned")
+    if first["studied"] and not one_study_a_draw(runs):
+        raise SystemExit(f"{side}: each draw needs its own study run")
+
+
 def check(before: Group, after: Group, *, only_study: bool = False) -> None:
     """Each side is one detector, complete, and the two saw the same things."""
-    wanted = {(p, s) for p in PLACES for s in SEEDS}
-    for side, runs in (("before", before), ("after", after)):
-        if set(runs) != wanted:
-            missing, extra = sorted(wanted - set(runs)), sorted(set(runs) - wanted)
-            raise SystemExit(f"{side}: missing {missing}, extra {extra}")
-        first = setup(runs)
-        if any(setup({k: r}) != first for k, r in runs.items()):
-            raise SystemExit(f"{side}: runs used different settings")
-        if len({code_of(c) for c in {r["commit"] for r in runs.values()}}) > 1:
-            raise SystemExit(f"{side}: runs were made with different code")
-        if CHECKS.get(first["steps"]) != first["eval_every"]:
-            raise SystemExit(f"{side}: more or fewer tuning checks than planned")
-        if first["studied"] and not one_study_a_draw(runs):
-            raise SystemExit(f"{side}: each draw needs its own study run")
+    one_detector("before", before)
+    one_detector("after", after)
     old, new = fixed(setup(before)), fixed(setup(after))
     if old != new:
         names = sorted(k for k in old | new if old.get(k) != new.get(k))
