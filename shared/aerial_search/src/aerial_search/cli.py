@@ -76,6 +76,11 @@ PROJECT_COMMANDS: dict[str, ProjectCommand] = {
         "fine-tune a COCO-pretrained torchvision detector on the same labels as "
         "train-head: one fold, camera, fraction, seed (#67)",
     ),
+    "mark": ProjectCommand(
+        "finetuned_detector.cli",
+        "mark the people in a drone clip: a video or a folder of pictures goes "
+        "in, a marked video and a list of marks come out",
+    ),
     "sagemaker-train": ProjectCommand(
         "finetuned_detector.cli",
         "run one train-baseline as one SageMaker spot training job on a commit "
