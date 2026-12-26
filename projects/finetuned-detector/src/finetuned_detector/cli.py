@@ -126,6 +126,15 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
     base.add_argument(
         "--learning-rate", type=float, default=base_defaults.learning_rate
     )
+    if not cloud:
+        base.add_argument(
+            "--optimiser", choices=("sgd", "adamw"), default=base_defaults.optimiser
+        )
+        base.add_argument(
+            "--backbone-learning-rate",
+            type=float,
+            help="DINOv2 only: its own rate, below that of the new layers",
+        )
     base.add_argument(
         "--limit-frames",
         type=int,
@@ -241,6 +250,7 @@ def main(argv: list[str]) -> None:
 
         names = ("arch", "input", "steps", "batch_size", "learning_rate")
         names += ("eval_every", "val_frames", "top_k", "workers")
+        names += ("optimiser", "backbone_learning_rate")
         names += (
             "tile_overlap",
             "tile_zoom",

@@ -72,6 +72,7 @@ ARCHITECTURES = (
     "fasterrcnn_resnet50_fpn",
     "retinanet_resnet50_fpn",
     "fcos_resnet50_fpn",
+    "fasterrcnn_dinov2_small",
 )
 
 # The model input of the frozen backbone's cache (docs/detection-head-design.md):
@@ -97,6 +98,7 @@ MERGE_IOU = 0.5  # class-agnostic NMS over a stitched frame
 ANCHORS: dict[str, tuple[tuple[int, ...], ...]] = {
     "fasterrcnn_resnet50_fpn": tuple((s,) for s in (8, 16, 32, 64, 128)),
     "fasterrcnn_mobilenet_v3_large_fpn": ((8, 16, 32, 64, 128),) * 3,
+    "fasterrcnn_dinov2_small": ((8,), (16,), (32,), (64,)),
 }
 
 
@@ -108,7 +110,9 @@ class BaselineRecipe:
     input: str = "cache"  # "cache": the head's model input; "native": no resize
     steps: int = 300
     batch_size: int = 8
+    optimiser: str = "sgd"  # or "adamw", for DINOv2 (#442)
     learning_rate: float = 0.01
+    backbone_learning_rate: float | None = None  # None: the same
     momentum: float = 0.9
     weight_decay: float = 1e-4
     warmup_steps: int = 50
@@ -202,6 +206,18 @@ def build_model(
 
     if arch not in ARCHITECTURES:
         raise ValueError(f"arch must be one of {ARCHITECTURES}, not {arch!r}")
+    model: Any
+    if arch == "fasterrcnn_dinov2_small":
+        from finetuned_detector import dinov2
+
+        model = dinov2.detector(
+            pretrained=pretrained,
+            anchor_sizes=anchor_sizes or ANCHORS[arch],
+            score_floor=score_floor,
+            top_k=top_k,
+        )
+        model.transform.resize = lambda image, target=None: (image, target)  # ty: ignore[invalid-assignment]
+        return model
     ctor = getattr(detection, arch)
     kwargs: dict[str, Any] = {}
     if pretrained:
@@ -254,6 +270,32 @@ def build_model(
 
 
 # --- training and scoring ---------------------------------------------------------
+
+
+def build_optimiser(model, recipe: BaselineRecipe) -> torch.optim.Optimizer:
+    """The recipe's optimiser, with the backbone at its own learning rate if set."""
+    groups: list[dict[str, Any]] = []
+    trained = [(n, p) for n, p in model.named_parameters() if p.requires_grad]
+    if recipe.backbone_learning_rate is None:
+        groups.append({"params": [p for _, p in trained]})
+    else:
+        # DINOv2 itself; the layers that make its four grids are new.
+        inner = [p for n, p in trained if n.startswith("backbone.vit.")]
+        if not inner:
+            raise ValueError("backbone_learning_rate is only for a DINOv2 backbone")
+        rest = [p for n, p in trained if not n.startswith("backbone.vit.")]
+        groups += [
+            {"params": rest},
+            {"params": inner, "lr": recipe.backbone_learning_rate},
+        ]
+    rate, decay = recipe.learning_rate, recipe.weight_decay
+    if recipe.optimiser == "sgd":
+        return torch.optim.SGD(
+            groups, lr=rate, momentum=recipe.momentum, weight_decay=decay
+        )
+    if recipe.optimiser == "adamw":
+        return torch.optim.AdamW(groups, lr=rate, weight_decay=decay)
+    raise ValueError(f"optimiser must be sgd or adamw, not {recipe.optimiser!r}")
 
 
 def _lr_factor(step: int, recipe: BaselineRecipe) -> float:
@@ -351,12 +393,7 @@ def train_baseline(
     if state is not None and state["phase"] == "trained":
         model.load_state_dict(state["model"])
         return state["history"]
-    optimiser = torch.optim.SGD(
-        [p for p in model.parameters() if p.requires_grad],
-        lr=recipe.learning_rate,
-        momentum=recipe.momentum,
-        weight_decay=recipe.weight_decay,
-    )
+    optimiser = build_optimiser(model, recipe)
     schedule = torch.optim.lr_scheduler.LambdaLR(
         optimiser, lambda s: _lr_factor(s + 1, recipe)
     )
