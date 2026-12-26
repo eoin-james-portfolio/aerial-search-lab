@@ -37,6 +37,7 @@ def write(folder: Path, arch: str, steps: int, score: float, /, **change) -> Non
             recipe: dict = {"arch": arch, "steps": steps, "eval_every": CHECKS[steps]}
             recipe |= {"batch_size": 8, "learning_rate": 0.1}
             config: dict = {"camera": camera, "labels": "few", "tiling": {"overlap": 1}}
+            config |= {"weights": "w", "studied": None}
             run: dict = {"status": "completed", "dirty": "", "commit_on_main": True}
             run |= {"scratch": arch == DINO, "commit": arch, "fold": place}
             run |= {"seed": seed, "score": score}
@@ -130,3 +131,10 @@ def test_the_plan_trains_dinov2_as_the_log_says():
             assert (args.learning_rate, args.backbone_learning_rate) == (1e-4, 1e-5)
             assert (args.steps, args.eval_every) == (steps, every)
             assert (args.input, args.tile_zoom, args.scratch) == ("tiled", zoom, True)
+            (flags,) = plans["PLANS"][f"few-labels-studied-{steps}"][camera].values()
+            flags = flags.format(camera=camera, seed=8, study="abc1234")
+            given = [camera, "--fold", "Baker", *shlex.split(flags)]
+            studied = parser.parse_args(given)
+            assert studied.studied == Path(f"/results/study-{camera}-s8-abc1234")
+            studied.studied = None
+            assert studied == args  # nothing but the study differs
