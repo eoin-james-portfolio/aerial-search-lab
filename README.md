@@ -27,30 +27,56 @@ and measure everything on flights the model has never seen.
 
 ## Approaches
 
-Mean ± sample sd over the four held-out site-days at 10% of the training
-labels, as `ap_iou25` / `ap_iou50` (explained under Results so far); the
+Scores of the [earlier plan](docs/archive/plan-2026-12/plan.md): mean ± sample sd over the four held-out site-days at 10% of the training
+labels, as `ap_iou25` / `ap_iou50` (explained under Earlier plan); the
 per-fold scores are in each project's README.
 
 | Project | Approach | Status | RGB | Thermal | Source |
 |---|---|---|---|---|---|
-| [finetuned-detector](projects/finetuned-detector/) | A COCO-pretrained Faster R-CNN fine-tuned on the few labels: the bar | Results in; tiled runs next | 0.163 ± 0.042 / 0.046 ± 0.011 | 0.256 ± 0.220 / 0.137 ± 0.146 | [results](docs/supervised-baseline-results.md) |
+| [finetuned-detector](projects/finetuned-detector/) | A COCO-pretrained Faster R-CNN fine-tuned on the few labels: the bar | In use: the current initiative builds on it | 0.163 ± 0.042 / 0.046 ± 0.011 | 0.256 ± 0.220 / 0.137 ± 0.146 | [results](docs/supervised-baseline-results.md) |
 | [frozen-head](projects/frozen-head/) | A small head on frozen SigLIP 2 features | Results in; below the bar | 0.113 ± 0.075 / 0.006 ± 0.005 | 0.129 ± 0.096 / 0.007 ± 0.005 | [results](docs/supervised-baseline-results.md) |
 
-## Where it's at (2026-12-25)
+## Where it's at (2026-12-26)
 
-- **Now:** a new initiative, [finding people in drone footage with few
-  labels](initiatives/few-labels/initiative.md), is approved. Its first milestone sorts the
-  footage into learning and testing places, and checks the labels.
-- **Before this:** the data was paired and scored, a fine-tuned detector set the bar, and
-  reading frames in tiles found more people. Training on the detector's own guesses did not
-  help enough on either camera. The [earlier plan](docs/archive/plan-2026-12/plan.md) links
-  the records.
+The current initiative is [finding people in drone footage with few
+labels](initiatives/few-labels/initiative.md): 60 labelled pictures for each test, at places
+the model has never seen.
+
+| Milestone | State |
+|---|---|
+| [1. Sort the footage and check the labels](milestones/few-labels/01-sort-the-footage.md) | Closed, partly met: one of four public datasets could not be downloaded at the time |
+| [2. Build a tool that marks people in a clip](milestones/few-labels/02-first-tool.md) | Live: main runs done, the last training runs wait for free GPU credit |
+| [3. Swap in DINOv2, a large pretrained model](milestones/few-labels/03-swap-in-dinov2.md) | Test and code ready, nothing scored |
+| [4. Teach it from footage nobody labelled](milestones/few-labels/04-learn-from-unlabelled-footage.md) | Test written, training code in progress |
+| 5 and 6. Fewer false alarms; the final test at hidden places | Not started |
 
 The dated log is [docs/progress.md](docs/progress.md).
 
 ## Results so far
 
-The best result so far is the fine-tuned detector. Scores are mean AP over four
+### Current initiative: few labels against every label
+
+People found per 100 at 1 false alarm per picture, by the small detector that later models have
+to beat. Mean of four check-up places, with the lowest and highest of three repeats.
+
+| Camera | 60 labelled pictures | Every label | Gap |
+|---|---|---|---|
+| Colour | 53.6 (51.3 to 55.0) | 58.6 (57.0 to 59.8) | +4.96 |
+| Heat | 66.6 (65.5 to 67.7) | 63.6 (62.6 to 65.1) | -3.03 |
+| Heat, every label trained ten times longer | the same | 68.6 (67.9 to 68.9) | +1.96 |
+
+- **No verdict yet.** The claim was a gap of at least 5. Neither camera shows one, and colour's
+  gap cannot be told from 5. Colour's longer runs are still to come.
+- **Heat does not show that more labels hurt.** The gap turned positive with longer training.
+- **The hardest places** for the few-label detector are Carnation in colour (40.8) and FHL in
+  heat (55.7).
+
+Source: [milestone 2's Log](milestones/few-labels/02-first-tool.md#log).
+
+### Earlier plan
+
+These scores use other splits, label sets and measures, so they cannot be compared with the
+table above. They are mean AP over four
 held-out site-days, shown as `ap_iou25` / `ap_iou50` (a box counts as right at
 a quarter or half overlap with the true box), one seed per run unless the row
 says otherwise. Per-fold
@@ -81,7 +107,8 @@ Start with `project.md`, then the initiative it lists and its live milestone.
 
 **Story**
 - `docs/progress.md`: what is now true, newest first.
-- `docs/milestones/`: write-ups of milestones 01 and 02; later ones are in `milestones/`.
+- `milestones/few-labels/`: the current milestones: test, log and result of each.
+- `docs/milestones/` and `milestones/0N-*.md`: write-ups of the earlier plan's milestones.
 - `docs/guide/`: a step-by-step account of how it was built, mistakes included.
 - `docs/blog/`: short result-led posts.
 - `CHANGELOG.md`: key changes in two minutes.

@@ -9,6 +9,25 @@ it overlaps the true box by at least a quarter; **`ap_iou50`** needs half.
 A **fold** is one test: it holds out one site on one day that the model never
 trained on. **Frozen** means the model's weights are not changed.
 
+## 2026-12-26 · Thousands of labels add little to the small detector, so far
+
+The small detector was trained at each check-up place with 60 labelled pictures and with every
+label. At 1 false alarm per picture, every label finds 58.6 people per 100 in colour against
+53.6, and 63.6 in heat against 66.6. Ten times longer training lifts heat's every-label
+detector to 68.6. The gap was expected to be at least 5 and is not in either camera, though
+colour's (4.96) cannot be told from 5. No camera is dropped yet: colour's longer runs and
+smaller label sets wait for free GPU credit. An independent check recomputed the main scores.
+Links: [milestone 2](../milestones/few-labels/02-first-tool.md#log), [#441](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/441).
+
+## 2026-12-25 · The footage is sorted by place and its labels are checked
+
+The [few-labels initiative](../initiatives/few-labels/initiative.md) replaced the earlier plan.
+Each of the 12 places has one job: study without labels, check-up, or hidden until the end.
+Both cameras failed their first label check (10.5% and 14.0% of people missed or wrongly boxed,
+limit 10%). Clips' unlabelled stretches were left out and the rule for half-hidden people was
+fixed; a fresh sample then gave 6.5% for both.
+Links: [milestone 1](../milestones/few-labels/01-sort-the-footage.md#result), [#440](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/440).
+
 ## 2026-12-22 · The thermal failure at Carnation is partly explained
 
 With Carnation held out, the thermal detector finds almost nobody (`ap_iou25`
