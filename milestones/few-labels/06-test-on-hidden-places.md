@@ -76,7 +76,8 @@ write-up of what worked, what failed and why.
 
 ## Steps
 
-1. Write the hidden places' lists and a runner that refuses to score one twice. Test both on made-up
+1. Once milestones 2 to 5 have their runs: let a run train on the `final` lists, write the hidden
+   places' lists, and write a runner that refuses to score one twice. Test all three on made-up
    places. No model reads a hidden picture yet.
 2. Check every saved run, list and setting for a hidden place.
 3. Train the final models and fix the alert levels.
@@ -85,14 +86,18 @@ write-up of what worked, what failed and why.
 
 ## Log
 
+- 2026-12-27 · **Found: a run cannot train on the `final` lists yet.** `train-baseline` accepts only the
+  four check-up places and needs a test list, which `final` does not have. The change waits until
+  milestones 2 to 5 have their runs. A comparison accepts one detector's runs only when all were made
+  with the same code, so changing the training code in between could spoil them.
+  - Next: nothing before that. Blocked: step 1, by milestones 2 to 5.
 - 2026-12-26 · **Step 2, first pass: no saved run names a hidden place.** The names of the four places
   were searched for in the 466 runs saved on the project's laptop, with their marks, and in every
   picture list, old and new. Only the label checks of milestone 1 name them; those were read by eye,
   not by a model. Not searched: runs saved only in the cloud. The search is repeated before the final
   test.
 - 2026-12-26 · Test written before any version is finished. The counts come from the clip table made
-  in milestone 1; no model has read these pictures. Next: step 1, which needs no GPU. Blocked: step
-  3, by milestones 2 to 5.
+  in milestone 1; no model has read these pictures.
 
 ## Result
 
