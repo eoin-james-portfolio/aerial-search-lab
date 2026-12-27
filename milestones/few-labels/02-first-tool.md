@@ -308,6 +308,14 @@ training.
     Heat needs about 8 fewer. The spread over repeats is reported with each gap.
   - Next: colour's longer check on Kaggle, 12 runs, then these 24. Blocked: nothing.
 
+- 2026-12-27 · **Colour's longer check has started on Kaggle: 4 of 12 runs are in.** Draw 7 at all
+  four places, from commit `8553c6d`, complete and clean, for 2.8 of the 30 free hours. Draws 8
+  and 9 are queued as `aerial-search-lab-fl-longer-rgb-s8` and `-s9`.
+  - **The verdict tool is written before its scores exist.** `tools/label_gap.py` applies the rule
+    above and refuses missing, mixed or mislabelled runs. On the real heat runs it gives the two
+    gaps already in this Log, -3.03 and +1.96.
+  - Next: collect draws 8 and 9, then start plan `few-labels-fewer`. Blocked: nothing.
+
 ## Result
 
 Not started.
