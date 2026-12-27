@@ -392,5 +392,6 @@ uv run aerial-search mark <video or folder of pictures> --run <a few-label run's
 ```
 
 Writes `outputs/marked/<name>.mp4` and a `.csv` of every mark. The run must be of the
-same camera as the clip. `--false-alarms 0.1` shows fewer, surer marks. A 4K picture takes
-about 4 seconds on a laptop's processor, and a video is read at 5 pictures a second.
+same camera as the clip. `--false-alarms 0.1` shows fewer, surer marks. With the simple
+detector a 4K picture takes about 1 second on the graphics chip of a Mac, which is used
+when there is one, and 4 on the processor (`--device cpu`). DINOv2 takes about 10 and 18. A video is read at 5 pictures a second.

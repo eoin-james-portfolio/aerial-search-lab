@@ -203,7 +203,9 @@ def build_parser() -> argparse.ArgumentParser:
         default="1.0",
         help="allowed per picture, on the run's tuning pictures; fewer finds fewer",
     )
-    mark.add_argument("--device", default="cpu")
+    mark.add_argument(
+        "--device", help="default: the graphics chip of a Mac, or else the processor"
+    )
 
     cloud = commands.add_parser("sagemaker-train", help=HELP["sagemaker-train"].help)
     add_baseline_flags(cloud, cloud=True)
@@ -297,6 +299,8 @@ def main(argv: list[str]) -> None:
         return
 
     if args.command == "mark":
+        from aerial_search.models.components import get_device
+
         from finetuned_detector.mark import mark_clip
 
         out = args.out or Path("outputs/marked") / f"{args.clip.stem}.mp4"
@@ -306,7 +310,7 @@ def main(argv: list[str]) -> None:
                 args.run,
                 out,
                 false_alarms=args.false_alarms,
-                device=args.device,
+                device=args.device or str(get_device()),
             )
         except (OSError, ValueError) as error:
             raise SystemExit(f"cannot mark the clip: {error}") from error
