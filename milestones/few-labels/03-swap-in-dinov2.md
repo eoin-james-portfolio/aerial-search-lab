@@ -180,6 +180,22 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     people in new pictures is what the trial measures.
   - Next: marking time on the laptop's graphics chip, when free, then one GPU timing run.
     Blocked: the GPU run, by the credit.
+- 2026-12-27 · **Step 2 done: marking on the laptop's graphics chip gives the same marks, faster.**
+  Seconds for one 4K colour picture of 72 tiles, with no other heavy work running:
+
+  | Detector | Processor | Graphics chip |
+  |---|---|---|
+  | Simple | 3.5 | 0.9 |
+  | DINOv2, small | 18.3 | 9.7, or 9.0 in half precision |
+
+  - **Same marks:** the trained simple detector gave the same 307 marks on 48 tuning pictures, half
+    of them heat. DINOv2, after a short test training, gave the same 20 strongest boxes on one.
+  - The marking tool now uses the chip when there is one. Scoring runs do not change.
+  - **DINOv2 stays slow for the tool.** A one-minute 4K clip, read at 5 pictures a second, would
+    take about 50 minutes, against 5 with the simple detector. The goal for the tool is a
+    one-minute clip within 15 minutes, installation included, so DINOv2 would miss it in 4K.
+    Reading fewer pictures a second is the simplest way out. It is decided only if DINOv2 wins.
+  - Next: one GPU timing run. Blocked: by the credit.
 
 ## Result
 

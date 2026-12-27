@@ -10,8 +10,8 @@ import numpy as np
 import pytest
 import torch
 from aerial_search.evaluation.detection import Prediction
+from finetuned_detector import cli, mark
 from finetuned_detector import experiment as be
-from finetuned_detector import mark
 from PIL import Image
 
 DINOV2 = "fasterrcnn_dinov2_small"
@@ -148,3 +148,16 @@ def test_the_faster_way_gives_the_same_boxes(run_dir):
     assert len(old["boxes"])
     torch.testing.assert_close(new["boxes"], old["boxes"], atol=0.01, rtol=0)
     torch.testing.assert_close(new["scores"], old["scores"], atol=1e-4, rtol=0)
+
+
+@pytest.mark.parametrize(("asked", "used"), [([], "mps"), (["--device", "cpu"], "cpu")])
+def test_the_graphics_chip_is_used_unless_another_is_asked_for(
+    asked, used, monkeypatch, tmp_path
+):
+    devices = []
+    monkeypatch.setattr(torch.backends.mps, "is_available", lambda: True)
+    monkeypatch.setattr(
+        mark, "mark_clip", lambda *_, device, **__: devices.append(device) or {}
+    )
+    cli.main(["mark", str(tmp_path / "clip"), "--run", str(tmp_path), *asked])
+    assert devices == [used]

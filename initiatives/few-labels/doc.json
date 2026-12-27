@@ -1,6 +1,6 @@
 {
  "name": "Find people in drone footage with few labels",
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "artifact": {
   "url": "https://claude.ai/artifact/Auh3nh5BZ3VZczHWgLvjYo",
   "slug": "503d9abe-ffa5-47d9-874b-43c20e870134"
@@ -98,6 +98,7 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-27", "kind": "result", "text": "On the Mac's graphics chip the simple detector marks four times faster. DINOv2 still needs ten seconds per 4K picture.", "milestone": 3},
   {"date": "2026-12-26", "kind": "result", "text": "The final test is still fair: none of the 466 saved runs has used the four hidden places.", "milestone": 6},
   {"date": "2026-12-26", "kind": "result", "text": "Joining marks that overlap found 3 more people per 100 on tuning pictures. In colour, two lucky runs give most of that.", "milestone": 5},
   {"date": "2026-12-26", "kind": "problem", "text": "A review found three silent faults in the code for learning without labels. They were fixed before any paid run.", "milestone": 4},
