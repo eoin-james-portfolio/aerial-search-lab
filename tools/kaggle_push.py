@@ -15,6 +15,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "wisard-labelled-subset"
+ADDED = "aerial-search-lab-few-labels"  # the clips and lists the first one lacks
 LONGEST_RUN = 2400  # seconds: a run begun at the cap must finish and be archived
 EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": "", "cameras": []}'
 
@@ -35,6 +36,7 @@ def main() -> None:
             "milestone-05-trial",
             "milestone-05-trial-small",
             "milestone-06-trial",
+            "few-labels-longer",
         ),
         default="milestone-04",
     )
@@ -57,6 +59,7 @@ def main() -> None:
         "plan": args.plan,
         "cameras": args.cameras,
     }
+    datasets = [DATASET, ADDED] if args.plan.startswith("few-labels") else [DATASET]
     title = f"aerial-search-lab-{args.name}"
     out = REPO_ROOT / "outputs/kaggle" / args.name
     out.mkdir(parents=True, exist_ok=True)
@@ -70,7 +73,7 @@ def main() -> None:
         "is_private": True,
         "enable_gpu": True,
         "enable_internet": True,
-        "dataset_sources": [f"{args.user}/{DATASET}"],
+        "dataset_sources": [f"{args.user}/{name}" for name in datasets],
         "competition_sources": [],
         "kernel_sources": [],
     }
