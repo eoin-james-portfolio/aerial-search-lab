@@ -226,11 +226,18 @@ for steps in LENGTHS:
         camera: {"studied": f"{runs['dinov2']} --studied {STUDY}"}
         for camera, runs in PLANS[f"few-labels-dinov2-{steps}"].items()
     }
+# Milestone 2's stop line asks for smaller few-label sets once: half of each draw, at the
+# length chosen for the whole draw.
+PLANS["few-labels-fewer"] = {
+    camera: {"fewer": PLANS["few-labels-main"][camera]["few"].replace("few", "fewer")}
+    for camera in TILED
+}
 PLAN = JOB["plan"]
 # Reading 4K pictures held the GPU up. The number of readers does not change a result.
 FOUR = (
     "few-labels-main",
     "few-labels-longer",
+    "few-labels-fewer",
     "few-labels-dinov2-",
     "few-labels-studied-",
 )

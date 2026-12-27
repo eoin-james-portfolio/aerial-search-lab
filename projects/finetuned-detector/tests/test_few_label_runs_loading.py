@@ -56,6 +56,20 @@ def saved(tool, tmp_path, monkeypatch):
     return folder, lists, record
 
 
+@pytest.mark.parametrize("pictures", [30, 60])
+def test_a_run_with_fewer_labels_must_have_trained_on_half_a_draw(
+    tool, saved, pictures
+):
+    folder, lists, record = saved
+    config = record["config"] | {"labels": "fewer", "images": {"train": pictures}}
+    (folder / "run.json").write_text(json.dumps(record | {"config": config}))
+    if pictures == 30:
+        assert tool.load(folder, lists)[0] == ("rgb", "fewer", "Baker", 7)
+        return
+    with pytest.raises(SystemExit, match="half a draw"):
+        tool.load(folder, lists)
+
+
 def test_a_finished_run_loads_with_its_scores(tool, saved):
     folder, lists, _ = saved
     key, loaded = tool.load(folder, lists)

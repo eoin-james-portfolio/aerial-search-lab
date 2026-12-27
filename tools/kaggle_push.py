@@ -37,6 +37,7 @@ def main() -> None:
             "milestone-05-trial-small",
             "milestone-06-trial",
             "few-labels-longer",
+            "few-labels-fewer",
         ),
         default="milestone-04",
     )

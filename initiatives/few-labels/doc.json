@@ -7,8 +7,8 @@
  },
  "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
  "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
- "now": "Waiting for GPU credit. The code for milestones 3 and 4 is ready.",
- "next": "With new credit: train colour for longer, then try even fewer labels.",
+ "now": "Milestone 2's last runs move to Kaggle's free GPUs. The footage they need is being uploaded.",
+ "next": "Train colour for longer with every label, then train both cameras with half the few labels.",
  "about": {
   "why": "A rescue team can film for hours, but nobody has time to draw boxes around thousands of people to teach a model. This tests how far a large pretrained model and unlabelled footage can go instead.",
   "how": [{"type": "pics", "items": [{"image": "clip.jpg", "alt": "Drone view of a green field, people barely visible", "title": "A clip goes in", "caption": "Five people are here."}, {"image": "marked.jpg", "alt": "The same field with five people boxed", "title": "It comes back marked", "caption": "An example, with boxes drawn by hand."}]}],
@@ -17,7 +17,7 @@
   "out": ["Both cameras together", "Running on the drone, simulation and real flights"],
   "limits": ["Free GPU credit only", "Colour goes first, then heat"]
  },
- "requests": [{"title": "May this project use Kaggle's free GPU hours to finish milestone 2?", "why": "This month's free credit at Modal, the cloud GPU service in use, is nearly gone: $29.20 of $30. Kaggle's free hours are kept for Kaggle projects.", "options": [{"option": "Yes, for milestone 2's last runs only", "means": "The simple detector gets its final scores without waiting for new credit."}, {"option": "No", "means": "Those hours stay free for Kaggle projects, and the runs wait for new Modal credit."}], "pick": "Yes, for milestone 2's last runs only", "because": "Milestone 3 cannot be judged until these scores exist.", "default": "Kaggle is not used, and the runs wait for new credit."}],
+ "requests": [],
  "goals": [
   {"name": "Finding people with few labels", "now": "Not tested", "target": "As many as the simple detector finds when trained on every label", "state": "untested"},
   {"name": "Keeping false alarms rare", "now": "23% in colour, 39% in heat", "target": "40% of people found", "note": "1 false alarm per 10 pictures", "state": "moving", "source": "milestones/few-labels/02-first-tool.md"},
@@ -32,7 +32,7 @@
   "blocks": [{"type": "text", "text": "What counts as a win: at least 5 more people found per 100 than the version before it, at one false alarm per picture, better at 3 of 4 places, and ahead in all three repeats."}],
   "others": [{"option": "Large model only re-checks the small detector's marks", "why_not": "It can't find anyone the small detector missed. It may still help cut false alarms."}, {"option": "Fine-tune a ready-made detector", "why_not": "Leaves out learning from unlabelled footage."}, {"option": "Let the detector label footage for itself", "why_not": "Tried before this plan, with no clear gain on either camera."}]
  },
- "changes": [{"date": "2026-12-26", "what": "What happens if every label barely helps", "before": "Try fewer labels once, then drop that camera", "after": "First train longer with every label, and report both", "why": "Short training sees only 4% to 16% of the labelled picture tiles, so the gap may look too small", "state": "proposed"}, {"date": "2026-12-26", "what": "What happens if DINOv2 fails its small trial twice", "before": "Stop DINOv2 for that camera", "after": "First test both models at a place left out of training", "why": "The trial only uses places the model has trained on, so it cannot show a gain at a new place", "state": "proposed"}, {"date": "2026-12-26", "what": "How often DINOv2 studies the unlabelled footage", "before": "One long run per camera", "after": "Three shorter runs per camera, one for each repeat", "why": "One lucky run could decide the result", "state": "proposed"}],
+ "changes": [{"date": "2026-12-26", "what": "What happens if every label barely helps", "before": "Try fewer labels once, then drop that camera", "after": "First train longer with every label, and report both", "why": "Short training sees only 4% to 16% of the labelled picture tiles, so the gap may look too small", "state": "proposed"}, {"date": "2026-12-26", "what": "What happens if DINOv2 fails its small trial twice", "before": "Stop DINOv2 for that camera", "after": "First test both models at a place left out of training", "why": "The trial only uses places the model has trained on, so it cannot show a gain at a new place", "state": "proposed"}, {"date": "2026-12-26", "what": "How often DINOv2 studies the unlabelled footage", "before": "One long run per camera", "after": "Three shorter runs per camera, one for each repeat", "why": "One lucky run could decide the result", "state": "proposed"}, {"date": "2026-12-27", "what": "How many labels a camera uses if only a smaller set keeps it in", "before": "Not said", "after": "30 labelled pictures, in place of 60", "why": "With 60, every label adds too little for a better detector to show a gain.", "state": "proposed"}],
  "milestones": [
   {
    "name": "Sort the footage into learning and testing places, and check the labels",
@@ -98,6 +98,7 @@
   {"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}
  ],
  "log": [
+  {"date": "2026-12-27", "kind": "decision", "text": "Kaggle's free GPU hours may be used for milestone 2's last runs only. Its missing footage goes in a private dataset.", "milestone": 2},
   {"date": "2026-12-27", "kind": "result", "text": "On the Mac's graphics chip the simple detector marks four times faster. DINOv2 still needs ten seconds per 4K picture.", "milestone": 3},
   {"date": "2026-12-26", "kind": "result", "text": "The final test is still fair: none of the 466 saved runs has used the four hidden places.", "milestone": 6},
   {"date": "2026-12-26", "kind": "result", "text": "Joining marks that overlap found 3 more people per 100 on tuning pictures. In colour, two lucky runs give most of that.", "milestone": 5},

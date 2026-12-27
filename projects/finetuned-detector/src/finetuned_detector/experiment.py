@@ -80,7 +80,7 @@ ARCHITECTURES = (
 # baseline the same pixels the head's features were computed from.
 CACHE_INPUT = {"rgb": (672, 384), "thermal": (560, 448)}
 INPUTS = ("cache", "native", "tiled")
-LABELS = ("few", "every")  # of the few-labels lists (#441)
+LABELS = ("few", "every", "fewer")  # of the few-labels lists (#441)
 # Tiled input (#96): overlapping tiles of the source frame at native resolution,
 # each tile the size of the camera's cache input so the model is unchanged.
 # The overlap (pixels between neighbouring tiles) is chosen so that most people
@@ -665,11 +665,16 @@ def default_run_name(
 def few_label_records(
     root: Path, camera: str, place: str, seed: int, labels: str
 ) -> tuple[dict[str, Path], dict[str, list[dict]]]:
-    """The pinned files and records of one round of the few-labels test (#441)."""
+    """The pinned files and records of one round of the few-labels test (#441).
+
+    "fewer" is every second picture of the "few" draw: half the labels, and the same
+    tuning and test pictures."""
     if labels not in LABELS or place not in CHECK_UP_PLACES:
         raise ValueError(f"no round tests {place!r} with {labels!r} labels")
     every = labels == "every"
     records = few_labels.load_lists(root, camera, place, seed, every_label=every)
+    if labels == "fewer":
+        records["train"] = records["train"][::2]
     files = {
         "train": "train_all" if every else f"train_draw{seed}",
         "validation": f"validation_draw{seed}",
@@ -705,7 +710,7 @@ def run_baseline(
 ) -> dict[str, Any]:
     """One run: fine-tune at `percent`, select on validation, score on test.
 
-    `labels` ("few" or "every") reads the pinned few-label lists under
+    `labels` ("few", "every" or "fewer") reads the pinned few-label lists under
     `manifests` in place of a fold at `percent`: `fold` is then the check-up
     place, and `seed` also picks the draw. Boxes made by another model are
     refused. The final weights' boxes on the tuning pictures are written too,

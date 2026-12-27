@@ -61,8 +61,8 @@ def add_baseline_flags(base: argparse.ArgumentParser, *, cloud: bool) -> None:
     if not cloud:
         amount.add_argument(
             "--labels",
-            choices=("few", "every"),
-            help="train on the pinned few-label lists; --fold is then the check-up "
+            choices=("few", "every", "fewer"),
+            help="train on the pinned few-label lists, or half of one; --fold is then the check-up "
             "place, e.g. Baker, and --seed also picks the draw",
         )
         # Not offered to the cloud job: its cost estimate assumes zoom 1.
