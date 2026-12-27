@@ -316,6 +316,22 @@ training.
     gaps already in this Log, -3.03 and +1.96.
   - Next: collect draws 8 and 9, then start plan `few-labels-fewer`. Blocked: nothing.
 
+- 2026-12-27 · **Handover: what is running, and the steps left in this milestone.**
+  1. **Collect draws 8 and 9** when `kaggle kernels status` says complete: `kaggle kernels output
+     eoinmcjames/aerial-search-lab-fl-longer-rgb-s<draw> -p <folder>`, then unpack
+     `runs.tar.gz`. Draw 7 is collected, in the folder `longer-rgb-s7` beside the main runs.
+  2. **Start the 24 runs on 30 pictures,** one job for each draw, at most two jobs at once.
+     All three use the same full commit, on `main` at `7e5cd10` or later:
+     `uv run python tools/kaggle_push.py <commit> fl-fewer-s<draw> --plan few-labels-fewer
+     --folds MtErie Carnation FHL Baker --seeds <draw> --cap 12000`. Their time is not
+     measured yet, so the first job shows whether the free hours are enough.
+  3. **Apply the stop line** for each camera with `tools/label_gap.py`. Its `--longer` folder
+     holds all three draws of that camera.
+  4. **Have the result checked** by an agent that did not run it, write it up, close the milestone.
+  - **Limits:** Kaggle's free hours are for this milestone's runs only. Milestone 3 waits for
+    Modal's credit, which stood at $29.20 of $30 used.
+  - Next: step 1. Blocked: nothing.
+
 ## Result
 
 Not started.
