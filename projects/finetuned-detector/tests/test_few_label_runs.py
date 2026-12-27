@@ -106,7 +106,7 @@ def train(
     return be.run_baseline(**arguments)
 
 
-@pytest.mark.parametrize("labels", ["few", "every"])
+@pytest.mark.parametrize("labels", ["few", "every", "fewer"])
 def test_a_run_trains_tunes_and_is_scored_on_the_pinned_lists(
     labels, lists, tmp_path, monkeypatch
 ):
@@ -122,10 +122,12 @@ def test_a_run_trains_tunes_and_is_scored_on_the_pinned_lists(
     summary = train(root, raw, tmp_path, labels=labels)
     directory = Path(summary["run"])
     run = json.loads((directory / "run.json").read_text())
-    chosen = "train_draw7" if labels == "few" else "train_all"
+    chosen = "train_all" if labels == "every" else "train_draw7"
+    trained = ROUND[chosen][::2] if labels == "fewer" else ROUND[chosen]
+    assert labels != "fewer" or len(trained) < len(ROUND[chosen])
     assert run["config"]["labels"] == labels
     assert run["config"]["images"] == {
-        "train": len(ROUND[chosen]),
+        "train": len(trained),
         "validation": 2,
         "test": 3,
     }
@@ -231,6 +233,14 @@ def test_a_normal_run_checks_the_footage_it_reads(lists, tmp_path, monkeypatch):
     monkeypatch.setattr("aerial_search.run._check_code", lambda *_: (tmp_path, state))
     with pytest.raises(ProvenanceError, match="differs from the pinned list"):
         train(root, raw, tmp_path, scratch=False)
+
+
+def test_the_smaller_draw_is_every_second_picture_of_the_few_label_draw(lists):
+    root, _ = lists(ROUND)
+    _, whole = be.few_label_records(root, "thermal", "Baker", 7, "few")
+    _, half = be.few_label_records(root, "thermal", "Baker", 7, "fewer")
+    assert half["train"] == whole["train"][::2] != whole["train"][:2]
+    assert (half["validation"], half["test"]) == (whole["validation"], whole["test"])
 
 
 def test_the_command_takes_labels_or_a_percent_never_both(capsys):

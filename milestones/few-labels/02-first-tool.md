@@ -293,6 +293,21 @@ training.
     (about $6.23), then the smaller few-label sets the stop line asks for. Blocked: both, by
     the credit. No camera is dropped until then.
 
+- 2026-12-27 · **Smaller few-label sets fixed before any score, and the last runs move to Kaggle.**
+  The owner allowed Kaggle's free GPU hours for this milestone's last runs only.
+  - **Smaller set:** every second picture of each few-label draw, so 30 in place of 60, 10 from
+    each learning place. Tuning and test pictures, settings and training length stay the same.
+    Three draws at four places for both cameras: 24 runs, plan `few-labels-fewer`.
+  - **How it is judged:** the gap is people found with every label, at the length chosen before
+    the main runs, less people found with 30 pictures. Under 5 per 100 at 1 false alarm per
+    picture, the camera leaves the comparison. At 5 or more, it stays, with 30 pictures as its
+    few-label amount (proposed: the plan does not say which amount is then used). The gap
+    against the longer runs is reported beside it.
+  - **The bar is uneven.** The gaps with 60 pictures are 4.96 in colour and -3.03 in heat. Colour
+    stays if 30 pictures find 0.04 fewer people per 100 than 60 did, which chance alone can do.
+    Heat needs about 8 fewer. The spread over repeats is reported with each gap.
+  - Next: colour's longer check on Kaggle, 12 runs, then these 24. Blocked: nothing.
+
 ## Result
 
 Not started.

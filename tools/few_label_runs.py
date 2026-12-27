@@ -6,7 +6,7 @@ import subprocess
 from dataclasses import asdict
 from pathlib import Path
 
-from aerial_search.data.few_labels import load_lists
+from aerial_search.data.few_labels import TRAIN, load_lists
 from aerial_search.evaluation.alert_level import FILENAME, both_levels
 from aerial_search.evaluation.predictions import (
     complete_predictions,
@@ -58,6 +58,8 @@ def load(run_dir: Path, lists: Path) -> tuple[Key, dict]:
     if wrong:
         raise SystemExit(f"{run_dir} is not a clean, finished run from main: {wrong}")
     key = (config["camera"], config["labels"], run["fold"], run["seed"])
+    if key[1] == "fewer" and config["images"]["train"] != TRAIN // 2:
+        raise SystemExit(f"{run_dir} did not train on half a draw")
     if config.get("studied"):
         check_study(config["studied"], key[0], key[3])
     records = load_lists(lists, key[0], key[2], key[3], every_label=key[1] == "every")
