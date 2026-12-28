@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Eoin McAllister" }]
-dependencies = ["aerial-search", "finetuned-detector", "transformers>=5.18.0"]
+dependencies = ["aerial-search", "finetuned-detector", "transformers>=5.25.0"]
 
 [tool.uv.sources]
 aerial-search = { workspace = true }
