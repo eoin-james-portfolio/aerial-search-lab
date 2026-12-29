@@ -7,7 +7,7 @@
  },
  "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
  "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
- "now": "Milestone 3: training DINOv2 on few labels, colour first. Two jobs ran out of memory; retrying with a fix.",
+ "now": "Milestone 3: training DINOv2 on few labels, colour first. Two launches ran out of memory; the fix is now proven on a GPU.",
  "next": "Pick how long to train, then score DINOv2 at the four places against the small detector.",
  "about": {
   "how": [{"type": "pics", "items": [{"image": "clip.jpg", "alt": "Drone view of a green field, people barely visible", "title": "A clip goes in", "caption": "Five people are here."}, {"image": "marked.jpg", "alt": "The same field with five people boxed", "title": "It comes back marked", "caption": "An example, with boxes drawn by hand."}]}],
@@ -107,6 +107,7 @@
  ],
  "earlier": [{"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}],
  "log": [
+  {"date": "2026-12-29", "kind": "problem", "text": "DINOv2 ran out of memory again, while cutting out boxes. Now fixed and measured: a quarter of the GPU's memory.", "milestone": 3, "key": true},
   {"date": "2026-12-29", "kind": "problem", "text": "DINOv2's first two jobs ran out of GPU memory. The model now recomputes instead of storing, with identical gradients.", "milestone": 3, "key": true},
   {"date": "2026-12-29", "kind": "decision", "text": "Kaggle's free GPU hours may be used for the whole initiative, so DINOv2 training can start.", "milestone": 3, "key": true},
   {"date": "2026-12-29", "kind": "milestone", "text": "Milestone 2 finished, partly met: the tool works and has scores to beat. The claimed gap was not shown.", "milestone": 2, "key": true},

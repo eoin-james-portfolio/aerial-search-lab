@@ -17,7 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "wisard-labelled-subset"
 ADDED = "aerial-search-lab-few-labels"  # the clips and lists the first one lacks
 LONGEST_RUN = 2400  # seconds: a run begun at the cap must finish and be archived
-LONGEST_DINOV2 = 7200  # a guess until the first job is timed
+LONGEST_DINOV2 = 9000  # 3,000 steps of 2.2 s, and the scoring
 EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": "", "cameras": []}'
 
 

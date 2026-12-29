@@ -221,6 +221,19 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     It also has transformers 5.25.0 instead of 5.18.0. The simple detector does not use that
     library.
   - Next: the same three lengths again. Blocked: nothing.
+- 2026-12-29 · **The next two jobs ran out of memory too, one step later. Training now fits, and
+  a step takes half as long.** All 12 runs stopped at the first step's backward pass: again
+  the memory of a whole step had not been measured on a GPU before the launch.
+  - **Cause:** torchvision's repeatable way of cutting out boxes asks for 3.1 GB at once.
+  - **Fix:** the same result from two matrix products, one tile at a time. A test compares features
+    and gradients with torchvision's.
+  - **Measured on a T4** (`modal run tools/dinov2_memory.py`): 3.7 of 14.6 GB in colour and 3.6 in
+    heat, 2.2 s a step, and a repeated run gives identical weights. Cutting one tile at a time with
+    torchvision's own code also fitted, at 4.3 s a step.
+  - **Expected cost:** about 8 of Kaggle's free hours for the three lengths, scoring not included.
+  - **Replaces the commit above:** all DINOv2 runs use the commit on `main` that holds this fix.
+    The GPU check is run before a long job whenever the model or the training step changes.
+  - Next: the three lengths. Blocked: nothing.
 
 ## Result
 

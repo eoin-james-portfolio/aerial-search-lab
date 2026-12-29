@@ -141,9 +141,57 @@ class ExactAnchors(AnchorGenerator):
         return super().grid_anchors(grid_sizes, exact)
 
 
+def shares(start: Tensor, end: Tensor, squares: int, points: int, size: int) -> Tensor:
+    """How much each of a grid's `size` rows (or columns) adds to each output square.
+
+    A square averages `points` places along its side, and each place blends the two
+    rows around it. Places past the end of the grid add nothing.
+    """
+    step = (end - start).clamp(min=1) / squares
+    places = (torch.arange(squares * points, device=start.device) + 0.5) / points
+    at = start[:, None] + places * step[:, None]
+    apart = at.clamp(0, size - 1)[..., None] - torch.arange(size, device=start.device)
+    share = (1 - apart.abs()).clamp(min=0) * (at <= size)[..., None]
+    return share.unflatten(1, (squares, points)).mean(2)
+
+
+class ExactRoIAlign(MultiScaleRoIAlign):
+    """torchvision's box pooling as two matrix products, one tile at a time.
+
+    The result is the same. torchvision's own repeatable version sorts every number it
+    adds up in the backward pass, which is slow, and holds over 3 GB for 8 tiles.
+    """
+
+    def forward(self, x, boxes, image_shapes) -> Tensor:
+        scales, map_levels = self.scales, self.map_levels
+        assert scales is not None  # both are set by exact_roi_align
+        assert map_levels is not None
+        side, points = self.output_size[0], self.sampling_ratio
+        cut = []
+        for tile, own in enumerate(boxes):
+            levels = map_levels([own])
+            parts, order = [], []
+            for level, (name, scale) in enumerate(
+                zip(self.featmap_names, scales, strict=True)
+            ):
+                grid = x[name][tile]  # channels, rows, columns
+                chosen = torch.where(levels == level)[0]
+                left, top, right, bottom = (own[chosen] * scale).unbind(1)
+                rows = shares(top, bottom, side, points, grid.shape[1])
+                columns = shares(left, right, side, points, grid.shape[2])
+                # Channels, rows, boxes and output columns; then the rows of each box.
+                wide = grid @ columns.flatten(0, 1).T
+                wide = wide.unflatten(2, (len(chosen), side)).permute(2, 1, 0, 3)
+                high = rows @ wide.flatten(2)
+                parts.append(high.unflatten(2, (-1, side)).transpose(1, 2))
+                order.append(chosen)
+            cut.append(torch.cat(parts)[torch.cat(order).argsort()])
+        return torch.cat(cut)
+
+
 def exact_roi_align() -> MultiScaleRoIAlign:
     """torchvision's box pooling, told the scale of each grid."""
-    pool = MultiScaleRoIAlign([str(i) for i in range(len(POOLED))], 7, 2)
+    pool = ExactRoIAlign([str(i) for i in range(len(POOLED))], 7, 2)
     pool.scales = [1 / step for step in POOLED]
     pool.map_levels = LevelMapper(2, 5)  # as for the usual steps of 4, 8, 16 and 32
     return pool

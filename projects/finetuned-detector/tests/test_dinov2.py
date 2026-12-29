@@ -12,6 +12,7 @@ from finetuned_detector.experiment import (
     build_optimiser,
     total_loss,
 )
+from torchvision.ops import MultiScaleRoIAlign
 
 ARCH = "fasterrcnn_dinov2_small"
 
@@ -100,6 +101,33 @@ def test_box_features_are_cut_from_the_right_place(model):
         box = torch.tensor([[left, 200.0, left + size, 200.0 + size]])
         cut = model.roi_heads.box_roi_pool(grids, [box], [(384, 672)])
         assert cut.mean().item() == pytest.approx(left + size / 2, abs=0.1)
+
+
+def test_boxes_are_cut_out_as_torchvision_does(model):
+    """Same features and gradients, with a tile without boxes and boxes at the edge."""
+    pool = model.roi_heads.box_roi_pool
+    theirs_pool = MultiScaleRoIAlign(pool.featmap_names, 7, 2)
+    theirs_pool.scales, theirs_pool.map_levels = pool.scales, pool.map_levels
+    torch.manual_seed(0)
+    corners = [torch.rand(n, 2) * 200 for n in (40, 0, 25)]
+    boxes = [torch.cat([c, c + 5 + torch.rand(len(c), 2) * 180], 1) for c in corners]
+    large = torch.tensor([[0.0, 0, 300, 300], [0, 0, 672, 384], [670, 382, 672, 384]])
+    boxes[2] = torch.cat([boxes[2], large])
+    boxes = [b.double() for b in boxes]  # so that rounding cannot hide a difference
+    grids = {
+        str(i): torch.rand(3, 8, int(392 / s), int(672 / s)).double().requires_grad_()
+        for i, s in enumerate(dinov2.STEPS)
+    }
+    results = []
+    for cutter in (pool, theirs_pool):
+        cut = cutter(grids, boxes, [(384, 672)] * 3)
+        weights = torch.arange(cut.numel()).reshape(cut.shape) / cut.numel()
+        used = [grids[name] for name in pool.featmap_names]
+        results.append([cut, *torch.autograd.grad((cut * weights).sum(), used)])
+    assert len(results[0][0]) == 68
+    for ours, theirs in zip(*results, strict=True):
+        assert theirs.abs().sum() > 0
+        torch.testing.assert_close(ours, theirs)
 
 
 def test_boxes_come_back_in_the_tiles_own_pixels_and_size(model):
