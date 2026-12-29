@@ -9,23 +9,27 @@ weights. Run it before a long job whenever the model or the training step change
 
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import modal  # ty: ignore[import-not-found]  (a user-level tool, not a repo dependency)
 
 PACKAGES = ("projects/finetuned-detector/src", "shared/aerial_search/src")
-LIBRARIES = ("torch==2.13.0", "torchvision==0.28.0", "transformers==5.25.0")
+LIBRARIES = ("torch", "torchvision", "transformers")  # at the versions in uv.lock
 SIZES = {"colour": (384, 672), "heat": (448, 560)}  # height and width of a tile
 STEPS = 20
 
 app = modal.App("aerial-search-lab-dinov2-memory")
-image = (
-    modal.Image.debian_slim(python_version="3.12")
-    .pip_install(*LIBRARIES, "pillow", "pycocotools", "boto3", "gdown", "av")
-    .env({"PYTHONPATH": ":".join(f"/repo/{package}" for package in PACKAGES)})
-)
-if modal.is_local():
-    root = Path(__file__).resolve().parents[1]
+image = modal.Image.debian_slim(python_version="3.12")
+lock = Path(__file__).resolve().parent.parent / "uv.lock"
+if lock.exists():  # on this machine; Modal's has only this file and the packages
+    root = lock.parent
+    locked = tomllib.loads(lock.read_text())["package"]
+    versions = {p["name"]: p["version"] for p in locked if p["name"] in LIBRARIES}
+    image = image.pip_install(
+        *(f"{name}=={versions[name]}" for name in LIBRARIES),
+        *("pillow", "pycocotools", "boto3", "gdown", "av"),
+    ).env({"PYTHONPATH": ":".join(f"/repo/{package}" for package in PACKAGES)})
     for package in PACKAGES:
         image = image.add_local_dir(root / package, f"/repo/{package}")
 
@@ -91,6 +95,8 @@ def report(name: str) -> None:
     second, _ = train(*SIZES[name])
     same = all(torch.equal(w, second[key]) for key, w in first.items())
     print(f"{name}: {peak:.1f} of {room:.1f} GiB, {seconds:.2f} s a step, {same=}")
+    if not same:
+        raise SystemExit("a repeated run gave different weights")
 
 
 @app.local_entrypoint()

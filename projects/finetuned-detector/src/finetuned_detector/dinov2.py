@@ -158,8 +158,9 @@ def shares(start: Tensor, end: Tensor, squares: int, points: int, size: int) -> 
 class ExactRoIAlign(MultiScaleRoIAlign):
     """torchvision's box pooling as two matrix products, one tile at a time.
 
-    The result is the same. torchvision's own repeatable version sorts every number it
-    adds up in the backward pass, which is slow, and holds over 3 GB for 8 tiles.
+    The result is that of torchvision's usual version, which scoring used. Its
+    repeatable version asks for over 3 GB in the backward pass for 8 tiles, is slower,
+    and differs for tiny boxes at the far edges: it repeats the edge there.
     """
 
     def forward(self, x, boxes, image_shapes) -> Tensor:
