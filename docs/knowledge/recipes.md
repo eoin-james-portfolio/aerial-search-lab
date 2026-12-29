@@ -260,10 +260,12 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
   `f36497d`, gave the same predictions and scores as milestone 04, byte for
   byte. The job waited over half an hour in Kaggle's queue, ran for 24 minutes
   and used about 0.4 quota hours.
-- **Few-label runs (#441).** The owner allowed Kaggle's hours for milestone 2's last runs only.
+- **Few-label runs (#441).** The few-labels initiative may use Kaggle's free hours.
   They also need the private dataset `aerial-search-lab-few-labels`: two colour clips and the
   picture lists that the first dataset lacks. `--plan few-labels-longer --cameras rgb` attaches
   it, with places as folds (`--folds MtErie Carnation FHL Baker`) and `--cap 12000`.
+  Heat also needs `aerial-search-lab-few-labels-heat`, nine more clips, which is not uploaded yet:
+  without it a heat job stops before training. DINOv2: `--plan few-labels-dinov2-<steps>`.
 - **To run something else,** add a plan to `PLANS` in the job file and name it with
   `--plan`; the default repeats milestone 04.
 - **Self-training (milestone 05).** `--plan milestone-05-trial` makes, per fold,

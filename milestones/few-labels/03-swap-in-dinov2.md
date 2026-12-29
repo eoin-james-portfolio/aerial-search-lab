@@ -196,8 +196,8 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     Reading fewer pictures a second is the simplest way out. It is decided only if DINOv2 wins.
   - Next: one GPU timing run. Blocked: by the credit.
 
-- 2026-12-29 · **Live. The colour trial starts on Kaggle, with three choices fixed before any DINOv2
-  score.**
+- 2026-12-29 · **The colour trial is ready for Kaggle, with three choices written before any
+  DINOv2 score.** Kaggle's free hours were agreed for the whole initiative on the same day.
   - **The trial only picks the length.** It cannot stop colour, because its pictures come from
     places the model trained on and cannot show a gain at a new place. The full score at the
     four check-up places decides. The length is the shortest within 1 person per 100 of the best
@@ -208,7 +208,8 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
   - **Colour only for now.** Kaggle's copy of the footage lacks nine heat clips.
   - **Same code for every DINOv2 run:** commit `cfd0510a22c5f668729db4a8ff4db46936ddb16e`. A Kaggle job
     for one camera now uses both GPUs, one place on each.
-  - Next: lengths 300 and 1,000, then 3,000. Blocked: nothing.
+  - Next: lengths 300 and 1,000, then 3,000. Blocked: nothing; the jobs start
+    as Kaggle's two job slots free up.
 
 ## Result
 

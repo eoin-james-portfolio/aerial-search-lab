@@ -1,6 +1,6 @@
 # 2. Build a tool that marks people in a drone clip
 
-**Live since 2026-12-25.** Approved 2026-12-25. Issue [#441](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/441). Part of [Find people in drone footage with few labels](../../initiatives/few-labels/initiative.md).
+**Done, 2026-12-25 to 2026-12-29: partly met.** Approved 2026-12-25. Issue [#441](https://github.com/eoin-james-portfolio/aerial-search-lab/issues/441). Part of [Find people in drone footage with few labels](../../initiatives/few-labels/initiative.md).
 
 A small, ordinary detector is trained twice at each place: with few labels, and with every
 label. The first is the score later models have to beat. The second shows what thousands of
@@ -332,9 +332,67 @@ training.
     Modal's credit, which stood at $29.20 of $30 used.
   - Next: step 1. Blocked: nothing.
 
+- 2026-12-29 · **Colour's longer check is in and checked: three times more training did not help.**
+  Twelve every-label runs at 3,000 steps from commit `8553c6d`, against the same few-label runs.
+  People found per 100 at 1 false alarm per picture:
+
+  | Colour | Mean (lowest to highest repeat) | Gap | Mt Erie | Carnation | FHL | Baker |
+  |---|---|---|---|---|---|---|
+  | Few labels, 300 steps | 53.6 (51.3 to 55.0) | | 66.5 | 40.8 | 42.0 | 65.2 |
+  | Every label, 1,000 steps (the agreed test) | 58.6 (57.0 to 59.8) | +4.96 | 76.1 | 45.3 | 44.1 | 68.8 |
+  | Every label, 3,000 steps (the check) | 55.9 (54.9 to 56.9) | +2.30 | 76.2 | 45.6 | 39.5 | 62.3 |
+
+  - **Independent check: the scores hold.** A separate agent matched every mark again with its own
+    code and got the same figures. All 12 runs are complete, and no test place is in training.
+  - **The gap is known only roughly.** A rough 95% range over the four places, from the same check:
+
+    | | Agreed test | 3,000 steps |
+    |---|---|---|
+    | Colour | -0.2 to 10.1 | -7.4 to 12.0 |
+    | Heat | -15.6 to 9.6 | -4.9 to 8.8 |
+
+    Every range includes both 0 and 5. Without Mt Erie, colour's gap is 3.4 in the agreed test
+    and -0.2 in the longer one.
+  - **One unstable run.** Baker, draw 9, fell from 69.9 to 54.2 with longer training. Its settings
+    are right and its tuning pictures gave no warning. It is kept.
+  - **The runs on 30 pictures have no score.** Both jobs stopped before training, because nine heat
+    clips were never copied to Kaggle. Colour's jobs for draws 7 and 8 were queued again without
+    heat, and were still waiting when this was written.
+  - **Proposed: close the milestone without those runs.** Everything under "Done when" is met. Both
+    cameras are under the agreed line, so by the agreed rule the 30-picture runs still decide
+    whether either leaves. Without them both stay in, which favours heat most: it would need about
+    8 fewer people found. The proposal came after the scores were seen.
+  - **Closed.** The owner agreed on 2026-12-29 to close without the 30-picture runs. If colour's
+    queued jobs finish, their scores are added here and decide nothing.
+  - Next: milestone 3. Blocked: nothing.
+
 ## Result
 
-Not started.
+Partly met. The tool marks clips and both cameras have scores to beat. The claimed gap of at least
+5 was not shown for either camera, and four places are too few to rule it out.
+
+| People found per 100, 1 false alarm per picture | Few labels | Every label | Gap | Every label, 3,000 steps | Gap |
+|---|---|---|---|---|---|
+| Colour | 53.6 | 58.6 | +4.96 | 55.9 | +2.30 |
+| Heat | 66.6 | 63.6 | -3.03 | 68.6 | +1.96 |
+
+| Done when | Result |
+|---|---|
+| A clip comes back marked | Met: 222 of 294 people found in a colour clip, 179 of 292 in a heat clip |
+| Both cameras scored at four places, three repeats, both amounts of labels | Met: 48 runs, and 24 longer ones |
+| Hardest place named | Met: Carnation in colour (40.8), FHL in heat (55.7) |
+| Training and DINOv2 timed | Met, see the Log of 2026-12-26 |
+
+**Independent check: partly.** The scores are right and no fault was found. The gap was not shown,
+and the agreed follow-up was dropped after the scores were seen.
+
+**What it does not show.**
+- Both cameras fell under the agreed line of 5. The follow-up with 30 pictures was not scored, so
+  whether either should have left the comparison is undecided. Both stay in.
+- Every gap's rough 95% range over the four places includes both 0 and 5.
+- Few labels got no longer runs of their own.
+
+**Reproduce the table:** `uv run python tools/few_label_table.py outputs/main`, on the saved runs.
 
 ## Owner
 
