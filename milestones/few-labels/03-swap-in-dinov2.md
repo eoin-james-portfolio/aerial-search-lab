@@ -198,10 +198,11 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
 
 - 2026-12-29 · **The colour trial is ready for Kaggle, with three choices written before any
   DINOv2 score.** Kaggle's free hours were agreed for the whole initiative on the same day.
-  - **The trial only picks the length.** It cannot stop colour, because its pictures come from
-    places the model trained on and cannot show a gain at a new place. The full score at the
-    four check-up places decides. The length is the shortest within 1 person per 100 of the best
-    on the tuning pictures. The Kill line's one change is not used (proposed).
+  - **Proposed: the trial only picks the length** and cannot stop colour, because its pictures
+    come from places the model trained on and cannot show a gain at a new place. The full score
+    at the four check-up places would decide. Until this is agreed, the Kill line stands as
+    written. It replaces the proposal of 2026-12-26 for an extra check before a stop. The length is the shortest within 1 person per 100 of the best
+    on the tuning pictures.
   - **The comparison is also reported as a difference with its range** over the four places, beside
     win or no win. Four places are few: milestone 2's gap of 4.96 had a rough 95% range of about
     0 to 10.

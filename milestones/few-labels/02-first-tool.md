@@ -344,7 +344,8 @@ training.
 
   - **Independent check: the scores hold.** A separate agent matched every mark again with its own
     code and got the same figures. All 12 runs are complete, and no test place is in training.
-  - **The gap is known only roughly.** A rough 95% range over the four places, from the same check:
+  - **The gap is known only roughly.** A rough 95% range, from the same check: the mean of
+    the four places' gaps, plus or minus 3.18 standard errors (t, 3 degrees of freedom):
 
     | | Agreed test | 3,000 steps |
     |---|---|---|
@@ -392,7 +393,9 @@ and the agreed follow-up was dropped after the scores were seen.
 - Every gap's rough 95% range over the four places includes both 0 and 5.
 - Few labels got no longer runs of their own.
 
-**Reproduce the table:** `uv run python tools/few_label_table.py outputs/main`, on the saved runs.
+**Reproduce the table,** on the saved runs: `uv run python tools/few_label_table.py outputs/main`
+for the first three columns. For the 3,000-step columns, run it on a folder that holds the 24
+few-label runs of `outputs/main` and the 24 longer runs.
 
 ## Owner
 

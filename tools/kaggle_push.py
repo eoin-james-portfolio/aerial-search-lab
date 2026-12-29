@@ -16,7 +16,6 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "wisard-labelled-subset"
 ADDED = "aerial-search-lab-few-labels"  # the clips and lists the first one lacks
-HEAT = "aerial-search-lab-few-labels-heat"  # nine heat clips that both of them lack
 LONGEST_RUN = 2400  # seconds: a run begun at the cap must finish and be archived
 LONGEST_DINOV2 = 7200  # a guess until the first job is timed
 EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": "", "cameras": []}'
@@ -67,7 +66,9 @@ def main() -> None:
     }
     datasets = [DATASET]
     if args.plan.startswith("few-labels"):
-        datasets += [ADDED, HEAT] if "thermal" in args.cameras else [ADDED]
+        if "thermal" in args.cameras:
+            parser.error("Kaggle lacks nine heat clips: use --cameras rgb")
+        datasets.append(ADDED)
     title = f"aerial-search-lab-{args.name}"
     out = REPO_ROOT / "outputs/kaggle" / args.name
     out.mkdir(parents=True, exist_ok=True)

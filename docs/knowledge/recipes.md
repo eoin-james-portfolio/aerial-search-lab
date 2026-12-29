@@ -233,10 +233,11 @@ replaces that file: only for a change of the draws that milestone 1 or 2 allows.
   tabulates completed runs per fold with the mean and spread, and refuses
   scratch or unfinished ones. See `docs/detection-head-design.md`.
 
-## Run on Kaggle (#327; its hours are now left to Kaggle projects)
+## Run on Kaggle (#327; its hours are for Kaggle projects and the few-labels initiative)
 
 - **What it does.** `tools/kaggle_push.py` starts a private Kaggle job on two
-  T4s: RGB runs on one, thermal on the other. The job (`tools/kaggle_job.py`)
+  T4s: RGB runs on one, thermal on the other. A job for one camera splits its
+  places over both. The job (`tools/kaggle_job.py`)
   clones this repo at a commit on `main`, installs from `uv.lock`, copies the
   private dataset to local disk, and makes normal, quotable runs.
 - **Needs:** `kaggle auth login`, and the private dataset
@@ -264,8 +265,7 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
   They also need the private dataset `aerial-search-lab-few-labels`: two colour clips and the
   picture lists that the first dataset lacks. `--plan few-labels-longer --cameras rgb` attaches
   it, with places as folds (`--folds MtErie Carnation FHL Baker`) and `--cap 12000`.
-  Heat also needs `aerial-search-lab-few-labels-heat`, nine more clips, which is not uploaded yet:
-  without it a heat job stops before training. DINOv2: `--plan few-labels-dinov2-<steps>`.
+  Heat also needs nine clips that neither dataset holds, so the script refuses few-label heat jobs. DINOv2: `--plan few-labels-dinov2-<steps>`.
 - **To run something else,** add a plan to `PLANS` in the job file and name it with
   `--plan`; the default repeats milestone 04.
 - **Self-training (milestone 05).** `--plan milestone-05-trial` makes, per fold,
