@@ -201,8 +201,8 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
   - **Proposed: the trial only picks the length** and cannot stop colour, because its pictures
     come from places the model trained on and cannot show a gain at a new place. The full score
     at the four check-up places would decide. Until this is agreed, the Kill line stands as
-    written. It replaces the proposal of 2026-12-26 for an extra check before a stop. The length is the shortest within 1 person per 100 of the best
-    on the tuning pictures.
+    written. It replaces the proposal of 2026-12-26 for an extra check before a stop. The length
+    is the shortest within 1 person per 100 of the best on the tuning pictures.
   - **The comparison is also reported as a difference with its range** over the four places, beside
     win or no win. Four places are few: milestone 2's gap of 4.96 had a rough 95% range of about
     0 to 10.
@@ -211,6 +211,16 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     for one camera now uses both GPUs, one place on each.
   - Next: lengths 300 and 1,000, then 3,000. Blocked: nothing; the jobs start
     as Kaggle's two job slots free up.
+- 2026-12-29 · **The first two jobs, 300 and 1,000 steps, ran out of GPU memory and trained
+  nothing.** All 12 runs stopped at their start. A T4 has 14.6 GB, and memory for real training
+  had not been measured on a GPU before the launch.
+  - **Fix:** DINOv2's blocks are recomputed in the backward pass instead of stored. A test shows
+    that the gradients are identical. On the laptop, one colour tile now keeps 228 MB for the
+    backbone's backward pass instead of 1,256 MB; a step has 8 tiles. Runs get slower.
+  - **Replaces the commit above:** all DINOv2 runs use the commit on `main` that holds this fix.
+    It also has transformers 5.25.0 instead of 5.18.0. The simple detector does not use that
+    library.
+  - Next: the same three lengths again. Blocked: nothing.
 
 ## Result
 

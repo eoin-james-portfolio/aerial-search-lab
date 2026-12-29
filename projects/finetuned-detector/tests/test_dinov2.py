@@ -65,6 +65,31 @@ def test_dinov2_gets_the_colours_it_was_trained_on(model):
     assert model.backbone.vit.config._attn_implementation == "eager"
 
 
+def test_recomputing_blocks_leaves_the_gradients_the_same():
+    torch.manual_seed(0)
+    pyramid = dinov2.Pyramid(pretrained=False).train()
+    calls = []
+    first = pyramid.vit.encoder.layer[0].norm1
+    first.register_forward_pre_hook(lambda *_: calls.append(1))
+    tiles = torch.rand(2, 3, 112, 112)
+
+    def gradients() -> list[torch.Tensor]:
+        pyramid.zero_grad()
+        calls.clear()
+        torch.stack(
+            [g.square().mean() for g in pyramid(tiles).values()]
+        ).sum().backward()
+        return [p.grad.clone() for p in pyramid.vit.parameters() if p.grad is not None]
+
+    recomputed = gradients()
+    assert len(calls) == 2  # once forward, once again for the backward pass
+    pyramid.vit.activation_checkpointing_disable()
+    stored = gradients()
+    assert len(calls) == 1
+    assert len(stored) == len(recomputed) > 100
+    assert all(torch.equal(a, b) for a, b in zip(stored, recomputed, strict=True))
+
+
 def test_box_features_are_cut_from_the_right_place(model):
     """A grid that holds each square's own x must give back the box's x."""
     grids = {}
