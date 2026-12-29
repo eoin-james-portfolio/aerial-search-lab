@@ -215,8 +215,8 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
   nothing.** All 12 runs stopped at their start. A T4 has 14.6 GB, and memory for real training
   had not been measured on a GPU before the launch.
   - **Fix:** DINOv2's blocks are recomputed in the backward pass instead of stored. A test shows
-    that the gradients are identical. On the laptop, one colour tile now keeps 228 MB for the
-    backbone's backward pass instead of 1,256 MB; a step has 8 tiles. Runs get slower.
+    that the gradients are identical. Runs get slower. `tools/dinov2_timing.py` predates this, so
+    its times and memory no longer describe training.
   - **Replaces the commit above:** all DINOv2 runs use the commit on `main` that holds this fix.
     It also has transformers 5.25.0 instead of 5.18.0. The simple detector does not use that
     library.

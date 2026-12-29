@@ -366,7 +366,8 @@ training.
   - **Closed.** The owner agreed on 2026-12-29 to close without the 30-picture runs. If colour's
     queued jobs finish, their scores are added here and decide nothing.
   - **Added later that day: colour with 30 pictures, draws 7 and 8.** 54.0 and 50.7 people found
-    per 100, from the scores the runs saved. Draw 9 was not run, so there is no mean to compare.
+    per 100, from the scores the eight runs saved (`rgb-<place>-fewer-seed7` and `-seed8`, all
+    `completed`, commit `cfd0510a22c5f668729db4a8ff4db46936ddb16e`). Draw 9 was not run, so there is no mean to compare.
   - Next: milestone 3. Blocked: nothing.
 
 ## Result
