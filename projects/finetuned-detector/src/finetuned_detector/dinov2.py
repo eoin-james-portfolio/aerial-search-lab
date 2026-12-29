@@ -79,6 +79,9 @@ class Pyramid(nn.Module):
             shape |= {"image_size": 518, "attn_implementation": "eager"}
             config = Dinov2Config(**shape)
             self.vit = Dinov2Model(config)
+        # Recompute each block in the backward pass: storing all twelve blocks' attention
+        # for 8 tiles does not fit a 16 GB GPU. The gradients are the same.
+        self.vit.activation_checkpointing_enable({"use_reentrant": False})
         # Stretching these to a tile has no repeatable backward pass on a GPU, and a
         # few labels cannot improve them. The mask token is for unlabelled learning.
         for name, weight in self.vit.embeddings.named_parameters():

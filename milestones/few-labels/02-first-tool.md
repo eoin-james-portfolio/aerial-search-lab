@@ -365,6 +365,9 @@ training.
     8 fewer people found. The proposal came after the scores were seen.
   - **Closed.** The owner agreed on 2026-12-29 to close without the 30-picture runs. If colour's
     queued jobs finish, their scores are added here and decide nothing.
+  - **Added later that day: colour with 30 pictures, draws 7 and 8.** 54.0 and 50.7 people found
+    per 100, from the scores the eight runs saved (`rgb-<place>-fewer-seed7` and `-seed8`, all
+    `completed`, commit `cfd0510a22c5f668729db4a8ff4db46936ddb16e`). Draw 9 was not run, so there is no mean to compare.
   - Next: milestone 3. Blocked: nothing.
 
 ## Result
@@ -388,7 +391,7 @@ Partly met. The tool marks clips and both cameras have scores to beat. The claim
 and the agreed follow-up was dropped after the scores were seen.
 
 **What it does not show.**
-- Both cameras fell under the agreed line of 5. The follow-up with 30 pictures was not scored, so
+- Both cameras fell under the agreed line of 5. The follow-up with 30 pictures was not completed, so
   whether either should have left the comparison is undecided. Both stay in.
 - Every gap's rough 95% range over the four places includes both 0 and 5.
 - Few labels got no longer runs of their own.

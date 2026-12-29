@@ -7,7 +7,7 @@
  },
  "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
  "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
- "now": "Milestone 3: training DINOv2 on the same few labels, in colour first. It is lined up on Kaggle's free GPUs.",
+ "now": "Milestone 3: training DINOv2 on few labels, colour first. Two jobs ran out of memory; retrying with a fix.",
  "next": "Pick how long to train, then score DINOv2 at the four places against the small detector.",
  "about": {
   "how": [{"type": "pics", "items": [{"image": "clip.jpg", "alt": "Drone view of a green field, people barely visible", "title": "A clip goes in", "caption": "Five people are here."}, {"image": "marked.jpg", "alt": "The same field with five people boxed", "title": "It comes back marked", "caption": "An example, with boxes drawn by hand."}]}],
@@ -60,11 +60,11 @@
    "headline": "More labels gain under 5 people per 100, but the test is imprecise",
    "steps": [{"name": "Read the new lists", "done": true}, {"name": "Time each kind of run", "done": true}, {"name": "Pick how long to train", "done": true}, {"name": "Main runs", "done": true}, {"name": "Mark a clip", "done": true}, {"name": "Train heat longer", "done": true}, {"name": "Train colour longer", "done": true}],
    "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/milestones/few-labels/02-first-tool.md",
-   "tries": {"measure": "people found per 100, few labels against every label", "rows": [{"change": "Colour, every label", "result": "58.6 against 53.6", "outcome": "Just under the 5 needed"}, {"change": "Heat, every label", "result": "63.6 against 66.6", "outcome": "Too little training", "failed": true}, {"change": "Heat, ten times longer", "result": "68.6 against 66.6", "outcome": "Better, still under 5"}, {"change": "Colour, three times longer", "result": "55.9 against 53.6", "outcome": "No help", "failed": true}, {"change": "30 labelled pictures, both cameras", "result": "No score", "outcome": "Left out by choice, after a failed start", "failed": true}]},
+   "tries": {"measure": "people found per 100, few labels against every label", "rows": [{"change": "Colour, every label", "result": "58.6 against 53.6", "outcome": "Just under the 5 needed"}, {"change": "Heat, every label", "result": "63.6 against 66.6", "outcome": "Too little training", "failed": true}, {"change": "Heat, ten times longer", "result": "68.6 against 66.6", "outcome": "Better, still under 5"}, {"change": "Colour, three times longer", "result": "55.9 against 53.6", "outcome": "No help", "failed": true}, {"change": "30 labelled pictures, colour only", "result": "54.0 and 50.7, two of three repeats", "outcome": "Not completed; decides nothing", "failed": true}]},
    "end": "2026-12-29",
    "outcome": "partly",
    "takeaway": "Next: see whether DINOv2 beats these scores.",
-   "went_wrong": "The 30-picture runs gave no score, because heat footage was missing on Kaggle.",
+   "went_wrong": "The 30-picture runs were not finished: heat footage was missing on Kaggle.",
    "verdict": {"result": "partly", "why": "The scores are right. The gap of 5 was not shown, and the follow-up was dropped after the scores were seen."}
   },
   {
@@ -76,7 +76,7 @@
    "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "Most of what a model needs, such as edges, shapes and textures, may already be learned. Then few labels could be enough. The doubt is size: DINOv2 reads pictures in 14-pixel squares, and some people are smaller than that."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "A small trial at two places picks how long to train. As agreed, it can also stop a camera; a proposed change would let the four test places decide instead. Then all four places are run three times each, against the small detector. Four places are few, so the difference is reported with its range."}],
    "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/milestones/few-labels/03-swap-in-dinov2.md",
    "start": "2026-12-29",
-   "headline": "DINOv2 has no score yet; its first training runs are lined up",
+   "headline": "DINOv2 has no score yet; its first runs ran out of memory",
    "score": {"counts": "extra people per 100 against the small detector", "now": "Not measured yet", "needs": "5 or more"},
    "steps": [{"name": "Build and review it", "done": true}, {"name": "Speed up marking on the laptop", "done": true}, {"name": "Pick how long to train, in colour", "done": false}, {"name": "Score colour at four places", "done": false}, {"name": "Repeat in heat", "done": false}, {"name": "Mark the same clip", "done": false}]
   },
@@ -107,6 +107,7 @@
  ],
  "earlier": [{"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}],
  "log": [
+  {"date": "2026-12-29", "kind": "problem", "text": "DINOv2's first two jobs ran out of GPU memory. The model now recomputes instead of storing, with identical gradients.", "milestone": 3, "key": true},
   {"date": "2026-12-29", "kind": "decision", "text": "Kaggle's free GPU hours may be used for the whole initiative, so DINOv2 training can start.", "milestone": 3, "key": true},
   {"date": "2026-12-29", "kind": "milestone", "text": "Milestone 2 finished, partly met: the tool works and has scores to beat. The claimed gap was not shown.", "milestone": 2, "key": true},
   {"date": "2026-12-29", "kind": "decision", "text": "A fresh review advised closing milestone 2 and testing DINOv2 next. The first was agreed the same day.", "milestone": 2, "key": true},
