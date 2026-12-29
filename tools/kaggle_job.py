@@ -1,8 +1,8 @@
 """A comparison from PLANS, run inside a private Kaggle job.
 
 `tools/kaggle_push.py` fills in JOB and starts it; it does not run on a laptop.
-Two T4s: RGB on one, thermal on the other, one run at a time on each; a job
-for one camera uses one of them. Only
+Two T4s, one run at a time on each: RGB on one and thermal on the other, or, for
+one camera, half of the places on each. Only
 scores and predictions leave the job, never footage.
 """
 
@@ -244,10 +244,10 @@ FOUR = (
 WORKERS = 4 if PLAN.startswith(FOUR) else 2
 
 
-def camera_runs(gpu, camera):
-    """One camera per GPU, one run at a time."""
+def camera_runs(gpu, camera, folds):
+    """One camera's runs at these places on one GPU, one at a time."""
     for seed in SEEDS:
-        for fold in FOLDS:
+        for fold in folds:
             # A later arm reads the first one's run directory of this fold and seed.
             earlier = {
                 arm: REPO / "outputs" / PLAN / f"{camera}-{fold}-{arm}-seed{seed}"
@@ -271,10 +271,14 @@ def camera_runs(gpu, camera):
                 sh(label, command, REPO, {"CUDA_VISIBLE_DEVICES": str(gpu)})
 
 
+# A job's time is charged once however many of its GPUs work, so neither stands idle.
+if len(JOB["cameras"]) == 1:
+    lanes = [(JOB["cameras"][0], FOLDS[gpu::2]) for gpu in range(2)]
+else:
+    lanes = [(camera, FOLDS) for camera in ("rgb", "thermal")]
 threads = [
-    threading.Thread(target=camera_runs, args=(gpu, camera))
-    for gpu, camera in enumerate(("rgb", "thermal"))
-    if camera in JOB["cameras"]
+    threading.Thread(target=camera_runs, args=(gpu, camera, folds))
+    for gpu, (camera, folds) in enumerate(lanes)
 ]
 for x in threads:
     x.start()

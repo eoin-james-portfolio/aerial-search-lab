@@ -17,6 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "wisard-labelled-subset"
 ADDED = "aerial-search-lab-few-labels"  # the clips and lists the first one lacks
 LONGEST_RUN = 2400  # seconds: a run begun at the cap must finish and be archived
+LONGEST_DINOV2 = 7200  # a guess until the first job is timed
 EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": "", "cameras": []}'
 
 
@@ -38,6 +39,9 @@ def main() -> None:
             "milestone-06-trial",
             "few-labels-longer",
             "few-labels-fewer",
+            "few-labels-dinov2-300",
+            "few-labels-dinov2-1000",
+            "few-labels-dinov2-3000",
         ),
         default="milestone-04",
     )
@@ -60,7 +64,11 @@ def main() -> None:
         "plan": args.plan,
         "cameras": args.cameras,
     }
-    datasets = [DATASET, ADDED] if args.plan.startswith("few-labels") else [DATASET]
+    datasets = [DATASET]
+    if args.plan.startswith("few-labels"):
+        if "thermal" in args.cameras:
+            parser.error("Kaggle lacks nine heat clips: use --cameras rgb")
+        datasets.append(ADDED)
     title = f"aerial-search-lab-{args.name}"
     out = REPO_ROOT / "outputs/kaggle" / args.name
     out.mkdir(parents=True, exist_ok=True)
@@ -80,7 +88,8 @@ def main() -> None:
     }
     (out / "kernel-metadata.json").write_text(json.dumps(metadata, indent=1))
     push = ["kaggle", "kernels", "push", "-p", str(out)]
-    push += ["--accelerator", "NvidiaTeslaT4", "-t", str(args.cap + LONGEST_RUN)]
+    longest = LONGEST_DINOV2 if "dinov2" in args.plan else LONGEST_RUN
+    push += ["--accelerator", "NvidiaTeslaT4", "-t", str(args.cap + longest)]
     print(" ".join(push))
     if args.dry_run:
         return
