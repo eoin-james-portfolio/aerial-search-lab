@@ -69,7 +69,7 @@ def test_recomputing_blocks_leaves_the_gradients_the_same():
     torch.manual_seed(0)
     pyramid = dinov2.Pyramid(pretrained=False).train()
     calls = []
-    first = pyramid.vit.encoder.layer[0].norm1
+    first: Any = pyramid.vit.encoder.layer[0].norm1
     first.register_forward_pre_hook(lambda *_: calls.append(1))
     tiles = torch.rand(2, 3, 112, 112)
 
