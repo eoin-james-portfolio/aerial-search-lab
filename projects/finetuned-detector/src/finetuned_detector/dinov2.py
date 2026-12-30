@@ -123,6 +123,13 @@ class Pyramid(nn.Module):
         self.vit.load_state_dict(vit.state_dict())
 
     def forward(self, x: Tensor) -> dict[str, Tensor]:
+        # Half precision is over four times as fast on a T4. It is used for predicting
+        # only, and not after the grids: it rounds a box's place to half a pixel.
+        half = x.is_cuda and not torch.is_grad_enabled()
+        with torch.autocast("cuda", torch.float16, enabled=half):
+            return {name: grid.float() for name, grid in self.grids(x).items()}
+
+    def grids(self, x: Tensor) -> dict[str, Tensor]:
         rows, columns = x.shape[-2] // PATCH, x.shape[-1] // PATCH
         patches = self.vit(pixel_values=x).last_hidden_state[:, 1:]
         grid = patches.transpose(1, 2).reshape(len(x), -1, rows, columns)
@@ -164,6 +171,8 @@ class ExactRoIAlign(MultiScaleRoIAlign):
     """
 
     def forward(self, x, boxes, image_shapes) -> Tensor:
+        if not torch.is_grad_enabled():  # predicting: the usual version is faster
+            return super().forward(x, boxes, image_shapes)
         scales, map_levels = self.scales, self.map_levels
         assert scales is not None  # both are set by exact_roi_align
         assert map_levels is not None

@@ -130,6 +130,20 @@ def test_boxes_are_cut_out_as_torchvision_does(model):
         torch.testing.assert_close(ours, theirs)
 
 
+def test_predicting_cuts_out_the_same_features_as_training(model):
+    """Predicting takes torchvision's own path, which training cannot repeat."""
+    grids = {
+        str(i): torch.rand(2, 256, int(392 / s), int(672 / s))
+        for i, s in enumerate(dinov2.STEPS)
+    }
+    boxes = [torch.tensor([[100.0, 100, 110, 125], [0, 0, 600, 380]])] * 2
+    pool = model.roi_heads.box_roi_pool
+    training = pool(grids, boxes, [(384, 672)] * 2)
+    with torch.no_grad():
+        predicting = pool(grids, boxes, [(384, 672)] * 2)
+    torch.testing.assert_close(training, predicting, atol=1e-4, rtol=0)
+
+
 def test_boxes_come_back_in_the_tiles_own_pixels_and_size(model):
     model.eval()
     with torch.no_grad():
