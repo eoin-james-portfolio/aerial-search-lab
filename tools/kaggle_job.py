@@ -252,8 +252,13 @@ def save(label):
             part = Path("/tmp") / f"{label}.tar.gz"
             command = ["tar", "-czf", str(part), "--exclude=checkpoints"]
             command += ["-C", str(REPO / "outputs"), f"{plan}/{label}"]
-            subprocess.run(command, check=True)
-            shutil.move(part, W / part.name)
+            try:
+                subprocess.run(command, check=True)
+                shutil.move(part, W / part.name)
+            except (OSError, subprocess.CalledProcessError) as error:
+                # The next runs still start. `sh` writes the report after each.
+                with lock:
+                    report[f"{label} not saved"] = str(error)
 
 
 def camera_runs(gpu, camera, folds):

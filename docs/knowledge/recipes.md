@@ -292,7 +292,7 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
 - **What it does.** `tools/modal_job.py` runs the same job file as Kaggle on one
   Modal T4, one job per seed and two at a time. It costs money beyond the
   workspace's monthly credit: check `modal billing report --for "this month"`
-  first. A job is ended after 5.5 hours.
+  first. A job is ended after 6.2 hours.
 - **Needs:** the `modal` command signed in (`uv tool install modal`), and the
   private volume `aerial-search-lab-wisard` holding the packed footage and
   manifests that the Kaggle dataset was made from.
