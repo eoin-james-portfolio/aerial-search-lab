@@ -11,10 +11,12 @@ Choices marked *provisional* can change until the first score at a hidden place.
 
 ## Claim
 
-For each camera, the best version finds at least as many people at the hidden places as it did at
-the check-up places, less 10 per 100, at 1 false alarm per picture. (*Provisional*: the plan sets no
-number here. 10 is a guess at what a new place costs.) Whatever the answer, both scores are
-reported side by side.
+For each camera, the best version finds at least 5 more people per 100 at the hidden places than the
+simple detector with the same few labels, averaged over the camera's hidden places, at 1 false
+alarm per picture. (*Provisional*, proposed 2026-12-30: the plan sets no number here. 5 is the margin
+of a win at the check-up places. It replaces an earlier guess that a new place costs at most 10 per
+100, which a model no better than the simple detector could pass.) Whatever the answer, the scores
+at the check-up and hidden places are reported side by side.
 
 ## Baseline
 
@@ -41,7 +43,7 @@ The simple detector with few labels, trained and scored in the same way.
   pictures, mean of the places, with each place, the spread over repeats, people by size, and clips
   where nobody was found. The result at the alert level set beforehand is shown beside it, since
   that is what a user gets.
-- **What it can show:** a direction, not a win. Heat has two places and Mission has one clip.
+- **What it can show:** a pass is a good sign for new places, not proof. Heat has two places and Mission has one clip.
   Airfield was looked at closely while the two cameras were matched, so each place is reported on its own.
 
 ## The tool
