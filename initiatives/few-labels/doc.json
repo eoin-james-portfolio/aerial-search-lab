@@ -7,7 +7,7 @@
  },
  "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
  "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
- "now": "Milestone 3: training DINOv2 on few labels, colour first. Tuning pictures, 300 steps: 48 of 100 found, against 75. Longer runs continue.",
+ "now": "Milestone 3: training DINOv2 on few labels, colour first. On tuning pictures: 70 of 100 found, against 75. Longest runs restart 1 January.",
  "next": "Pick how long to train, then score DINOv2 at the four places against the small detector.",
  "about": {
   "how": [{"type": "pics", "items": [{"image": "clip.jpg", "alt": "Drone view of a green field, people barely visible", "title": "A clip goes in", "caption": "Five people are here."}, {"image": "marked.jpg", "alt": "The same field with five people boxed", "title": "It comes back marked", "caption": "An example, with boxes drawn by hand."}]}],
@@ -76,7 +76,7 @@
    "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "Most of what a model needs, such as edges, shapes and textures, may already be learned. Then few labels could be enough. The doubt is size: DINOv2 reads pictures in 14-pixel squares, and some people are smaller than that."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "A small trial at two places picks how long to train. As agreed, it can also stop a camera; a proposed change would let the four test places decide instead. Then all four places are run three times each, against the small detector. Four places are few, so the difference is reported with its range."}],
    "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/milestones/few-labels/03-swap-in-dinov2.md",
    "start": "2026-12-29",
-   "headline": "On tuning pictures, briefly trained DINOv2 finds 48 of 100, against 75",
+   "headline": "On tuning pictures, DINOv2 finds 70 of 100 people so far, against 75",
    "score": {"counts": "extra people per 100 against the small detector", "now": "Not measured yet", "needs": "5 or more"},
    "steps": [{"name": "Build and review it", "done": true}, {"name": "Speed up marking on the laptop", "done": true}, {"name": "Pick how long to train, in colour", "done": false}, {"name": "Score colour at four places", "done": false}, {"name": "Repeat in heat", "done": false}, {"name": "Mark the same clip", "done": false}]
   },
@@ -107,6 +107,8 @@
  ],
  "earlier": [{"name": "Plan of December 2026", "outcome": "The detector's own guesses on unlabelled footage did not teach it enough, on either camera.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}],
  "log": [
+  {"date": "2026-12-30", "kind": "problem", "text": "The longest runs, 3,000 steps, were lost at a time limit set too short. Each run is now saved as it ends.", "milestone": 3, "key": true},
+  {"date": "2026-12-30", "kind": "result", "text": "1,000 steps on tuning pictures: DINOv2 finds 70 of 100 people, up from 48. The small detector finds 75.", "milestone": 3, "key": true},
   {"date": "2026-12-30", "kind": "result", "text": "First DINOv2 scores, 300 steps on tuning pictures: 48 of 100 people found, against 75. Longer runs are going.", "milestone": 3, "key": true},
   {"date": "2026-12-29", "kind": "problem", "text": "DINOv2 ran out of memory again, while cutting out boxes. Now fixed and measured: a quarter of the GPU's memory.", "milestone": 3, "key": true},
   {"date": "2026-12-29", "kind": "problem", "text": "DINOv2's first two jobs ran out of GPU memory. The model now recomputes instead of storing, with identical gradients.", "milestone": 3, "key": true},

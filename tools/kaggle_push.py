@@ -17,7 +17,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET = "wisard-labelled-subset"
 ADDED = "aerial-search-lab-few-labels"  # the clips and lists the first one lacks
 LONGEST_RUN = 2400  # seconds: a run begun at the cap must finish and be archived
-LONGEST_DINOV2 = 9000  # 3,000 steps of 2.2 s, and the scoring
+LONGEST_DINOV2 = 20000  # the trial's slowest run took 16,134
+LONGEST_JOB = 12 * 3600  # Kaggle's own limit
 EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": "", "cameras": []}'
 
 
@@ -89,6 +90,8 @@ def main() -> None:
     (out / "kernel-metadata.json").write_text(json.dumps(metadata, indent=1))
     push = ["kaggle", "kernels", "push", "-p", str(out)]
     longest = LONGEST_DINOV2 if "dinov2" in args.plan else LONGEST_RUN
+    if args.cap + longest > LONGEST_JOB:
+        parser.error(f"--cap can be {LONGEST_JOB - longest} at most for this plan")
     push += ["--accelerator", "NvidiaTeslaT4", "-t", str(args.cap + longest)]
     print(" ".join(push))
     if args.dry_run:

@@ -22,7 +22,7 @@ import modal  # ty: ignore[import-not-found]  (a user-level tool, not a repo dep
 EMPTY_JOB = 'JOB = {"commit": "", "folds": [], "seeds": [], "cap": 0, "plan": "", "cameras": []}'
 GPU_NUMBER = '{"CUDA_VISIBLE_DEVICES": str(gpu)}'
 CAP = 5400  # seconds after which a plan starts no new run
-LIMIT = 9000  # seconds after which Modal ends the whole job: the cost ceiling
+LIMIT = 20000  # seconds after which Modal ends the whole job: the cost ceiling
 
 app = modal.App("aerial-search-lab-jobs")
 image = (

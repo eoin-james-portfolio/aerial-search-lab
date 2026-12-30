@@ -244,6 +244,18 @@ FOUR = (
 WORKERS = 4 if PLAN.startswith(FOUR) else 2
 
 
+def save(label):
+    """Archive one run as soon as it ends: a job stopped at its time limit keeps these."""
+    # A scratch run's directory starts with "scratch-".
+    for plan in (PLAN, f"scratch-{PLAN}"):
+        if (REPO / "outputs" / plan / label).exists():
+            part = Path("/tmp") / f"{label}.tar.gz"
+            command = ["tar", "-czf", str(part), "--exclude=checkpoints"]
+            command += ["-C", str(REPO / "outputs"), f"{plan}/{label}"]
+            subprocess.run(command, check=True)
+            shutil.move(part, W / part.name)
+
+
 def camera_runs(gpu, camera, folds):
     """One camera's runs at these places on one GPU, one at a time."""
     for seed in SEEDS:
@@ -269,6 +281,7 @@ def camera_runs(gpu, camera, folds):
                     f" --workers {WORKERS} --run-name {PLAN}/{label}"
                 )
                 sh(label, command, REPO, {"CUDA_VISIBLE_DEVICES": str(gpu)})
+                save(label)
 
 
 # A job's time is charged once however many of its GPUs work, so neither stands idle.
@@ -286,8 +299,3 @@ for x in threads:
     x.join()
 report["total_s"] = round(time.time() - T0)
 (W / "report.json").write_text(json.dumps(report, indent=1))
-# A scratch run's directory starts with "scratch-".
-made = [n for n in (PLAN, f"scratch-{PLAN}") if (REPO / "outputs" / n).exists()]
-if made:
-    command = ["tar", "-czf", str(W / "runs.tar.gz"), "--exclude=checkpoints"]
-    subprocess.run([*command, "-C", str(REPO / "outputs"), *made], check=True)
