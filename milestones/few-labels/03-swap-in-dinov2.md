@@ -243,8 +243,8 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     3,000 steps, draws 7 and 8 run now. Draw 9 does not fit this week's free hours and runs when
     they renew on 2 January.
   - **Predicting is faster from the next commit on,** for the full score: DINOv2 runs in half
-    precision, and boxes are cut out by torchvision's usual version. Training is unchanged. Two
-    runs scored again differ by at most one person (#565).
+    precision, and boxes are cut out by torchvision's usual version. Training is unchanged. The
+    check on two saved runs is in #566, and `tools/dinov2_memory.py` compares the precisions.
   - Next: the 1,000- and 3,000-step scores. Blocked: draw 9, by the free hours.
 
 ## Result

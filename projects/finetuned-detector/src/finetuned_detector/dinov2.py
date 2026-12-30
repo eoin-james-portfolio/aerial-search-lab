@@ -163,9 +163,9 @@ def shares(start: Tensor, end: Tensor, squares: int, points: int, size: int) -> 
 
 
 class ExactRoIAlign(MultiScaleRoIAlign):
-    """torchvision's box pooling as two matrix products, one tile at a time.
+    """torchvision's box pooling, as two matrix products a tile while training.
 
-    The result is that of torchvision's usual version, which scoring used. Its
+    The result is that of torchvision's usual version, which predicting uses. Its
     repeatable version asks for over 3 GB in the backward pass for 8 tiles, is slower,
     and differs for tiny boxes at the far edges: it repeats the edge there.
     """
