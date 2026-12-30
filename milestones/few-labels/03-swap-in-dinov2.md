@@ -246,6 +246,23 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     precision, and boxes are cut out by torchvision's usual version. Training is unchanged. The
     check on two saved runs is in #566, and `tools/dinov2_memory.py` compares the precisions.
   - Next: the 1,000- and 3,000-step scores. Blocked: draw 9, by the free hours.
+- 2026-12-30 · **After 1,000 steps DINOv2 finds 70.0 of 100 people on the tuning pictures, up from
+  47.9. The simple detector finds 75.1.** Job `fl-dinov2c-rgb-1000`, commit `7a75eb6`.
+
+  | Detector | Baker 7, 8, 9 | Carnation 7, 8, 9 | Mean |
+  |---|---|---|---|
+  | Simple | 76.5, 71.6, 67.0 | 83.5, 70.3, 81.6 | 75.1 |
+  | DINOv2, 1,000 steps | 68.7, 65.3, 73.3 | 74.8, 64.2, 73.5 | 70.0 |
+
+  - **The 3,000-step job was lost.** Three of its four runs had finished when it reached its time
+    limit, and a job packed its results only at the end. The limit was too short: the slowest run
+    took 16,134 seconds, and 9,000 had been allowed for it.
+  - **Fix:** a job saves each run as it ends, and the limits follow the measured times (#567).
+  - **No GPU hours are left until January.** All six 3,000-step runs start on Modal when its credit
+    renews on 1 January, on the same commit. Kaggle's hours renew on 2 January and are kept for
+    the full score, because the two together do not fit either service.
+  - **Heat can run on Modal,** which holds all its clips, so none need to be added to Kaggle.
+  - Next: the 3,000-step runs. Blocked: by the credit, until 1 January.
 
 ## Result
 

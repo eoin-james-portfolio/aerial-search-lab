@@ -252,7 +252,8 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
 
 - **Follow and fetch:** `kaggle kernels status <user>/aerial-search-lab-<name>`,
   then `kaggle kernels output <user>/aerial-search-lab-<name> -p <dir>`.
-  `report.json` holds each run's exit code and time; `runs.tar.gz` the runs.
+  `report.json` holds each run's exit code and time; `<run>.tar.gz` one run,
+  saved as soon as it ends.
 - **Limits.** At most two jobs at once. The dataset copy matters: every normal
   run hashes all the footage, and the mounted dataset is slow. Peak memory at
   batch 8 is about 14.1 of 14.6 GB for thermal. Resuming after Kaggle ends a
@@ -291,7 +292,7 @@ uv run python tools/kaggle_push.py $(git rev-parse origin/main) carnation-s7 \
 - **What it does.** `tools/modal_job.py` runs the same job file as Kaggle on one
   Modal T4, one job per seed and two at a time. It costs money beyond the
   workspace's monthly credit: check `modal billing report --for "this month"`
-  first. A job is ended after 2.5 hours.
+  first. A job is ended after 6.2 hours.
 - **Needs:** the `modal` command signed in (`uv tool install modal`), and the
   private volume `aerial-search-lab-wisard` holding the packed footage and
   manifests that the Kaggle dataset was made from.
@@ -304,7 +305,7 @@ modal run --detach tools/modal_job.py --commit $(git rev-parse origin/main) \
 ```
 
 - **Fetch:** `modal volume get aerial-search-lab-results <job name> <dir>`. Each plan
-  has its own `report.json`, `log.txt` and `runs.tar.gz`.
+  has its own `report.json`, `log.txt` and one archive a run.
 - **Same results as Kaggle.** At `d3b1d19`, arm B on thermal MtErie, seeds 8 and 9,
   gave the same predictions as Kaggle's runs, byte for byte (2026-12-25). One seed of
   the thermal trial takes about 25 minutes and $0.30. Repeat this check
