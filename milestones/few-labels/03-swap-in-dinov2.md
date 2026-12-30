@@ -234,6 +234,18 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
   - **Replaces the commit above:** all DINOv2 runs use the commit on `main` that holds this fix.
     The GPU check is run before a long job whenever the model or the training step changes.
   - Next: the three lengths. Blocked: nothing.
+- 2026-12-30 · **DINOv2 trains. After 300 steps it finds 47.9 of 100 people on the tuning
+  pictures, against the simple detector's 75.1.** All six runs are lower. This is the shortest of
+  three lengths, so it decides nothing yet (job `fl-dinov2c-rgb-300`, commit `7a75eb6`).
+  - **The estimate of 8 hours was wrong:** it left scoring out. A 300-step run took 63 minutes, of
+    which training is about 11. A 4K picture took about 7 s to score.
+  - **The trial stays on commit `7a75eb6`,** because its three lengths must run the same code. At
+    3,000 steps, draws 7 and 8 run now. Draw 9 does not fit this week's free hours and runs when
+    they renew on 2 January.
+  - **Predicting is faster from the next commit on,** for the full score: DINOv2 runs in half
+    precision, and boxes are cut out by torchvision's usual version. Training is unchanged. The
+    check on two saved runs is in #566, and `tools/dinov2_memory.py` compares the precisions.
+  - Next: the 1,000- and 3,000-step scores. Blocked: draw 9, by the free hours.
 
 ## Result
 

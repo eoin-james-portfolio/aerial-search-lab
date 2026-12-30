@@ -4,7 +4,8 @@
 
 Random pictures with a full batch of tiles, so no footage is needed. Takes about four
 minutes, a few cents. Each size is trained twice, to show that a repeat gives the same
-weights. Run it before a long job whenever the model or the training step changes.
+weights, and half precision is compared with full. Run it before a long job whenever
+the model or the training step changes.
 """
 
 import subprocess
@@ -75,8 +76,14 @@ def train(height: int, width: int):
         optimiser.step()
         loss.item()  # waits for the GPU
         seconds.append(time.time() - start)
+    # Predicting runs the backbone in half precision; its grids must hardly change.
+    batch = torch.rand(2, 3, height // 56 * 56, width // 56 * 56, device=gpu)
+    full = model.backbone(batch)
+    with torch.no_grad():
+        half = model.backbone(batch)
+    off = max(float((half[k] - g).norm() / g.norm()) for k, g in full.items())
     weights = {name: w.cpu() for name, w in model.state_dict().items()}
-    return weights, sum(seconds[-10:]) / 10
+    return weights, sum(seconds[-10:]) / 10, off
 
 
 @app.function(image=image, gpu="T4", cpu=2, memory=8192, timeout=600, retries=0)
@@ -89,14 +96,17 @@ def measure(name: str) -> None:
 def report(name: str) -> None:
     import torch
 
-    first, seconds = train(*SIZES[name])
+    first, seconds, off = train(*SIZES[name])
     peak = torch.cuda.max_memory_allocated() / 2**30
     room = torch.cuda.get_device_properties(0).total_memory / 2**30
-    second, _ = train(*SIZES[name])
+    second, _, _ = train(*SIZES[name])
     same = all(torch.equal(w, second[key]) for key, w in first.items())
     print(f"{name}: {peak:.1f} of {room:.1f} GiB, {seconds:.2f} s a step, {same=}")
+    print(f"{name}: half precision moves the grids by {off:.2%}")
     if not same:
         raise SystemExit("a repeated run gave different weights")
+    if not off < 0.02:  # also catches a NaN
+        raise SystemExit("half precision changes the grids too much")
 
 
 @app.local_entrypoint()
