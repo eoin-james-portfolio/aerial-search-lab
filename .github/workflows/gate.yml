@@ -22,4 +22,4 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: eoin-james-portfolio/.github/.github/workflows/org-gate.yml@2c6ae0cad7d978269bbb731eca5b5d9798fde834 # main
+    uses: eoin-james-portfolio/.github/.github/workflows/org-gate.yml@6b09431189f6943740d81916de98906e8d1550f7 # main
