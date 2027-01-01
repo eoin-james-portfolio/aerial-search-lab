@@ -263,6 +263,9 @@ The same clip side by side, simple detector and DINOv2, and a table of both besi
     the full score, because the two together do not fit either service.
   - **Heat can run on Modal,** which holds all its clips, so none need to be added to Kaggle.
   - Next: the 3,000-step runs. Blocked: by the credit, until 1 January.
+- 2027-01-01 · **The six 3,000-step runs have started on Modal,** commit `7a75eb6`: Carnation,
+  draws 7 to 9, two at a time, then Baker. They are expected to use about $19 of January's $30.
+  - Next: compare the three lengths with `tools/dinov2_trial.py`. Blocked: nothing.
 
 ## Result
 
