@@ -1,13 +1,13 @@
 {
  "name": "Find people in drone footage with few labels",
- "updated": "2026-12-30",
+ "updated": "2027-01-01",
  "artifact": {
   "url": "https://claude.ai/artifact/Auh3nh5BZ3VZczHWgLvjYo",
   "slug": "503d9abe-ffa5-47d9-874b-43c20e870134"
  },
  "issue": "https://github.com/eoin-james-portfolio/aerial-search-lab/issues/428",
  "summary": "A tool that marks people in drone footage for search and rescue, taught with under 200 labelled pictures.",
- "now": "Milestone 3, DINOv2, is paused: free GPU time is used up until 1 January.",
+ "now": "Milestone 3, DINOv2: the longest training runs, 3,000 steps, started on 1 January.",
  "next": "Finish the trial. If DINOv2 still trails after one change, the agreed rule stops colour, unless proposed change 2 is agreed.",
  "about": {
   "how": [{"type": "pics", "items": [{"image": "tool-in.jpg", "alt": "Forest path from a drone, two walkers small in the distance", "title": "A clip goes in", "caption": "Two walkers"}, {"image": "tool-out.jpg", "alt": "The same picture with a green box on each walker", "title": "It comes back marked", "caption": "The tool's own marks, both right."}]}],
@@ -73,7 +73,7 @@
    "goal": "Finding people with few labels; Working at the hardest place",
    "line": "DINOv2 already knows ordinary photos. It is fine-tuned on the same few labelled pictures as the small detector. On a Mac it takes about 10 seconds per 4K picture, too slow for the tool's 15-minute goal.",
    "blocks": [{"type": "pics", "items": [{"image": "check.jpg", "alt": "Four people boxed on a grass field", "title": "Check-up", "caption": "Carnation, tested by models trained elsewhere."}, {"image": "tiny.jpg", "alt": "Two people seen as small blurs in grass, boxed", "title": "As small as they get", "caption": "Two of the smallest people, about 10 pixels wide, enlarged."}]}],
-   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "Most of what a model needs, such as edges, shapes and textures, may already be learned. Then few labels could be enough. The doubt is size: DINOv2 reads pictures in 14-pixel squares, and some people are smaller than that."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "A small trial at two places picks how long to train. As agreed, it can also stop a camera; a proposed change would let the four test places decide instead. Then all four places are run three times each, against the small detector. Four places are few, so the difference is reported with its range."}, {"type": "heading", "text": "Where the GPU time went"}, {"type": "table", "head": ["Runs", "Hours", "What they gave"], "rows": [["Timing and memory checks", "0.5", "Running costs, and proof of a fix"], ["First two starts", "0.4", "Lost: out of GPU memory"], ["300 steps, six runs", "3.3", "48 of 100 people on tuning pictures"], ["1,000 steps, six runs", "7.1", "70 of 100"], ["3,000 steps", "7.5", "Lost: a time limit stopped the job before anything was saved"]]}, {"type": "text", "text": "Most of the time in the short runs went on scoring, not training: 52 of 63 minutes for a run of 300 steps. Scoring a 4K picture now takes 2.9 seconds instead of 7, and each run is saved as it ends. The 3,000-step runs start again on 1 January and should take about $19 of the month's $30 credit."}],
+   "story": [{"type": "heading", "text": "Why it matters"}, {"type": "text", "text": "Most of what a model needs, such as edges, shapes and textures, may already be learned. Then few labels could be enough. The doubt is size: DINOv2 reads pictures in 14-pixel squares, and some people are smaller than that."}, {"type": "heading", "text": "The plan"}, {"type": "text", "text": "A small trial at two places picks how long to train. As agreed, it can also stop a camera; a proposed change would let the four test places decide instead. Then all four places are run three times each, against the small detector. Four places are few, so the difference is reported with its range."}, {"type": "heading", "text": "Where the GPU time went"}, {"type": "table", "head": ["Runs", "Hours", "What they gave"], "rows": [["Timing and memory checks", "0.5", "Running costs, and proof of a fix"], ["First two starts", "0.4", "Lost: out of GPU memory"], ["300 steps, six runs", "3.3", "48 of 100 people on tuning pictures"], ["1,000 steps, six runs", "7.1", "70 of 100"], ["3,000 steps", "7.5", "Lost: a time limit stopped the job before anything was saved"]]}, {"type": "text", "text": "Most of the time in the short runs went on scoring, not training: 52 of 63 minutes for a run of 300 steps. Scoring a 4K picture now takes 2.9 seconds instead of 7, and each run is saved as it ends. The 3,000-step runs started again on 1 January and should take about $19 of the month's $30 credit."}],
    "source": "https://github.com/eoin-james-portfolio/aerial-search-lab/blob/main/milestones/few-labels/03-swap-in-dinov2.md",
    "start": "2026-12-29",
    "headline": "On tuning pictures, DINOv2 finds 70 of 100 people so far, against 75",
@@ -107,6 +107,7 @@
  ],
  "earlier": [{"name": "Plan of December 2026", "outcome": "Learning from its own guesses did not help enough.", "url": "https://claude.ai/artifact/6rCMmrJ3CbmTXwkdoRH9PN"}],
  "log": [
+  {"date": "2027-01-01", "kind": "built", "text": "The six longest DINOv2 runs, 3,000 steps, have started again on January's GPU credit.", "milestone": 3},
   {"date": "2026-12-30", "kind": "problem", "text": "Free GPU time is used up until January. Of about 53 hours, 8 were lost and 3 decided nothing.", "milestone": 3},
   {"date": "2026-12-30", "kind": "decision", "text": "A pass mark is proposed for the hidden places: 5 more people per 100 than the small detector.", "milestone": 6},
   {"date": "2026-12-30", "kind": "problem", "text": "The longest runs, 3,000 steps, were lost at a time limit set too short. Each run is now saved as it ends.", "milestone": 3},
